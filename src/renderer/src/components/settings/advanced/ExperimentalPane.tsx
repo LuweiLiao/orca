@@ -18,6 +18,8 @@ import { EphemeralVmsExperimentalSetting } from '../virtual-machines/recipes/Eph
 import { BunAotRuntimeExperimentalSetting } from './BunAotRuntimeExperimentalSetting'
 import { AppRailExperimentalSetting } from '../../app-rail/AppRailExperimentalSetting'
 import { ActivityCenterExperimentalSetting } from '../../activity/settings/ActivityCenterExperimentalSetting'
+import { AgentSudoExperimentalSetting } from './AgentSudoExperimentalSetting'
+import { getAgentSudoExperimentalSearchEntry } from './agent-sudo-experimental-search'
 import {
   LOCAL_SETTINGS_HOST_SCOPE,
   type SettingsHostScope
@@ -74,6 +76,7 @@ export function ExperimentalPane({
   const showSlackQuestionCards = matchesSettingsSearch(searchQuery, [
     getExperimentalSearchEntry().slackQuestionCards
   ])
+  const showAgentSudo = matchesSettingsSearch(searchQuery, [getAgentSudoExperimentalSearchEntry()])
   const hostLabel = useSettingsHostLabel(hostScope.target)
   const slackQuestionCards = useHostSetting({
     owner: hostScope.target,
@@ -303,6 +306,8 @@ export function ExperimentalPane({
             </div>
           </SearchableSetting>
         ) : null}
+
+        {showAgentSudo ? <AgentSudoExperimentalSetting /> : null}
       </SettingsGroup>
 
       {hiddenExperimentalUnlocked ? <HiddenExperimentalGroup /> : null}
