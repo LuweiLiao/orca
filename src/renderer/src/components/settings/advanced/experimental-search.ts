@@ -7,6 +7,7 @@ import { getAppRailSearchEntry } from '../../app-rail/app-rail-search-entry'
 import { getActivityCenterSearchEntry } from '../../activity/settings/activity-center-search-entry'
 import { getEphemeralVmsSearchEntry } from '../virtual-machines/recipes/ephemeral-vms-search'
 import { getWslHostsExperimentalSearchEntry } from '../wsl/hosts/wsl-hosts-experimental-search'
+import { getAgentSudoExperimentalSearchEntry } from './agent-sudo-experimental-search'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
 /** Only a desktop's own chats read the switch: a web client's chats run on a host the switch
@@ -298,6 +299,12 @@ export function getExperimentalPaneSearchEntries(
     // Index WSL toggles only on Windows desktops that expose them.
     ...(typeof window !== 'undefined' && window.api?.runtimeEnvironments?.wslHosts
       ? [getWslHostsExperimentalSearchEntry()]
+      : []),
+    // Why: the sudo bridge exists only in the desktop preload; web clients must not find it.
+    ...(typeof window !== 'undefined' &&
+    window.api?.agentSudo &&
+    !navigator.userAgent.includes('Windows')
+      ? [getAgentSudoExperimentalSearchEntry()]
       : [])
   ]
 }
