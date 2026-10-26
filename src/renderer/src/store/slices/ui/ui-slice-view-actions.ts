@@ -194,6 +194,16 @@ export function createUiViewActions(set: AppStoreSet, get: AppStoreGet): Partial
       set((state) => ({
         activeView: state.previousViewBeforePlugins
       })),
+    openProjectMapPage: () =>
+      set((state) => ({
+        activeView: 'project-map',
+        previousViewBeforeProjectMap:
+          state.activeView === 'project-map' ? state.previousViewBeforeProjectMap : state.activeView
+      })),
+    closeProjectMapPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeProjectMap
+      })),
     setNewWorkspaceDraft: (draft) => set({ newWorkspaceDraft: draft }),
     clearNewWorkspaceDraft: () => set({ newWorkspaceDraft: null })
   }
