@@ -21,6 +21,7 @@ import { ORCA_STRUCTURED_SESSION_ENV } from '../../../../shared/agent-launch/env
 import { withCliRuntimeOnPath } from '../../../../shared/shell/command-resolution/node-cli-command-resolution'
 import { withCliRuntimeOnPathAsync } from '../../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import { prependOrcaCliDirToChildPath } from '../../../cli/launchers/orca-cli-child-path'
+import { agentSudoService } from '../../../agent-sudo/agent-sudo-service'
 import { AGENT_HOOK_RUNTIME_ENV_KEYS } from '../../../ipc/pty/host-env/spawn-env-keys'
 import { REMOTE_RUNTIME_SELECTOR_ENV_KEYS } from '../../../ipc/pty/host-env/inherited-orca-identity-env'
 import { resolveStructuredWorkerIdentityForSession } from '../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
@@ -131,6 +132,8 @@ function applyThisAppCli(env: Record<string, string>): Record<string, string> {
     userDataPath,
     resourcesPath: process.resourcesPath ?? null
   })
+  agentSudoService.applyChildEnv(env)
+  Object.assign(set, agentSudoService.commandEnv())
   if (launcher) {
     set.ORCA_CLI_COMMAND = launcher
     env.ORCA_CLI_COMMAND = launcher
