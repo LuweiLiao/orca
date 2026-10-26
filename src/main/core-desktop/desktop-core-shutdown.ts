@@ -8,6 +8,7 @@ import { cleanUpGrokHooksOnWindows } from '../startup/quit/grok-hook-cleanup'
 import { markHostShuttingDown } from '../host/host-shutdown-state'
 import { killAllPty } from '../providers/pty/kill-all'
 import * as daemon from '../daemon/providers/lifecycle/daemon-provider-state'
+import { agentSudoService } from '../agent-sudo/agent-sudo-service'
 import {
   beginRegisteredProviderRelayQuit,
   closeRegisteredBotToolRelay,
@@ -164,6 +165,7 @@ export function beginDesktopCoreShutdown(
   core.uninstallRepoMaintenanceIdleGate = null
   // Chat teardown reads background work afterward; clearing status loses subagent/command-only resume offers.
   agentHookServer.stop({ keepStatus: true })
+  void agentSudoService.stop()
   closeRegisteredBotToolRelay()
   const grokHookCleanup = cleanUpGrokHooksOnWindows()
   // Dispose relay timers and wsl.exe children explicitly rather than rely on pipe teardown.

@@ -20,6 +20,8 @@ import { UnifiedSidebarExperimentalSetting } from './UnifiedSidebarExperimentalS
 import { SharedCodexServersExperimentalSetting } from './SharedCodexServersExperimentalSetting'
 import { HostExperimentalSetting } from './HostExperimentalSetting'
 import { ActivityCenterExperimentalSetting } from '../../activity/settings/ActivityCenterExperimentalSetting'
+import { AgentSudoExperimentalSetting } from './AgentSudoExperimentalSetting'
+import { getAgentSudoExperimentalSearchEntry } from './agent-sudo-experimental-search'
 import {
   LOCAL_SETTINGS_HOST_SCOPE,
   type SettingsHostScope
@@ -64,6 +66,7 @@ export function ExperimentalPane({
   const showActivityCenter = matchesSettingsSearch(searchQuery, [
     getExperimentalSearchEntry().activityCenter
   ])
+  const showAgentSudo = matchesSettingsSearch(searchQuery, [getAgentSudoExperimentalSearchEntry()])
 
   return (
     <div className="space-y-10">
@@ -116,6 +119,8 @@ export function ExperimentalPane({
           settings={settings}
           updateSettings={updateSettings}
         />
+
+        {showAgentSudo ? <AgentSudoExperimentalSetting /> : null}
       </SettingsGroup>
 
       {hiddenExperimentalUnlocked ? <HiddenExperimentalGroup /> : null}
