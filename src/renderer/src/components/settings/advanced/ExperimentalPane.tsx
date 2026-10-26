@@ -21,6 +21,8 @@ import { SharedCodexServersExperimentalSetting } from './SharedCodexServersExper
 import { HostExperimentalSetting } from './HostExperimentalSetting'
 import { MacTerminalHostIdentitySetting } from './MacTerminalHostIdentitySetting'
 import { ActivityCenterExperimentalSetting } from '../../activity/settings/ActivityCenterExperimentalSetting'
+import { AgentSudoExperimentalSetting } from './AgentSudoExperimentalSetting'
+import { getAgentSudoExperimentalSearchEntry } from './agent-sudo-experimental-search'
 import {
   LOCAL_SETTINGS_HOST_SCOPE,
   type SettingsHostScope
@@ -65,6 +67,7 @@ export function ExperimentalPane({
   const showMacTerminalHostIdentity =
     macTerminalHostIdentitySettingAvailable() &&
     matchesSettingsSearch(searchQuery, [getExperimentalSearchEntry().macTerminalHostIdentity])
+  const showAgentSudo = matchesSettingsSearch(searchQuery, [getAgentSudoExperimentalSearchEntry()])
 
   return (
     <div className="space-y-10">
@@ -126,6 +129,8 @@ export function ExperimentalPane({
           settings={settings}
           updateSettings={updateSettings}
         />
+
+        {showAgentSudo ? <AgentSudoExperimentalSetting /> : null}
       </SettingsGroup>
 
       {hiddenExperimentalUnlocked ? <HiddenExperimentalGroup /> : null}
