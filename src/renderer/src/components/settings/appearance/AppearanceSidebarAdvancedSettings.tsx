@@ -9,6 +9,7 @@ import {
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroupSubsection } from '../section-layout/SettingsGroup'
+import { ProjectMapButtonSetting } from './ProjectMapButtonSetting'
 import { getShowPinnedWorktreesInGroupsEntry, getSidebarEntries } from './appearance-sidebar-search'
 
 export function AppearanceSidebarAdvancedSettings({
@@ -113,6 +114,11 @@ export function AppearanceSidebarAdvancedSettings({
           onChange={() => updateSettings({ showMobileButton: settings.showMobileButton !== true })}
         />
       </SearchableSetting>
+
+      <ProjectMapButtonSetting
+        shown={settings.showProjectMapButton !== false}
+        onToggle={(shown) => updateSettings({ showProjectMapButton: shown })}
+      />
 
       <SearchableSetting
         title={pinnedInGroupsEntry.title}

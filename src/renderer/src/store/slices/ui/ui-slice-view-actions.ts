@@ -193,6 +193,16 @@ export function createUiViewActions(set: AppStoreSet, get: AppStoreGet): Partial
     closePluginsPage: () =>
       set((state) => ({
         activeView: state.previousViewBeforePlugins
+      })),
+    openProjectMapPage: () =>
+      set((state) => ({
+        activeView: 'project-map',
+        previousViewBeforeProjectMap:
+          state.activeView === 'project-map' ? state.previousViewBeforeProjectMap : state.activeView
+      })),
+    closeProjectMapPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeProjectMap
       }))
   }
 }

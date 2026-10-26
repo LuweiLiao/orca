@@ -3706,6 +3706,12 @@
       "tooLargeCount_other": "This view has {{count}} items — too large to render in Orca. Narrow the view's filter on GitHub."
     }
   },
+  "projectMap": {
+    "node": {
+      "conversationCount_one": "{{count}} conversation",
+      "subagentCount_one": "{{count}} subagent"
+    }
+  },
   "relayedWsl": {
     "errors": {
       "computerDisconnected": "The computer this WSL host runs on is disconnected."

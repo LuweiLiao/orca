@@ -1,6 +1,6 @@
 import { UnifiedNewButton } from './UnifiedNewButton'
 import React from 'react'
-import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone } from 'lucide-react'
+import { BookOpen, CalendarClock, EyeOff, Files, Network, Search, Smartphone } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
@@ -53,6 +53,12 @@ export function shouldShowSkillsButton(
   return settings?.skillsPageAvailable === true && settings.showSkillsButton === true
 }
 
+export function shouldShowProjectMapButton(
+  settings: Partial<Pick<GlobalSettings, 'showProjectMapButton'>> | null | undefined
+): boolean {
+  return settings?.showProjectMapButton !== false
+}
+
 export function shouldShowAgentDashboardButton(
   settings: Partial<Pick<GlobalSettings, 'experimentalAgentDashboardPopout'>> | null | undefined
 ): boolean {
@@ -96,6 +102,7 @@ const SidebarNav = React.memo(function SidebarNav({
   const openMobilePage = appStoreActions.openMobilePage
   const openArtifactsPage = appStoreActions.openArtifactsPage
   const openSkillsPage = appStoreActions.openSkillsPage
+  const openProjectMapPage = appStoreActions.openProjectMapPage
   const openModal = appStoreActions.openModal
   const updateSettings = appStoreActions.updateSettings
   const highlightedPage = useHighlightedNavPage()
@@ -118,12 +125,16 @@ const SidebarNav = React.memo(function SidebarNav({
   const showSkillsButton = useAppStoreKey('settings', (settings) =>
     shouldShowSkillsButton(settings)
   )
+  const showProjectMapButton = useAppStoreKey('settings', (settings) =>
+    shouldShowProjectMapButton(settings)
+  )
   const automationsActive = highlightedPage === 'automations'
   // With the experimental rail on, Tasks, Automations, Artifacts, Skills and Orca Mobile live on the rail instead.
   const appRailVisible = useAppStore(selectAppRailVisible)
   const mobileActive = highlightedPage === 'mobile'
   const artifactsActive = highlightedPage === 'artifacts'
   const skillsActive = highlightedPage === 'skills'
+  const projectMapActive = highlightedPage === 'project-map'
   // The paired-device lookup runs only while the list shows the Mobile row.
   const mobileDevices = usePairedMobileDevices({
     enabled: !projectScoped && showMobileButton && !appRailVisible
@@ -139,6 +150,9 @@ const SidebarNav = React.memo(function SidebarNav({
   }, [updateSettings])
   const hideSkillsButton = React.useCallback(() => {
     void updateSettings({ showSkillsButton: false })
+  }, [updateSettings])
+  const hideProjectMapButton = React.useCallback(() => {
+    void updateSettings({ showProjectMapButton: false })
   }, [updateSettings])
 
   const searchLabel = projectName
@@ -298,6 +312,33 @@ const SidebarNav = React.memo(function SidebarNav({
                 </button>
               </ContextMenuTrigger>
               <HideSidebarMenu onHide={hideAutomationsButton} />
+            </ContextMenu>
+          ) : null}
+          {showProjectMapButton ? (
+            <ContextMenu>
+              <ContextMenuTrigger asChild>
+                <button
+                  type="button"
+                  onClick={openProjectMapPage}
+                  aria-current={projectMapActive ? 'page' : undefined}
+                  className={cn(
+                    'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
+                    projectMapActive
+                      ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
+                      : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
+                  )}
+                >
+                  <Network
+                    className={cn(
+                      'size-4 shrink-0',
+                      !projectMapActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
+                    )}
+                    strokeWidth={projectMapActive ? 2.25 : 1.75}
+                  />
+                  <span className="flex-1">{t('projectMap.title', 'Project Map')}</span>
+                </button>
+              </ContextMenuTrigger>
+              <HideSidebarMenu onHide={hideProjectMapButton} />
             </ContextMenu>
           ) : null}
           {showAgentDashboardButton ? (
