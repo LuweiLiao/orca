@@ -143,6 +143,7 @@ export type UiViewHistory =
   | 'plugins'
   | 'artifacts'
   | 'mobile'
+  | 'project-map'
 
 export type DiffNotesSendMenuOpenRequest = {
   worktreeId: string
@@ -192,6 +193,7 @@ export type UISliceCore = {
   previousViewBeforeMobile: Exclude<UiViewHistory, 'mobile'>
   previousViewBeforePlugins: Exclude<UiViewHistory, 'plugins'>
   previousViewBeforeArtifacts: Exclude<UiViewHistory, 'artifacts'>
+  previousViewBeforeProjectMap: Exclude<UiViewHistory, 'project-map'>
   setActiveView: (view: UISliceCore['activeView']) => void
   taskPageData: TaskPageData
   taskResumeState: TaskResumeState | undefined
@@ -251,6 +253,8 @@ export type UISliceCore = {
   closeMobilePage: () => void
   openPluginsPage: () => void
   closePluginsPage: () => void
+  openProjectMapPage: () => void
+  closeProjectMapPage: () => void
   setNewWorkspaceDraft: (draft: NonNullable<UISliceCore['newWorkspaceDraft']>) => void
   clearNewWorkspaceDraft: () => void
   pendingRevealWorktree: PendingSidebarWorktreeReveal | null
