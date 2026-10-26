@@ -236,7 +236,8 @@ export function usePersistedUIWriter(): void {
   // activeView uses a tiny profile preference rather than the multi-MB durable writer (#9002).
   // Secondary windows never overwrite main's saved top-level view.
   useEffect(() => {
-    if (!persistedUIReady || !isMainWindow()) {
+    // Why project-map stays unpersisted: hosts older than the view reject the whole ui.set.
+    if (!persistedUIReady || !isMainWindow() || activeView === 'project-map') {
       return
     }
     void window.api.ui.set({ activeView })
