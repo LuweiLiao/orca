@@ -67,6 +67,7 @@ const WorkspaceSpacePage = lazy(() => import('../components/workspace-space/Work
 const MobilePage = lazy(() => import('../components/mobile/MobilePage'))
 const PluginsPage = lazy(() => import('../components/plugins/PluginsPage'))
 const Terminal = lazy(withTerminalWebglPrime(loadTerminalWorkbench))
+const ProjectMapPage = lazy(() => import('../components/project-map/ProjectMapPage'))
 
 type WorktreeSidebarScrollRefs = {
   scrollOffsetRef: React.MutableRefObject<number>
@@ -204,6 +205,7 @@ function ActivePage({
           />
         )
       )}
+      {activeView === 'project-map' ? <ProjectMapPage /> : null}
       {activeView === 'terminal' &&
       creationLayoutActive &&
       activePendingCreationId &&
