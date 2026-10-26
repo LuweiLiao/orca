@@ -102,6 +102,20 @@ export const getShowPinnedWorktreesInGroupsEntry = createLocalizedCatalog(
   })
 )
 
+export const getProjectMapButtonEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
+  title: translate('projectMap.settings.showButton', 'Show Project Map Button'),
+  description: translate(
+    'projectMap.settings.showButtonDescription',
+    'Show the Project Map button at the top of the left sidebar.'
+  ),
+  keywords: searchKeywords([
+    ['projectMap.settings.keywordMap', 'project map'],
+    ['projectMap.settings.keywordGraph', 'graph'],
+    ['auto.components.settings.appearance.search.5bff6a2ef0', 'sidebar'],
+    ['auto.components.settings.appearance.search.6cf5f54ce1', 'button']
+  ])
+}))
+
 export const getSidebarEntries = createLocalizedCatalog((): SettingsSearchEntry[] => [
   {
     title: translate('auto.components.settings.appearance.search.9bc701a4d1', 'Show Tasks button'),
@@ -158,5 +172,6 @@ export const getSidebarEntries = createLocalizedCatalog((): SettingsSearchEntry[
     ])
   },
   getSidebarSectionsEntry(),
+  getProjectMapButtonEntry(),
   getShowPinnedWorktreesInGroupsEntry()
 ])
