@@ -62,6 +62,7 @@ const GitHubInstallMount = lazy(() =>
   }))
 )
 const Terminal = lazy(() => import('../components/terminal/workbench/Terminal'))
+const ProjectMapPage = lazy(() => import('../components/project-map/ProjectMapPage'))
 
 type WorktreeSidebarScrollRefs = {
   scrollOffsetRef: React.MutableRefObject<number>
@@ -163,6 +164,7 @@ function ActivePage({ layout }: { layout: AppChromeLayout }): React.JSX.Element 
       <Suspense fallback={null}>
         <GitHubInstallMount />
       </Suspense>
+      {activeView === 'project-map' ? <ProjectMapPage /> : null}
       {activeView === 'terminal' && creationLayoutActive && activePendingCreationId ? (
         <PendingCreationSurface
           creationId={activePendingCreationId}
