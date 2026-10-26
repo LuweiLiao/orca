@@ -6,6 +6,7 @@ import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { getAppRailSearchEntry } from '../../app-rail/app-rail-search-entry'
 import { getActivityCenterSearchEntry } from '../../activity/settings/activity-center-search-entry'
 import { getEphemeralVmsSearchEntry } from '../virtual-machines/recipes/ephemeral-vms-search'
+import { getAgentSudoExperimentalSearchEntry } from './agent-sudo-experimental-search'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
 /** Only a desktop's own chats read the switch: a web client's chats run on a host the switch
@@ -228,7 +229,15 @@ const getAvailableExperimentalSearchEntries = createLocalizedCatalog(
 export function getExperimentalPaneSearchEntries(
   optInOnlyVisibility: OptInOnlyExperimentVisibility
 ): SettingsSearchEntry[] {
-  return getAvailableExperimentalSearchEntries().flatMap(([key, entry]) =>
-    isOptInOnlyExperimentKey(key) && !optInOnlyVisibility[key] ? [] : [entry]
-  )
+  return [
+    ...getAvailableExperimentalSearchEntries().flatMap(([key, entry]) =>
+      isOptInOnlyExperimentKey(key) && !optInOnlyVisibility[key] ? [] : [entry]
+    ),
+    // Why: the sudo bridge exists only in the desktop preload; web clients must not find it.
+    ...(typeof window !== 'undefined' &&
+    window.api?.agentSudo &&
+    !navigator.userAgent.includes('Windows')
+      ? [getAgentSudoExperimentalSearchEntry()]
+      : [])
+  ]
 }
