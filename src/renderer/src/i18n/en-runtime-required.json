@@ -3740,6 +3740,12 @@
       "tooLargeCount_other": "This view has {{count}} items — too large to render in Orca. Narrow the view's filter on GitHub."
     }
   },
+  "projectMap": {
+    "node": {
+      "conversationCount_one": "{{count}} conversation",
+      "subagentCount_one": "{{count}} subagent"
+    }
+  },
   "resourceManager": {
     "endTerminalsWithNoTab_one": "End {{count}} terminal with no tab",
     "endTerminalsWithNoTab_other": "End {{count}} terminals with no tab",
