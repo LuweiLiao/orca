@@ -20,6 +20,7 @@ import { appendAgentFallbackDirsToChildPath } from '../../managed-agent-cli/mana
 import { resolveTerminalBrowserCommand } from './terminal-browser-command'
 import { getManagedWslCliDir, getWslCliCommandName } from '../../cli/wsl/wsl-managed-cli'
 import { stripLegacyTerminalShimEnv } from '../shell-startup/legacy-terminal-shim-dir'
+import { agentSudoService } from '../../agent-sudo/agent-sudo-service'
 import { mergePersistedWindowsPath } from '../environment/windows-environment-path'
 import { resolveCodexShellLaunchPreflightCommand } from '../shell-startup/codex-shell-launch-preflight'
 import { scheduleCodexHookReconcile } from '../../codex/hooks/reconciliation/codex-hook-reconcile'
@@ -360,6 +361,7 @@ export function buildPtyHostEnv(
   appendAgentFallbackDirsToChildPath(baseEnv, process.platform, {
     includeCodexAppFallback: !opts.isWsl
   })
+  agentSudoService.applyChildEnv(baseEnv)
 
   if (
     opts.routeBrowserOpensToClient === true &&
