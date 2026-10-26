@@ -200,6 +200,7 @@ export function buildDefaultSettings(args: {
     showPluginsButton: false,
     // New profiles only; saved profiles without a choice keep it shown (keepMobileButtonForExistingProfiles).
     showMobileButton: false,
+    showProjectMapButton: true,
     showPinnedWorktreesInGroups: false,
     ctrlTabOrderMode: 'mru',
     // Why: Orca-first keeps core shortcuts working from a focused terminal; TUI-ownership users opt in.
