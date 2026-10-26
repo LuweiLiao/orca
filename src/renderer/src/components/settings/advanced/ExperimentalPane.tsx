@@ -20,6 +20,8 @@ import { SharedCodexServersExperimentalSetting } from './SharedCodexServersExper
 import { SlackQuestionCardsExperimentalSetting } from './SlackQuestionCardsExperimentalSetting'
 import { MacTerminalHostIdentitySetting } from './MacTerminalHostIdentitySetting'
 import { ActivityCenterExperimentalSetting } from '../../activity/settings/ActivityCenterExperimentalSetting'
+import { AgentSudoExperimentalSetting } from './AgentSudoExperimentalSetting'
+import { getAgentSudoExperimentalSearchEntry } from './agent-sudo-experimental-search'
 import {
   LOCAL_SETTINGS_HOST_SCOPE,
   type SettingsHostScope
@@ -69,6 +71,7 @@ export function ExperimentalPane({
   const showSlackQuestionCards = matchesSettingsSearch(searchQuery, [
     getExperimentalSearchEntry().slackQuestionCards
   ])
+  const showAgentSudo = matchesSettingsSearch(searchQuery, [getAgentSudoExperimentalSearchEntry()])
   const hostLabel = useSettingsHostLabel(hostScope.target)
   const slackQuestionCards = useHostSetting({
     owner: hostScope.target,
@@ -125,6 +128,8 @@ export function ExperimentalPane({
             hostAvailable={hostScope.available}
           />
         ) : null}
+
+        {showAgentSudo ? <AgentSudoExperimentalSetting /> : null}
       </SettingsGroup>
 
       {hiddenExperimentalUnlocked ? <HiddenExperimentalGroup /> : null}
