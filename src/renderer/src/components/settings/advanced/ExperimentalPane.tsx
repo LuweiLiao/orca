@@ -18,6 +18,8 @@ import { EphemeralVmsExperimentalSetting } from '../virtual-machines/recipes/Eph
 import { BunAotRuntimeExperimentalSetting } from './BunAotRuntimeExperimentalSetting'
 import { AppRailExperimentalSetting } from '../../app-rail/AppRailExperimentalSetting'
 import { ActivityCenterExperimentalSetting } from '../../activity/settings/ActivityCenterExperimentalSetting'
+import { AgentSudoExperimentalSetting } from './AgentSudoExperimentalSetting'
+import { getAgentSudoExperimentalSearchEntry } from './agent-sudo-experimental-search'
 import {
   MAX_AGENT_HIBERNATION_IDLE_MS,
   MIN_AGENT_HIBERNATION_IDLE_MS,
@@ -58,6 +60,7 @@ export function ExperimentalPane({
   const showActivityCenter = matchesSettingsSearch(searchQuery, [
     getExperimentalSearchEntry().activityCenter
   ])
+  const showAgentSudo = matchesSettingsSearch(searchQuery, [getAgentSudoExperimentalSearchEntry()])
   const agentHibernationEnabled = settings.experimentalAgentHibernation === true
   // Use the planner’s clamped millisecond value/default while editing minutes.
   const agentHibernationIdleMinutes = Math.round(
@@ -233,6 +236,8 @@ export function ExperimentalPane({
         <EphemeralVmsExperimentalSetting settings={settings} updateSettings={updateSettings} />
 
         <BunAotRuntimeExperimentalSetting settings={settings} updateSettings={updateSettings} />
+
+        {showAgentSudo ? <AgentSudoExperimentalSetting /> : null}
       </SettingsGroup>
 
       {hiddenExperimentalUnlocked ? <HiddenExperimentalGroup /> : null}
