@@ -27,6 +27,8 @@ import { EphemeralVmsExperimentalSetting } from '../virtual-machines/recipes/Eph
 import { AppRailExperimentalSetting } from '../../app-rail/AppRailExperimentalSetting'
 import { ActivityCenterExperimentalSetting } from '../../activity/settings/ActivityCenterExperimentalSetting'
 import { WslHostsExperimentalSetting } from '../wsl/hosts/WslHostsExperimentalSetting'
+import { AgentSudoExperimentalSetting } from './AgentSudoExperimentalSetting'
+import { getAgentSudoExperimentalSearchEntry } from './agent-sudo-experimental-search'
 import { wslHostsAvailable } from '../../../runtime/hosts/wsl/use-wsl-hosts-enabled'
 import {
   MAX_AGENT_HIBERNATION_IDLE_MS,
@@ -84,6 +86,7 @@ export function ExperimentalPane({
   const showActivityCenter = matchesSettingsSearch(searchQuery, [
     getExperimentalSearchEntry().activityCenter
   ])
+  const showAgentSudo = matchesSettingsSearch(searchQuery, [getAgentSudoExperimentalSearchEntry()])
   const agentHibernationEnabled = settings.experimentalAgentHibernation === true
   // Use the planner’s clamped millisecond value/default while editing minutes.
   const agentHibernationIdleMinutes = Math.round(
@@ -314,6 +317,8 @@ export function ExperimentalPane({
         {wslHostsAvailable() ? (
           <WslHostsExperimentalSetting settings={settings} updateSettings={updateSettings} />
         ) : null}
+
+        {showAgentSudo ? <AgentSudoExperimentalSetting /> : null}
       </SettingsGroup>
 
       {hiddenExperimentalUnlocked ? <HiddenExperimentalGroup /> : null}
