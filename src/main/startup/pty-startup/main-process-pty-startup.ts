@@ -37,6 +37,8 @@ import {
 } from '../../agent-hooks/installation/agent-hook-host-settings'
 import { pendingAgentHookBirthProof } from '../../agent-hooks/installation/agent-hook-birth-proof'
 import { agentHookServer } from '../../agent-hooks/server/agent-hook-server'
+import { agentSudoService } from '../../agent-sudo/agent-sudo-service'
+import { confirmAgentSudoRequest } from '../../agent-sudo/agent-sudo-confirm-dialog'
 import { createLocalTmuxManagedPtyResolver } from '../../agent-hooks/observations/local-tmux-managed-pty'
 import { installLocalHookRootEvidence } from '../../agent-hooks/observations/local-hook-root-evidence'
 import {
@@ -288,6 +290,14 @@ export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServ
         userDataPath: app.getPath('userData'),
         endpointNamespace: state.devAgentHookEndpointNamespace
       })
+      // Why here: restored PTYs gate on this step and read the sudo askpass env at spawn.
+      await agentSudoService
+        .start({
+          userDataPath: app.getPath('userData'),
+          endpointNamespace: state.devAgentHookEndpointNamespace,
+          confirm: confirmAgentSudoRequest
+        })
+        .catch((error) => console.warn('[agent-sudo] failed to start sudo askpass service:', error))
       logStartupMilestone('startup-service-done', { service: 'agent-hook-server' })
     },
     onDaemonError: reportDaemonError,
