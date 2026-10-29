@@ -175,6 +175,7 @@ export function useMonacoEditorMount(params: MonacoEditorMountParams): OnMount {
         passiveMirror,
         editorContainerRef,
         propsRef,
+        fileIdRef,
         readOnlyRef,
         commentPopoverRef,
         shouldShowMarkdownAnnotationsRef,
