@@ -50,6 +50,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import { JsonSchemaProblems } from './JsonSchemaProblems'
 import { VimStatusBar } from './VimStatusBar'
 import { appStoreActions } from '@/store/actions'
+import { useLanguageServerDocument } from '../language-server/use-language-server-document'
+import { ensureLanguageServerProviders } from '../language-server/language-server-provider-registration'
 
 type MonacoEditorProps = {
   fileId: string
@@ -108,10 +110,6 @@ export default function MonacoEditor({
   const [autoHeightContentHeight, setAutoHeightContentHeight] = useState<number | null>(null)
   const language = usePluginSyntaxLanguage(filePath, coreLanguage)
   const languageRef = useRef(language)
-  useEffect(
-    () => applyModelLanguage([mountedEditor?.getModel()], language, filePath),
-    [mountedEditor, language, filePath]
-  )
   const unregisterFileSearchSelectionRef = useRef<(() => void) | null>(null)
   const { setupCopy, toastNode } = useContextualCopySetup()
   // Cancel pending throttled writes before snapshotting final scroll on unmount.
@@ -149,6 +147,19 @@ export default function MonacoEditor({
   useMonacoNavigationModelContext({ mountedEditor, modelUri, worktreeId, filePath, relativePath })
   useEditorModelRekeyCarry(fileId, modelUri)
   useUnownedEditorModelDisposal(modelUri, modelOwnerKey === unownedModelOwnerKey)
+  ensureLanguageServerProviders()
+  const editorLanguage = useLanguageServerDocument(
+    mountedEditor,
+    fileId,
+    modelUri,
+    language,
+    // Why: a mirror, a live log tail and an inline excerpt are read surfaces, not documents.
+    !passiveMirror && !liveTail && !autoHeight
+  )
+  useEffect(
+    () => applyModelLanguage([mountedEditor?.getModel()], editorLanguage, filePath),
+    [mountedEditor, editorLanguage, filePath]
+  )
   useNewModelLineEnding(mountedEditor, modelUri, fileId, language)
   const estimatedAutoHeight = useMemo(() => {
     if (!autoHeight) {
@@ -391,7 +402,7 @@ export default function MonacoEditor({
       <Editor
         key={modelUri}
         height={renderedEditorHeight === null ? '100%' : `${renderedEditorHeight}px`}
-        language={language}
+        language={editorLanguage}
         // Use defaultValue because Orca owns later content sync; controlled values would duplicate setValue.
         defaultValue={content}
         theme={monacoTheme}
