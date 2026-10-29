@@ -13,6 +13,18 @@ declare module 'monaco-editor/esm/vs/basic-languages/markdown/markdown.js' {
   export const language: languages.IMonarchLanguage
 }
 
+declare module 'monaco-editor/esm/vs/basic-languages/typescript/typescript.js' {
+  import type { languages } from 'monaco-editor'
+  export const conf: languages.LanguageConfiguration
+  export const language: languages.IMonarchLanguage
+}
+
+declare module 'monaco-editor/esm/vs/basic-languages/javascript/javascript.js' {
+  import type { languages } from 'monaco-editor'
+  export const conf: languages.LanguageConfiguration
+  export const language: languages.IMonarchLanguage
+}
+
 declare module 'monaco-editor/esm/vs/basic-languages/cpp/cpp.js' {
   import type { languages } from 'monaco-editor'
   export const conf: languages.LanguageConfiguration
