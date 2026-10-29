@@ -201,6 +201,7 @@ export function EditorEditFileSurface({
               viewStateOwner={viewStateOwner}
               focusPane={{ file: activeFile, viewStateId: viewStateScopeId }}
               editFileId={isEditorWritableView(activeFile) ? activeFile.id : null}
+              synctexFileId={activeFile.id}
             />
           </div>
         </div>
