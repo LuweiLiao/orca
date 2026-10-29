@@ -53,6 +53,7 @@ import { registerLazyCodexAccountHandlers } from '../accounts/lazy-codex-account
 import { registerAgentHookHandlers } from '../agent-hooks/agent-hooks'
 import { tagAgentStatusSnapshotForSender } from '../runtime-client/backend-core-ipc-forwarding'
 import { registerAgentSudoHandlers } from '../agent-sudo'
+import { registerLanguageServerHandlers } from '../../language-server/language-server-ipc'
 import { getPtyIdForPaneKey } from '../pty/pane/key-state'
 import { registerLazyClaudeAccountHandlers } from '../accounts/lazy-claude-accounts-handlers'
 import { registerUpdaterHandlers } from '../../updater/lifecycle/updater-ipc-handlers'
@@ -280,6 +281,7 @@ export async function registerCoreHandlers(
     registerUpdaterHandlers()
     registerLazySpeechHandlers(store, commitMessageAgentEnv)
     registerAgentSudoHandlers()
+    registerLanguageServerHandlers(store)
     void hostsReady.catch((error: unknown) =>
       console.warn('[startup] Host initialization failed:', error)
     )
