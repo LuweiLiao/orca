@@ -62,6 +62,7 @@ import { registerAgentHookHandlers } from '../agent-hooks/agent-hooks'
 import { tagAgentStatusSnapshotForSender } from '../runtime-client/backend-core-ipc-forwarding'
 import { getPtyIdForPaneKey } from '../../pty/pane/key-state'
 import { registerAgentSudoHandlers } from '../agent-sudo'
+import { registerLanguageServerHandlers } from '../../language-server/language-server-ipc'
 import { registerLazyClaudeAccountHandlers } from '../accounts/lazy-claude-accounts-handlers'
 import { registerUpdaterHandlers } from '../../updater/lifecycle/updater-ipc-handlers'
 import { isHostWindowDocument } from '../runtime-environments/host-window-document'
@@ -360,6 +361,7 @@ export async function registerCoreHandlers({
     registerLazySpeechHandlers(store, commitMessageAgentEnv)
     registerDictationScreenAwakeHandler()
     registerAgentSudoHandlers()
+    registerLanguageServerHandlers(store)
     void hostsReady.catch((error: unknown) =>
       console.warn('[startup] Host initialization failed:', error)
     )
