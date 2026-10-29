@@ -4762,6 +4762,9 @@
       },
       "workspacePorts": {
         "targetUnavailable": "Workspace ports are unavailable for this execution host."
+      },
+      "languageServer": {
+        "failed": "{{server}} could not start."
       }
     },
     "hooks": {
