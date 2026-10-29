@@ -3319,6 +3319,9 @@
             "desktopOnly": "仅限桌面应用。"
           }
         }
+      },
+      "languageServer": {
+        "failed": "{{server}} 启动失败。"
       }
     },
     "hooks": {
