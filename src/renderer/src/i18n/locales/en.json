@@ -4096,6 +4096,9 @@
             "ambiguousOwner": "Couldn't tell which computer runs this workspace. Reopen it and try again."
           }
         }
+      },
+      "languageServer": {
+        "failed": "{{server}} could not start."
       }
     },
     "hooks": {
