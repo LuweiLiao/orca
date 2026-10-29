@@ -3636,6 +3636,9 @@
       },
       "workspacePorts": {
         "targetUnavailable": "此执行主机不支持工作区端口。"
+      },
+      "languageServer": {
+        "failed": "{{server}} 启动失败。"
       }
     },
     "hooks": {
