@@ -1,7 +1,8 @@
 import { getPinchZoomFactor, shouldHandleImageZoomWheel } from './image-viewer-zoom'
 import { clamp } from '#shared/numbers/clamp'
 
-export type PdfScalePreference = 'page-width' | number
+/** A fit mode pdf.js recomputes on every resize, or an absolute scale (1 is actual size). */
+export type PdfScalePreference = 'page-width' | 'page-fit' | number
 
 // Why: fit-width can lie outside the bounds, where a plain clamp would reverse the zoom.
 function clampPdfZoom(
@@ -22,7 +23,7 @@ export function applyPdfScalePreference(
     viewer.currentScale = clamp(preference, bounds.min, bounds.max)
     return
   }
-  viewer.currentScaleValue = 'page-width'
+  viewer.currentScaleValue = preference
 }
 
 /** The scale one step further, or null when the limits leave nothing to change. */
