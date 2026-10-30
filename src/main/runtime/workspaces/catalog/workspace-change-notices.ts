@@ -6,6 +6,7 @@ import type {
 } from '#shared/remote-runtime/session-graph/runtime-client-events'
 import type { Repo } from '#shared/repository/repo-types'
 import type { WorkspaceCleanupRunFinishedEvent } from '#shared/workspace-cleanup/workspace-cleanup-run'
+import type { ProjectFlowEvent } from '#shared/project-flow-event'
 import { composeWorktreeId } from '#shared/worktree/id'
 import type { WorktreeSortOrderUpdate } from '#shared/worktree/metadata/sort-order-update'
 import type { WorkspaceMetadataSet } from '#shared/worktree/metadata/workspace-metadata-set'
@@ -99,6 +100,10 @@ export class WorkspaceChangeNotices {
     this.host.getNotifier()?.automationsChanged?.(payload)
     this.host.emitClientEvent({ type: 'automationsChanged', ...payload })
     this.host.automationsChanged()
+  }
+
+  notifyProjectFlow(event: ProjectFlowEvent): void {
+    this.host.emitClientEvent(event)
   }
 
   /** The cleanup runner finished a run on this host; clients may toast. */
