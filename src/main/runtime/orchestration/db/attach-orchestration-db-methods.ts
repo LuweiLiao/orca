@@ -1,5 +1,6 @@
 import { attachCrewMutationNotifications } from '../crew/crew-mutation-notifications'
 import { attachAgentDelegationGrantStore } from './delegation-grants/agent-delegation-grant-store'
+import { attachProjectFlowLogStore } from './project-flow/project-flow-log-store'
 import { attachAttemptObservationStore } from './attempt-observation-store'
 import { attachBotGroupStoreDb } from './bot-groups/bot-group-store-db'
 import { attachBotRequestStore } from './bot-requests/bot-request-store'
@@ -81,6 +82,7 @@ export function attachOrchestrationDbMethods(ctor: { prototype: object }): void 
   attachMailWakeAttemptStore(ctor)
   attachBotRequestOutcomes(ctor)
   attachAgentDelegationGrantStore(ctor)
+  attachProjectFlowLogStore(ctor)
   attachCreateTables(ctor)
   attachSchemaMigrate(ctor)
   attachSchemaColumnProbes(ctor)
