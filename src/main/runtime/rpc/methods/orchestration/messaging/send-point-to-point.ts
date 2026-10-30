@@ -20,6 +20,7 @@ import { isEarlierTaskOfDispatch } from '../../../../orchestration/db/dispatch-c
 import type { SendParams } from './send-params'
 import { legacyWorkerDeliveryContract } from '../routing'
 import { exposeMessage } from './mailbox-message-receipt'
+import { publishMessageFlow, type FlowSender } from './project-flow-publish'
 import { WORKER_DONE_RECORDED_NEXT } from '../receipt-next'
 import { recordReceiptForPostCommitNudge } from './mutation-replay-nudge'
 import type { SendReceipt, SendRecipientWarning } from './send-recipient-warning'
@@ -47,6 +48,7 @@ export function sendPointToPointMessage(args: {
   dispatchId: string | undefined
   messageRunId: string | undefined
   senderPaneKey: string | undefined
+  flowSender: FlowSender
   legacyCoordinatorRunId: string | undefined
   resolveProcessIncarnation: () => string | undefined
   revalidateLegacyCoordinator: (() => string) | undefined
@@ -62,6 +64,7 @@ export function sendPointToPointMessage(args: {
 }): { receipt: unknown; finishPublication?: (receipt: unknown) => Promise<unknown> } {
   const { params, runtime, db, from, to, dispatchId, messageRunId, senderPaneKey } = args
   const {
+    flowSender,
     legacyCoordinatorRunId,
     resolveProcessIncarnation,
     revalidateLegacyCoordinator,
@@ -200,18 +203,20 @@ export function sendPointToPointMessage(args: {
             }
           : { message: exposeMessage(msg) }
       )
-      return recordReceiptForPostCommitNudge(recordMutationReceipt, receipt, () =>
+      return recordReceiptForPostCommitNudge(recordMutationReceipt, receipt, () => {
         runtime.notifyMessageArrived(msg.to_handle, msg.type)
-      )
+        publishMessageFlow({ runtime, db, message: msg, sender: flowSender, reconciled })
+      })
     }
     const receipt = withReportWarnings({ message: exposeMessage(msg) })
     const publication = prepareSentSessionRequest(runtime, msg.to_handle, sentSessionRequest, msg)
     const staged = stageSentSessionRequest(db, mutationReceiptKey, publication)
     const notify = () => runtime.notifyMessageArrived(msg.to_handle, msg.type)
     return {
-      ...recordReceiptForPostCommitNudge(recordMutationReceipt, receipt, () =>
+      ...recordReceiptForPostCommitNudge(recordMutationReceipt, receipt, () => {
         staged ? staged.notify(notify) : notify()
-      ),
+        publishMessageFlow({ runtime, db, message: msg, sender: flowSender })
+      }),
       finishPublication: staged?.finish,
       notificationId: publication?.messageId
     }
