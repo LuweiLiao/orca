@@ -44,6 +44,13 @@ import { MutationReceiptStore } from './mutation-receipts/mutation-receipt-store
 import { PeerRunStore } from './peer-runs/peer-run-store'
 import { WorkerDockSourcePresence } from './worker-dock-source-presence'
 import { registerOrchestrationDbClass } from './orchestration-db-class'
+import {
+  appendProjectFlowLog,
+  pruneProjectFlowLog,
+  pruneProjectFlowLogIfDue,
+  readProjectFlowHistory,
+  type ProjectFlowLogRow
+} from './project-flow/project-flow-log-store'
 import { OrchestrationConnection } from './orchestration-connection'
 import { RunStore } from './runs/run-store'
 import { RunBindingStore } from './runs/run-binding'
@@ -176,6 +183,8 @@ export class OrchestrationDb extends OrchestrationConnection {
   readonly relayAcks = new FederationRelayAckStore(this)
   readonly relayImports = new FederationRelayImportStore(this)
   readonly resets = new OrchestrationResetStore(this)
+  /** When the flow log was last pruned; the log prunes itself when this is over an hour old. */
+  projectFlowPrunedAt: number | undefined
   readonly botGroups: BotGroupDb
   readonly botRequests: BotRequestStore
   readonly botRequestOutcomes: BotRequestOutcomeStore
@@ -259,7 +268,24 @@ export class OrchestrationDb extends OrchestrationConnection {
     installOrchestrationCacheRevisions(this.db)
     this.installNotices()
     hardenOrchestrationDatabaseFiles(dbPath)
+    pruneProjectFlowLogIfDue.call(this)
     this.watchIdleness()
+  }
+
+  appendProjectFlowLog(row: ProjectFlowLogRow): boolean {
+    return appendProjectFlowLog.call(this, row)
+  }
+
+  readProjectFlowHistory(
+    params: Parameters<typeof readProjectFlowHistory>[0]
+  ): ReturnType<typeof readProjectFlowHistory> {
+    return readProjectFlowHistory.call(this, params)
+  }
+
+  pruneProjectFlowLog(
+    options?: Parameters<typeof pruneProjectFlowLog>[0]
+  ): ReturnType<typeof pruneProjectFlowLog> {
+    return pruneProjectFlowLog.call(this, options)
   }
 
   /** Here, not in the stores' base: reader threads load store files and must not load crew schemas. */
