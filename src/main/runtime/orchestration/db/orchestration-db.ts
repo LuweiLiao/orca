@@ -49,6 +49,7 @@ import { MutationReceiptStore } from './mutation-receipts/mutation-receipt-store
 import { PeerRunStore } from './peer-runs/peer-run-store'
 import { WorkerDockSourcePresence } from './worker-dock-source-presence'
 import { registerOrchestrationDbClass } from './orchestration-db-class'
+import { pruneProjectFlowLogIfDue } from './project-flow/project-flow-log-store'
 
 class OrchestrationDbCore {
   readonly crewChanges = new CrewChanges()
@@ -97,6 +98,8 @@ class OrchestrationDbCore {
   readonly releasedPointerPtyIds = new Set<string>()
   /** In-memory listeners woken when `orchestration.brief` stamps `brief_fetched_at`. */
   readonly briefFetchedListeners = new Map<string, Set<(fetchedAt: string) => void>>()
+  /** When the flow log was last pruned; the log prunes itself when this is over an hour old. */
+  projectFlowPrunedAt: number | undefined
 
   readonly botGroups: BotGroupDb
   readonly botRequests: BotRequestStore
@@ -220,6 +223,8 @@ class OrchestrationDbCore {
     )
     hardenOrchestrationDatabaseFiles(dbPath)
     this.db.onActivity(() => this.idleShrink.noteActivity(this.getShrinkableDb))
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the core is only ever constructed as the OrchestrationDb it is typed as, like the calls above.
+    pruneProjectFlowLogIfDue.call(this as unknown as OrchestrationDb)
     this.idleShrink.schedule(this.getShrinkableDb)
   }
 
