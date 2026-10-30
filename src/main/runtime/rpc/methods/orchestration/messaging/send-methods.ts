@@ -318,6 +318,7 @@ export const ORCHESTRATION_SEND_METHODS = [
           redirectedDispatchId,
           messageRunId,
           senderPaneKey,
+          flowSender: sender,
           legacyCoordinatorRunId: context.legacyCoordinatorRunId,
           resolveProcessIncarnation: processIncarnation,
           revalidateLegacyCoordinator,
