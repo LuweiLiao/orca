@@ -25,6 +25,7 @@ type LocalGitArgs = [] | [LocalProjectGhExecOptions]
 type RuntimeGitHubReviewMutationCommandsDeps = {
   resolveRepo: (selector: string) => Promise<Repo>
   getLocalGitArgs: (repo: Repo) => LocalGitArgs
+  onMerged: (repoId: string, prNumber: number) => void
 }
 
 export class RuntimeGitHubReviewMutationCommands {
@@ -142,7 +143,7 @@ export class RuntimeGitHubReviewMutationCommands {
     expectedHeadSha?: string | null
   ): Promise<Awaited<ReturnType<typeof mergePR>>> {
     const repo = await this.deps.resolveRepo(repoSelector)
-    return mergePR(
+    const result = await mergePR(
       repo.path,
       prNumber,
       method,
@@ -151,6 +152,11 @@ export class RuntimeGitHubReviewMutationCommands {
       expectedHeadSha ?? null,
       ...this.deps.getLocalGitArgs(repo)
     )
+    // Why: only a merge GitHub confirmed; a failure or a queued auto-merge never reaches here.
+    if (result.ok) {
+      this.deps.onMerged(repo.id, prNumber)
+    }
+    return result
   }
 
   async setRepoPRAutoMerge(
