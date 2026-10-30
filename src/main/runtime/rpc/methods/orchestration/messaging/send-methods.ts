@@ -275,6 +275,7 @@ export const ORCHESTRATION_SEND_METHODS = [
           dispatchId: routing.dispatchId,
           messageRunId,
           senderPaneKey,
+          flowSender: sender,
           legacyCoordinatorRunId: context.legacyCoordinatorRunId,
           resolveProcessIncarnation: processIncarnation,
           revalidateLegacyCoordinator,
