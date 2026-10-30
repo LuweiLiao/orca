@@ -43,6 +43,7 @@ import {
 } from '../integrations/git/runtime-branch-switch-host'
 import type { AgentModelCatalogService } from '../../native-chat/agent-model-catalog/agent-model-catalog-service-contract'
 import { OrcaRuntimeWithFileCommands } from './runtime-file-command-state'
+import { mergeFlowEvent } from '../orchestration/project-flow-events'
 import { getWorktreeCreatePrefetchGitOptions } from '../../workspaces/execution-host/project-runtime-git-options'
 import { projectGroupHookOwner } from '../../../shared/workspace-setup/hooks/workspace-hook-owner'
 
@@ -248,7 +249,8 @@ export abstract class OrcaRuntimeWithRepositoryCommands extends OrcaRuntimeWithF
 
   protected readonly gitHubReviewMutations = new LazyRuntimeGitHubReviewMutationCommands({
     resolveRepo: (selector) => this.resolveRepoSelector(selector),
-    getLocalGitArgs: (repo) => this.getLocalGitExecutionOptionArgs(repo)
+    getLocalGitArgs: (repo) => this.getLocalGitExecutionOptionArgs(repo),
+    onMerged: (repoId, prNumber) => this.emitClientEvent(mergeFlowEvent(repoId, prNumber))
   })
 
   protected readonly gitHubIssueComments = new LazyRuntimeGitHubIssueCommentCommands({
