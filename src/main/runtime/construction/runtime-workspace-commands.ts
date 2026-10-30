@@ -25,6 +25,7 @@ import { RuntimeHostServices } from './runtime-host-services'
 import { MobileMarkdownTabs } from '../files/paths/runtime-markdown-tab-operations'
 import { RuntimeFileCommands } from '../files/runtime-file-commands'
 import { RuntimeReviewCommands } from '../repositories/runtime-review-commands'
+import { mergeFlowEvent } from '../orchestration/project-flow-events'
 import { listHostPRCacheWorktrees } from '../workspaces/catalog/host-pr-cache-worktrees'
 import type { RuntimeManagedWorktreeQueries } from '../workspaces/catalog/runtime-managed-worktree-queries'
 import type { GitAdmissionTier } from '../../../shared/rpc-contract/source-control/git-admission-tier-params'
@@ -255,7 +256,8 @@ export abstract class RuntimeWorkspaceCommands extends RuntimeHostServices {
     getExecutionOptions: (repo, admissionTier) =>
       this.getHostedReviewExecutionOptions(repo, admissionTier),
     getStats: () => this.stats,
-    getPRCache: () => this.hostPRCache
+    getPRCache: () => this.hostPRCache,
+    onGitHubPrMerged: (repoId, prNumber) => this.emitClientEvent(mergeFlowEvent(repoId, prNumber))
   })
 
   protected readonly repositoryHooks = new LazyRuntimeRepositoryHooksCommands({

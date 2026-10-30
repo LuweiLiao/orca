@@ -235,6 +235,10 @@ export abstract class OrcaRuntimeWithNotifySshStateChanged extends RuntimeClient
     this.workspaceChanges.notifyAutomationsChanged(payload)
   }
 
+  notifyProjectFlow(event: Parameters<WorkspaceChangeNotices['notifyProjectFlow']>[0]): void {
+    this.workspaceChanges.notifyProjectFlow(event)
+  }
+
   /** The cleanup runner finished a run on this host; clients may toast. */
   notifyWorkspaceCleanupRunFinished(run: WorkspaceCleanupRunFinishedEvent['run']): void {
     this.workspaceChanges.notifyWorkspaceCleanupRunFinished(run)

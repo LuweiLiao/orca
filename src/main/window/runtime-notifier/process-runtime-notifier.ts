@@ -287,6 +287,9 @@ export function ensureProcessRuntimeNotifier(
         targets.sendToAllFull('linear:linkedIssueUpdated', event)
       } else if (ORCA_SIDEBAR_INPUTS_IS_MAIN && event.type === 'sidebarInputsChanged') {
         targets.sendToAllFull('runtime:sidebarInputsChanged', event)
+      } else if (event.type === 'projectFlow') {
+        // This host's own flights reach its windows by IPC; other hosts arrive over client events.
+        targets.sendToAllFull('runtime:projectFlow', event)
       }
     },
     { consumesTerminalSideEffects: false }
