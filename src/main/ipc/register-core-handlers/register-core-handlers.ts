@@ -11,6 +11,8 @@ import { registerFilesystemHandlers } from '../filesystem/filesystem'
 import type { CommitMessageAgentEnvironmentResolvers } from '../../text-generation/execution/commit-message-agent-environment'
 import { registerFilesystemWatcherHandlers } from '../filesystem/watchers/filesystem-watcher-handlers'
 import { registerGitHubHandlers } from '../source-control/github'
+import { mergeFlowEvent } from '../../runtime/orchestration/project-flow-events'
+import { publishProjectFlow } from '../../runtime/orchestration/project-flow-publisher'
 import { registerLazyGitLabHandlers } from '../source-control/lazy-gitlab-handlers'
 import { registerLazyLinearHandlers } from '../linear/lazy-linear-handlers'
 import { registerLazyJiraHandlers } from '../jira/lazy-jira-handlers'
@@ -115,7 +117,9 @@ export async function registerCoreHandlers(
     )
     registerLazyAccountAndDiagnosticIpcHandlers(rateLimits)
     registerLazyRateLimitHandlers(rateLimits, codexAccounts, () => store.getSettings())
-    registerGitHubHandlers(store, stats, runtime)
+    registerGitHubHandlers(store, stats, runtime, (repoId, prNumber) =>
+      publishProjectFlow(runtime, mergeFlowEvent(repoId, prNumber))
+    )
     registerLazyGitLabHandlers(store)
     registerLazySecondaryIpcHandlers(store, stats, runtime, keybindings)
     registerLazyLinearHandlers()

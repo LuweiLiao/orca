@@ -28,6 +28,7 @@ import {
   assertGroupRecipientsReachable,
   filterReadableGroupRecipients
 } from './send-delivery-admission'
+import { publishMessageFlow } from './project-flow-publish'
 
 import type { SendParams } from './send-params'
 import type { OrchestrationPartyIdentity as OrchestrationCallerIdentity } from '../../../../../../shared/orchestration/mailbox/orchestration-party-identity'
@@ -317,6 +318,7 @@ export async function sendGroupMessage(args: {
   return recordReceiptBeforeNudge(recordMutationReceipt, receipt, () => {
     for (const message of messages) {
       runtime.notifyMessageArrived(message.to_handle, message.type)
+      publishMessageFlow({ runtime, db, message, sender })
     }
     armStrandedGroupMessages(runtime, db, messages)
   })
