@@ -99,6 +99,9 @@ export const ORCHESTRATION_BEST_EFFORT_SEND_INTERRUPT_RUNTIME_CAPABILITY =
 /** Announces `projectFlow` client events; a viewer of a host without it infers flights itself. */
 export { PROJECT_FLOW_RUNTIME_CAPABILITY } from '../project-flow-event'
 import { PROJECT_FLOW_RUNTIME_CAPABILITY } from '../project-flow-event'
+/** Serves `projectFlow.history`: the host's recorded flights and worker stage changes. */
+export { PROJECT_FLOW_HISTORY_RUNTIME_CAPABILITY } from '../project-flow-history'
+import { PROJECT_FLOW_HISTORY_RUNTIME_CAPABILITY } from '../project-flow-history'
 
 export const ORCHESTRATION_RUNTIME_CAPABILITIES = [
   ORCHESTRATION_SEND_DELIVERY_MODE_RUNTIME_CAPABILITY,
@@ -132,5 +135,6 @@ export const ORCHESTRATION_RUNTIME_CAPABILITIES = [
   ORCHESTRATION_PEER_MAIL_FILES_RUNTIME_CAPABILITY,
   ORCHESTRATION_REMOTE_OWNED_WORKERS_RUNTIME_CAPABILITY,
   ORCHESTRATION_CHAT_LINEAGE_RUNTIME_CAPABILITY,
-  PROJECT_FLOW_RUNTIME_CAPABILITY
+  PROJECT_FLOW_RUNTIME_CAPABILITY,
+  PROJECT_FLOW_HISTORY_RUNTIME_CAPABILITY
 ] as const
