@@ -40,6 +40,8 @@ import type { TerminalAgent } from '../../../../../../shared/agent-status/identi
 import { startedWorkIsFor } from '../../../../../bots/turns/bot-read-for'
 import { sessionCallerOf } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import { errorMessage } from '../../../../../../shared/errors/error-message'
+import { delegateFlowEvent } from '../../../../orchestration/project-flow-events'
+import { publishProjectFlow } from '../../../../orchestration/project-flow-publisher'
 
 export const ORCHESTRATION_DISPATCH_METHODS = [
   defineOrchestrationMethod({
@@ -264,6 +266,8 @@ export const ORCHESTRATION_DISPATCH_METHODS = [
           throw err
         }
       }
+
+      publishProjectFlow(runtime, delegateFlowEvent(ctx.id))
 
       // Opt into returning the preamble to avoid hundreds of unnecessary response bytes.
       if (params.returnPreamble) {

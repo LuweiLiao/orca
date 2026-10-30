@@ -38,7 +38,8 @@ function broadcastSuccessfulPRMutation(
 
 export function registerGitHubPRMutationHandlers(
   store: Store,
-  ipc: IpcHandleRegistrar<GitHubPRMutationChannel>
+  ipc: IpcHandleRegistrar<GitHubPRMutationChannel>,
+  onMerged?: (repoId: string, prNumber: number) => void
 ): void {
   registerIpcHandlers(ipc, {
     'gh:updatePRTitle': async (
@@ -81,6 +82,9 @@ export function registerGitHubPRMutationHandlers(
         ...getGitHubLocalGitOptionArgs(store, repo)
       )
       broadcastSuccessfulPRMutation(result.ok, repo.path, repo.id, args.prNumber, event.sender.id)
+      if (result.ok) {
+        onMerged?.(repo.id, args.prNumber)
+      }
       return result
     },
     'gh:setPRAutoMerge': async (
