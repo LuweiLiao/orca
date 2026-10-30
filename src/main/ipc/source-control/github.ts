@@ -41,7 +41,8 @@ function clearChannels(channels: readonly string[]): void {
 export function registerGitHubHandlers(
   store: Store,
   stats: StatsCollector,
-  runtime: Pick<OrcaRuntimeService, 'notifyPullRequestChangedForRemoteClients'>
+  runtime: Pick<OrcaRuntimeService, 'notifyPullRequestChangedForRemoteClients'>,
+  onMerged?: (repoId: string, prNumber: number) => void
 ): void {
   setGitHubWorkItemMutationPort(broadcastGitHubWorkItemMutation)
   registerGitHubPRRefreshHandlers(store, stats, runtime, ipcMain, electronPRRefreshRenderer)
@@ -58,5 +59,5 @@ export function registerGitHubHandlers(
     registerGitHubPRReadHandlers(store, ipc)
   })
 
-  registerLazyGitHubSecondaryHandlers(store)
+  registerLazyGitHubSecondaryHandlers(store, onMerged)
 }
