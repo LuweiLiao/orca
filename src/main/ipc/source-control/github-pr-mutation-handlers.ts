@@ -33,7 +33,8 @@ function broadcastSuccessfulPRMutation(
 
 export function registerGitHubPRMutationHandlers(
   store: Store,
-  ipc: IpcHandleRegistrar = ipcMain
+  ipc: IpcHandleRegistrar = ipcMain,
+  onMerged?: (repoId: string, prNumber: number) => void
 ): void {
   ipc.handle(
     'gh:updatePRTitle',
@@ -77,6 +78,9 @@ export function registerGitHubPRMutationHandlers(
         ...getGitHubLocalGitOptionArgs(store, repo)
       )
       broadcastSuccessfulPRMutation(result.ok, repo.path, repo.id, args.prNumber, event.sender.id)
+      if (result.ok) {
+        onMerged?.(repo.id, args.prNumber)
+      }
       return result
     }
   )

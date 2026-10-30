@@ -61,7 +61,10 @@ function clearChannels(channels: readonly string[]): void {
   }
 }
 
-export function registerLazyGitHubSecondaryHandlers(store: Store): void {
+export function registerLazyGitHubSecondaryHandlers(
+  store: Store,
+  onMerged?: (repoId: string, prNumber: number) => void
+): void {
   clearChannels(GITHUB_PROJECT_VIEW_CHANNELS)
   registerLazyIpcHandleGroup(GITHUB_PROJECT_VIEW_CHANNELS, async (ipc) => {
     const { registerGitHubProjectViewHandlers } = await import('./github-project-view-handlers')
@@ -77,7 +80,7 @@ export function registerLazyGitHubSecondaryHandlers(store: Store): void {
   clearChannels(GITHUB_PR_MUTATION_CHANNELS)
   registerLazyIpcHandleGroup(GITHUB_PR_MUTATION_CHANNELS, async (ipc) => {
     const { registerGitHubPRMutationHandlers } = await import('./github-pr-mutation-handlers')
-    registerGitHubPRMutationHandlers(store, ipc)
+    registerGitHubPRMutationHandlers(store, ipc, onMerged)
   })
 
   clearChannels(GITHUB_ISSUE_MUTATION_CHANNELS)
