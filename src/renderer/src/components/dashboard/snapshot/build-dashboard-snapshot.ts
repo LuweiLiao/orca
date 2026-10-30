@@ -69,6 +69,7 @@ function dashboardMapWorkspace(
     repoName: boundedLabel(workspace.projectName),
     worktreeName: boundedLabel(worktree.displayName),
     ...(worktree.parentWorktreeId ? { parentWorktreeId: worktree.parentWorktreeId } : {}),
+    ...(worktree.createdAt ? { createdAt: worktree.createdAt } : {}),
     ...dashboardCardMapWorkspaceMetadata(workspace, null, undefined, clientPlatform),
     workspaceStatusId: context?.workspaceStatus.id,
     workspaceStatusLabel: context?.workspaceStatus.label,
