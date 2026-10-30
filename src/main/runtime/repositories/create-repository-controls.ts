@@ -8,6 +8,7 @@ import {
 } from './lazy-runtime-repository-review-commands'
 import { RuntimeReviewCommands } from './runtime-review-commands'
 import { mergeFlowEvent } from '../orchestration/project-flow-events'
+import { publishProjectFlow } from '../orchestration/project-flow-publisher'
 
 type RepositoryControls = {
   reviews: RuntimeReviewCommands
@@ -21,8 +22,9 @@ export function createRepositoryControls(
     host,
     catalog,
     events,
+    orchestration,
     workspaces
-  }: Pick<RuntimeCommandsDeps, 'host' | 'catalog' | 'events' | 'workspaces'>,
+  }: Pick<RuntimeCommandsDeps, 'host' | 'catalog' | 'events' | 'orchestration' | 'workspaces'>,
   getPRCache: () => HostPRCache | null
 ): RepositoryControls {
   return {
@@ -35,7 +37,14 @@ export function createRepositoryControls(
         catalog.getHostedReviewExecutionOptions(repo, admissionTier),
       getStats: () => host.inputs.stats,
       getPRCache,
-      onGitHubPrMerged: (repoId, prNumber) => events.emitClientEvent(mergeFlowEvent(repoId, prNumber))
+      onGitHubPrMerged: (repoId, prNumber) =>
+        publishProjectFlow(
+          {
+            notifyProjectFlow: (event) => events.emitClientEvent(event),
+            getExistingOrchestrationDb: () => orchestration.getExistingOrchestrationDb()
+          },
+          mergeFlowEvent(repoId, prNumber)
+        )
     }),
     repositoryHooks: new LazyRuntimeRepositoryHooksCommands({
       resolveRepo: (selector) => catalog.resolveRepoSelector(selector),
