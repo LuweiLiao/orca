@@ -21,6 +21,8 @@ import {
   WORKER_AGENT_STARTING_STAGE,
   WORKER_AWAITING_AGENT_STAGE
 } from '../../../../../../orchestration/db/worker-dispatch/worker-awaiting-agent-stage'
+import { delegateFlowEvent } from '../../../../../../orchestration/project-flow-events'
+import { publishProjectFlow } from '../../../../../../orchestration/project-flow-publisher'
 import { reportedWorkerOutcome } from '../worker-start-receipt'
 import { chatAssigneeSessionId } from '../../../../../../orchestration/workers/lifecycle/chat-assignee'
 import {
@@ -250,6 +252,10 @@ export async function deliverAndSettleWorkerStartReadiness(args: {
   const worker = alreadySettled
     ? currentWorker
     : db.workerDispatches.markWorkerDispatchReady(args.dispatchId, effects)
+  // Why: a report that already settled the dispatch has flown; the delegation would trail it.
+  if (!alreadySettled) {
+    publishProjectFlow(runtime, delegateFlowEvent(args.dispatchId))
+  }
   const reportedOutcome = reportedWorkerOutcome(worker)
   return {
     runId: run.id,

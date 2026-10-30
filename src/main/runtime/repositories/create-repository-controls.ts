@@ -7,6 +7,7 @@ import {
   LazyRuntimeRepositoryIssueCommand
 } from './lazy-runtime-repository-review-commands'
 import { RuntimeReviewCommands } from './runtime-review-commands'
+import { mergeFlowEvent } from '../orchestration/project-flow-events'
 
 type RepositoryControls = {
   reviews: RuntimeReviewCommands
@@ -16,7 +17,12 @@ type RepositoryControls = {
 
 /** Wires a repository's hosted reviews, orca.yaml hooks and issue command. */
 export function createRepositoryControls(
-  { host, catalog, workspaces }: Pick<RuntimeCommandsDeps, 'host' | 'catalog' | 'workspaces'>,
+  {
+    host,
+    catalog,
+    events,
+    workspaces
+  }: Pick<RuntimeCommandsDeps, 'host' | 'catalog' | 'events' | 'workspaces'>,
   getPRCache: () => HostPRCache | null
 ): RepositoryControls {
   return {
@@ -28,7 +34,8 @@ export function createRepositoryControls(
       getExecutionOptions: (repo, admissionTier) =>
         catalog.getHostedReviewExecutionOptions(repo, admissionTier),
       getStats: () => host.inputs.stats,
-      getPRCache
+      getPRCache,
+      onGitHubPrMerged: (repoId, prNumber) => events.emitClientEvent(mergeFlowEvent(repoId, prNumber))
     }),
     repositoryHooks: new LazyRuntimeRepositoryHooksCommands({
       resolveRepo: (selector) => catalog.resolveRepoSelector(selector),

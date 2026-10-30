@@ -38,6 +38,7 @@ export type RuntimeEvents = {
   /** The host's activity marks while no window owns verdicts (not even withheld during reload); null otherwise. */
   readWindowlessMarks(): ActivityMarks | null
   notifyWorktreesChanged: WorkspaceChangeNotices['notifyWorktreesChanged']
+  notifyProjectFlow: WorkspaceChangeNotices['notifyProjectFlow']
   notifyReposChanged(): void
   publishWorkspaceMetadataSet: WorkspaceChangeNotices['publishWorkspaceMetadataSet']
   notifyBranchRenamed(repoId: string): void
