@@ -45,6 +45,7 @@ import {
   type OwnedWorktreeEvent
 } from '@/store/host-catalog/endpoint-catalog-adoption'
 import { createRuntimeClientEventsSync } from './runtime-client-events-sync'
+import * as projectFlow from '@/components/project-map/project-flow-app'
 import { createRuntimeProjectCatalogRefreshScheduler } from '@/app-shell/ipc-events/workspace-catalog/runtime-project-catalog-refresh'
 import { createRuntimeProjectRefreshScheduler } from '@/hooks/ipc-events/workspace-catalog/runtime-project-refresh-scheduler'
 import {
@@ -138,6 +139,9 @@ export function registerRuntimeClientIpcBridge(
     }
     if (event.type === 'nativeChatLaunchDraftResolved') {
       applyNativeChatLaunchDraftResolved(useAppStore.getState(), event)
+      return
+    }
+    if (projectFlow.acceptClientEvent(event)) {
       return
     }
     // A paired desktop keeps its own Workspace options; it reads only the host's columns, for the host's cards.
@@ -242,6 +246,8 @@ export function registerRuntimeClientIpcBridge(
         console.error('Failed to activate runtime-created worktree:', error)
       })
   }
+
+  projectFlow.register(unsubs)
 
   setRuntimeEnvironmentCatalogSource({
     list: () => window.api.runtimeEnvironments.list(),

@@ -30,6 +30,7 @@ export type RuntimeReviewCommandHost = {
   getExecutionOptions: HostedReviewDependencies['getExecutionOptions']
   getStats: () => StatsCollector | null
   getPRCache: () => HostPRCache | null
+  onGitHubPrMerged?: (repoId: string, prNumber: number) => void
 }
 
 /** The GitHub and GitLab commands this host serves: reviews, issues, projects and their comments. */
@@ -84,7 +85,10 @@ export class RuntimeReviewCommands {
     })
     this.gitLabMutations = new LazyRuntimeGitLabMutationCommands(repo)
     this.gitHubReviewQueries = new LazyRuntimeGitHubReviewQueryCommands(repo)
-    this.gitHubReviewMutations = new LazyRuntimeGitHubReviewMutationCommands(repo)
+    this.gitHubReviewMutations = new LazyRuntimeGitHubReviewMutationCommands({
+      ...repo,
+      ...(host.onGitHubPrMerged ? { onMerged: host.onGitHubPrMerged } : {})
+    })
     this.gitHubIssueComments = new LazyRuntimeGitHubIssueCommentCommands({ ...repo, resolveTarget })
   }
 }

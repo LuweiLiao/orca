@@ -151,6 +151,11 @@ export const runtimeApi = {
       callback(data)
     return subscribeToIpc('runtime:sidebarInputsChanged', listener)
   },
+  onProjectFlow: (callback: (event: unknown) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, data: unknown) => callback(data)
+    ipcRenderer.on('runtime:projectFlow', listener)
+    return () => ipcRenderer.removeListener('runtime:projectFlow', listener)
+  },
   onOrchestrationSessionWorkersChanged: (
     callback: (event: { sessionId: string }) => void
   ): (() => void) => {
