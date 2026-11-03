@@ -5,7 +5,10 @@ import {
   resolveCodexUsageDelta,
   type CodexUsageRawUsage
 } from './codex-usage-token-delta'
-import { LONG_CONTEXT_THRESHOLD_TOKENS, labelCodexModelForTier } from './codex-model-pricing'
+import {
+  LONG_CONTEXT_THRESHOLD_TOKENS,
+  labelCodexModelForTier
+} from '../../shared/agent-usage/pricing/codex-model-pricing'
 import type { CodexUsageParsedEvent } from './types'
 
 type CodexUsageRawRecord = {
