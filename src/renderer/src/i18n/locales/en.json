@@ -24823,7 +24823,8 @@
           "autocompactBuffer": "Autocompact buffer",
           "compactBuffer": "Compact buffer",
           "freeSpace": "Free space"
-        }
+        },
+        "longContextTier": "Billed at long-context API rates past {{threshold}} tokens."
       },
       "contextMenu": {
         "copyOrcaSessionId": "Copy Orca Session ID",
@@ -26210,6 +26211,12 @@
         "website": "Opens {{agent}}'s website.",
         "orCheckCommand": "Or check its Command in Settings › Agents",
         "checkCommand": "Check its Command in Settings › Agents"
+      },
+      "longContextNotice": {
+        "over": "Context is past {{threshold}} tokens, so each request is billed at long-context API rates. Compact it or start a new chat to bring the cost down.",
+        "approaching": "Context is {{used}} tokens. Past {{threshold}}, each request is billed at long-context API rates.",
+        "compact": "Compact",
+        "newChat": "New chat"
       }
     },
     "tab": {

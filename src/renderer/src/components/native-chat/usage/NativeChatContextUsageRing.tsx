@@ -286,6 +286,20 @@ function ContextUsageCard({
               <ContextUsageRowList rows={deferred} />
             </div>
           ) : null}
+          {usage.longContext ? (
+            <p
+              className={cn(
+                'px-4 pt-3 text-2xs text-muted-foreground last:pb-4',
+                usage.longContext.stage && 'text-chat-warning'
+              )}
+            >
+              {t(
+                'components.native-chat.contextUsage.longContextTier',
+                'Billed at long-context API rates past {{threshold}} tokens.',
+                { threshold: formatContextTokenCount(usage.longContext.thresholdTokens) }
+              )}
+            </p>
+          ) : null}
         </div>
       </div>
     </>
@@ -323,6 +337,8 @@ export function NativeChatContextUsageRing({
 }): React.JSX.Element {
   const t = useTranslate()
   const { filled, critical, tokens } = contextUsageRingReadout(usage)
+  const longContext = usage.longContext
+  const longContextWarning = !critical && longContext?.stage != null
   const percent = String(Math.round(usage.percentage * 10) / 10)
   const source = contextUsageSource(usage, t)
   const label = tokens
@@ -363,7 +379,8 @@ export function NativeChatContextUsageRing({
             data-native-chat-context-usage-estimated={usage.estimated ? 'true' : undefined}
             className={cn(
               'flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
-              critical && 'text-destructive'
+              critical && 'text-destructive',
+              longContextWarning && 'text-chat-warning'
             )}
             // A read-only readout: clicking it must not pull focus out of the composer.
             onMouseDown={(event) => event.preventDefault()}
