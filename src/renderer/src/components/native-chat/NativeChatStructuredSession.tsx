@@ -69,6 +69,7 @@ import { dispatchWasWithdrawn } from '../../../../shared/agent-session/requests/
 import { useNativeChatHostOutage } from '@/components/native-chat/host-access/use-native-chat-host-outage'
 import { useNativeChatHostOutageNotice } from '@/components/native-chat/host-access/use-native-chat-host-outage-notice'
 import { usePausedBotSendHold } from '@/components/native-chat/host-access/use-paused-bot-send-hold'
+import { useNativeChatNoticesWithLongContext } from '@/components/native-chat/usage/use-native-chat-long-context-notice'
 import { useNativeChatHostSendGate } from '@/components/native-chat/host-access/use-native-chat-host-send-gate'
 import { useStructuredAgentSessionStartFailureFacts } from '@/components/native-chat/messages/notices/use-structured-agent-session-start-failure-facts'
 import { pendingPromptsAllUnanswerableHere } from '../../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
@@ -307,6 +308,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
       focusComposer
     }
   }
+  const composerNotices = useNativeChatNoticesWithLongContext(notices, transport, props)
   return (
     <NativeChatAntigravityAuthProvider target={install.antigravityAuth}>
       <NativeChatSlackMirrorContext.Provider value={slackMirror}>
@@ -461,7 +463,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                   steerHead={bot.stopControls.stopping ? undefined : steerHead}
                   editNewestQueued={controller.rewind.memberReason ? undefined : editNewest}
                   transport={transport}
-                  notices={notices}
+                  notices={composerNotices}
                   messages={session.messages}
                 />
               </NativeChatUsageLimitActionsProvider>
