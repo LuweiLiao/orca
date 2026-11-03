@@ -24782,7 +24782,8 @@
           "autocompactBuffer": "Autocompact buffer",
           "compactBuffer": "Compact buffer",
           "freeSpace": "Free space"
-        }
+        },
+        "longContextTier": "Billed at long-context API rates past {{threshold}} tokens."
       },
       "contextMenu": {
         "copyOrcaSessionId": "Copy Orca Session ID",
@@ -26145,7 +26146,13 @@
         "text": "This project moved to the {{distro}} host, so new chats start there.",
         "open": "New chat there"
       },
-      "loadingLatestMessages": "Loading latest messages…"
+      "loadingLatestMessages": "Loading latest messages…",
+      "longContextNotice": {
+        "over": "Context is past {{threshold}} tokens, so each request is billed at long-context API rates. Compact it or start a new chat to bring the cost down.",
+        "approaching": "Context is {{used}} tokens. Past {{threshold}}, each request is billed at long-context API rates.",
+        "compact": "Compact",
+        "newChat": "New chat"
+      }
     },
     "tab": {
       "bar": {
