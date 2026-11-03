@@ -22942,7 +22942,8 @@
         "title": "上下文",
         "estimated": "根据上一次响应的估算值",
         "deferredNote": "按需加载，不计入已用总量",
-        "percentLabel": "上下文已用 {{percent}}%"
+        "percentLabel": "上下文已用 {{percent}}%",
+        "longContextTier": "超过 {{threshold}} token 后按长上下文 API 费率计费。"
       },
       "dismissDeliveryNotice": "关闭",
       "addSelectionToChat": "添加到聊天",
@@ -24245,6 +24246,12 @@
         "hoursMinutesSeconds": "{{hours}} 小时 {{minutes}} 分 {{seconds}} 秒",
         "minutesSeconds": "{{minutes}} 分 {{seconds}} 秒",
         "seconds": "{{seconds}} 秒"
+      },
+      "longContextNotice": {
+        "over": "上下文已超过 {{threshold}} token，每次请求都按长上下文 API 费率计费。压缩上下文或新开会话可以降低费用。",
+        "approaching": "上下文已有 {{used}} token。超过 {{threshold}} 后，每次请求都按长上下文 API 费率计费。",
+        "compact": "压缩上下文",
+        "newChat": "新开会话"
       }
     },
     "tab": {
