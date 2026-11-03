@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertCircle, EyeOff, Paperclip, ServerOff, Smartphone, X } from 'lucide-react'
+import { AlertCircle, EyeOff, Gauge, Paperclip, ServerOff, Smartphone, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Collapse } from '@/components/ui/collapse'
 import { useTranslate } from '@/i18n/use-translate'
@@ -118,6 +118,8 @@ function NoticeRow({ notice }: { notice: NativeChatComposerNotice }): React.JSX.
         ? Smartphone
         : notice.kind === 'hidden-characters'
           ? EyeOff
+          : notice.kind === 'context'
+            ? Gauge
           : isError
             ? AlertCircle
             : Paperclip
@@ -131,7 +133,8 @@ function NoticeRow({ notice }: { notice: NativeChatComposerNotice }): React.JSX.
             'mt-0.5 size-3.5 shrink-0',
             'text-muted-foreground',
             isError && 'text-destructive',
-            isHostWarning && 'text-destructive'
+            isHostWarning && 'text-destructive',
+            notice.kind === 'context' && 'text-chat-warning'
           )}
         />
         <div className="flex min-w-0 flex-1 flex-wrap items-start gap-2">
@@ -146,6 +149,7 @@ function NoticeRow({ notice }: { notice: NativeChatComposerNotice }): React.JSX.
             {notice.content ?? notice.text}
           </p>
           {notice.action ? <NoticeAction {...notice.action} /> : null}
+          {notice.secondaryAction ? <NoticeAction {...notice.secondaryAction} /> : null}
         </div>
         {notice.onDismiss ? (
           <Button
