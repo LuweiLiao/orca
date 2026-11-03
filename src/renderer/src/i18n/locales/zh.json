@@ -23099,7 +23099,8 @@
           "autocompactBuffer": "自动压缩缓冲区",
           "compactBuffer": "压缩缓冲区",
           "freeSpace": "剩余空间"
-        }
+        },
+        "longContextTier": "超过 {{threshold}} token 后按长上下文 API 费率计费。"
       },
       "dismissDeliveryNotice": "关闭",
       "addSelectionToChat": "添加到聊天",
@@ -24453,6 +24454,12 @@
         "phaseTitle": "阶段 {{index}}",
         "phasePosition": "阶段 {{position}}/{{phases}}",
         "notListed": "另有 {{count}} 个未列出"
+      },
+      "longContextNotice": {
+        "over": "上下文已超过 {{threshold}} token，每次请求都按长上下文 API 费率计费。压缩上下文或新开会话可以降低费用。",
+        "approaching": "上下文已有 {{used}} token。超过 {{threshold}} 后，每次请求都按长上下文 API 费率计费。",
+        "compact": "压缩上下文",
+        "newChat": "新开会话"
       }
     },
     "tab": {
