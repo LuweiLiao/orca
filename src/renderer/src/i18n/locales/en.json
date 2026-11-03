@@ -24410,7 +24410,8 @@
           "autocompactBuffer": "Autocompact buffer",
           "compactBuffer": "Compact buffer",
           "freeSpace": "Free space"
-        }
+        },
+        "longContextTier": "Billed at long-context API rates past {{threshold}} tokens."
       },
       "contextMenu": {
         "copyOrcaSessionId": "Copy Orca Session ID",
@@ -25709,6 +25710,12 @@
       },
       "groupMember": {
         "sendInRoom": "Send messages in the group chat."
+      },
+      "longContextNotice": {
+        "over": "Context is past {{threshold}} tokens, so each request is billed at long-context API rates. Compact it or start a new chat to bring the cost down.",
+        "approaching": "Context is {{used}} tokens. Past {{threshold}}, each request is billed at long-context API rates.",
+        "compact": "Compact",
+        "newChat": "New chat"
       }
     },
     "tab": {
