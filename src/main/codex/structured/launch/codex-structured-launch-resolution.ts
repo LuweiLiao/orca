@@ -47,6 +47,7 @@ import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecy
 import { moveCodexThreadIntoAccountHome } from '../../history/resume/codex-thread-account-move'
 import { agentSessionProviderHandleChainHead } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { resolveCodexCommandAsync } from '../../../codex-cli/command'
+import { warmCodexClientVersion } from '../../app-server/codex-client-info'
 import type { StructuredAgentLaunchPartResolver } from '../../../runtime/agent-session/launch/structured-agent-launch-composition'
 import type { CodexStructuredLaunch } from '../session-lifecycle/codex-structured-session-state'
 import { codexStructuredPermissionPolicy } from '../../../../shared/agent-launch/permissions/codex-permission-policy'
@@ -181,6 +182,9 @@ export function codexStructuredLaunchPart(
       resolveWorkingDirectory: basis.launchDirectory,
       resolveEnvironment: basis.environment
     })
+    // Overlap the one-time version probe with the remaining launch resolution.
+    const clientVersionWarmed =
+      resolvedPrefixArgs.length === 0 ? warmCodexClientVersion(command) : null
     const environment = await basis.environment()
     if (basis.targetAccount) {
       await checkNamedEnvironment(basis, environment)
@@ -277,6 +281,7 @@ export function codexStructuredLaunchPart(
         )))
     // Again after the waits: a team rule can arrive while the launch resolves.
     const prefixArgs = withoutBlockedFullAccessWords('codex', resolvedPrefixArgs, configuredProgram)
+    await clientVersionWarmed
     return {
       launch: {
         command,

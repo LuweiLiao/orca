@@ -94,7 +94,11 @@ export async function openCodexStructuredSession(
   current()
   const init = start.named
     ? start.named.init
-    : await wait(initializeCodexAppServerConnection(connection, null, { mcpApps: start.mcpApps }))
+    : await wait(
+        initializeCodexAppServerConnection(connection, launch.command, null, {
+          mcpApps: start.mcpApps
+        })
+      )
   current()
   // A read-only thread opens only with every MCP server its config has turned off.
   const opening = await wait(withCodexReadOnlyMcpOff(connection, launch, deps.requestTimeoutMs))
