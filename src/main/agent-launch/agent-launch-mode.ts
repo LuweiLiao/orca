@@ -13,7 +13,6 @@ import {
 import {
   nativeChatPreferenceFor,
   resolveStructuredNativeChatSupport,
-  type NativeChatDefaultSettings,
   type StructuredNativeChatBlocker
 } from '../../shared/agent-launch/choices/structured-native-chat-launch-route'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
@@ -38,6 +37,7 @@ import {
   withWslHostChatRecovery,
   type WslHostChatSettingsSource
 } from './agent-launch-wsl-host-recovery'
+import type { AgentLaunchModeSettings } from './agent-launch-mode-settings'
 
 export type { AgentLaunchModeVocabulary }
 
@@ -46,7 +46,10 @@ export const DEFAULT_LAUNCH_VOCABULARY: AgentLaunchModeVocabulary = {
   terminal: 'a terminal agent'
 }
 
-export type AgentLaunchModeSettings = NativeChatDefaultSettings
+export {
+  readAgentLaunchModeSettings,
+  type AgentLaunchModeSettings
+} from './agent-launch-mode-settings'
 
 export type AgentLaunchModePlacement = {
   agent?: string
@@ -93,6 +96,8 @@ export function decideAgentLaunchMode(args: {
   /** Prefer a chat whatever the settings say, falling back (never refusing) where none can run. */
   chatLineage?: boolean
   vocabulary?: AgentLaunchModeVocabulary
+  /** The surfaces can create a launcher's chat as its Claude chat. */
+  launcherChats?: boolean
 }): AgentLaunchModeReceipt {
   const { placement, settings, surface } = args
   const vocabulary = args.vocabulary ?? DEFAULT_LAUNCH_VOCABULARY
@@ -125,8 +130,8 @@ export function decideAgentLaunchMode(args: {
     }
   }
   // Federated launches create terminals; this host cannot establish the remote’s chat support.
-  // Why: only the renderer maps a launcher to its Claude chat, so a launcher keeps its terminal here.
-  if (placement.on || isClaudeLauncherAgent(agent)) {
+  // Why: other surfaces create the chat under the launcher's own name, which no host registers.
+  if (placement.on || (isClaudeLauncherAgent(agent) && !args.launcherChats)) {
     return blocked(placement.on ? 'remote_execution_host' : 'agent_without_structured_session')
   }
   const cwdRelation = launchCwdRelation(placement)
@@ -299,23 +304,5 @@ export function warnStructuredLaunchDowngrade(
 ): void {
   if (receipt.mode === 'terminal' && receipt.preferred === 'structured') {
     console.warn(`[agent-launch] ${agent} opened a terminal: ${receipt.reason}`)
-  }
-}
-
-/** A desktop stamp supplies its resolved preference for the launched agent; other callers read the host’s settings. */
-export function readAgentLaunchModeSettings(
-  runtime: { requireStore(): { getSettings(): AgentLaunchModeSettings | null } },
-  caller?: { agent?: string; nativeChatDefault?: boolean }
-): AgentLaunchModeSettings | null {
-  if (caller?.nativeChatDefault !== undefined) {
-    return caller.agent === undefined
-      ? {}
-      : { nativeChatProviders: { [caller.agent]: caller.nativeChatDefault } }
-  }
-  try {
-    return runtime.requireStore().getSettings()
-  } catch (error) {
-    console.warn('[agent-launch] could not resolve chat preference', error)
-    return null
   }
 }
