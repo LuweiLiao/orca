@@ -10,6 +10,7 @@ import type {
   CatalogModel
 } from '../../../agent-session/options/catalog-providers/agent-session-option-catalog-types'
 import type { AgentType } from '../../../agent-status/contracts/agent-status-types'
+import { isClaudeLauncherAgent } from '../../../agent-launch/catalog/claude-cli-launch-agents'
 import type { CommitMessageModelCapability } from '../../../source-control/ai/generation/commit-message-agent-spec'
 
 export type NativeChatModelDiscoveryResult =
@@ -21,12 +22,16 @@ export type NativeChatModelDiscoveryResult =
     }
   | { success: false }
 
+/** Claude, Agent Teams, and launchers (ccb) that run its CLI list Claude's models. */
+const listsClaudeModels = (agent: AgentType): boolean =>
+  optionCatalogAgent(agent) === 'claude' || isClaudeLauncherAgent(agent)
+
 /** The host's CLI model listing as picker models, or null when it cannot stand in for the catalog. */
 export function catalogModelsFromModelDiscovery(
   agent: AgentType,
   result: NativeChatModelDiscoveryResult
 ): CatalogModel[] | null {
-  const isClaude = optionCatalogAgent(agent) === 'claude'
+  const isClaude = listsClaudeModels(agent)
   if (
     !result.success ||
     result.models.length === 0 ||
@@ -55,10 +60,10 @@ export function catalogModelsFromModelDiscovery(
 /** Discovered models as the picker lists them: Claude's own, or merged with the seed so its option menus stay. */
 export function mergeDiscoveredCatalogModels(
   agent: AgentType,
-  catalog: AgentSessionOptionCatalog,
+  catalog: AgentSessionOptionCatalog | null | undefined,
   discovered: readonly CatalogModel[]
 ): CatalogModel[] {
-  if (optionCatalogAgent(agent) === 'claude') {
+  if (listsClaudeModels(agent) || !catalog) {
     return [...discovered]
   }
   return catalog.discoveredModelsAreAuthoritative
