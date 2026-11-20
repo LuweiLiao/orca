@@ -18,6 +18,7 @@ import type { DeferredReservedTypesByMailbox } from './mailbox-pointer-state'
 export type OrchestrationMailboxPointerMessage = {
   id: string
   type: string
+  priority?: string
   sequence: number
   pointer_enter_pending?: number
   pointer_pty_id?: string | null
