@@ -4,6 +4,7 @@ import {
   FileText,
   Globe,
   History,
+  MessageSquarePlus,
   Quote,
   Reply,
   Search,
@@ -25,6 +26,7 @@ import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
 import { toCodeClipboardText } from '@/lib/clipboard/clipboard-line-endings'
 import type { NativeChatContextMenuTarget } from './native-chat-context-menu-target'
 import type { NativeChatRewindSurface } from '../../messages/actions/use-native-chat-rewind-host'
+import { nativeChatAnnotationCopy } from '../../annotations/native-chat-annotation-copy'
 
 export function NativeChatSelectionCopyMenuItem({ text }: { text: string }): React.JSX.Element {
   const t = useTranslate()
@@ -49,11 +51,14 @@ function copyText(text: string): void {
 export function NativeChatContextMenuTargetItems({
   target,
   onQuote,
-  rewind
+  rewind,
+  onAnnotate
 }: {
   target: NativeChatContextMenuTarget
   onQuote: (text: string) => void
   rewind: NativeChatRewindSurface | undefined
+  /** Present when the right-click held a selection this chat can annotate. */
+  onAnnotate?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const { quoteText, link, codeText, messageText, rewindItemId, slackPostedItemId, replyTo } =
@@ -62,6 +67,12 @@ export function NativeChatContextMenuTargetItems({
   const linkRows = link ? [link.primary, link.alternate, ...(link.secondaryActions ?? [])] : []
   return (
     <>
+      {onAnnotate ? (
+        <DropdownMenuItem onSelect={onAnnotate}>
+          <MessageSquarePlus />
+          {nativeChatAnnotationCopy().add}
+        </DropdownMenuItem>
+      ) : null}
       {quoteText ? (
         <DropdownMenuItem onSelect={() => onQuote(quoteText)}>
           <Quote />
