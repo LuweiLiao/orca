@@ -99,8 +99,6 @@ function NativeChatMarkdownImagePreview({ src, alt }: MarkdownImageProps): React
   const [open, setOpen] = useState(false)
   const [near, setNear] = useState(false)
   const [retryKey, setRetryKey] = useState(0)
-  const [footprint, setFootprint] = useState<{ width: number; aspectRatio: string }>()
-  const [loadedImageSrc, setLoadedImageSrc] = useState<string>()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [failedSrc, setFailedSrc] = useState<string>()
@@ -140,7 +138,7 @@ function NativeChatMarkdownImagePreview({ src, alt }: MarkdownImageProps): React
   const target = resolveNativeChatFileLink(imageHref, fileLinkContext)
   const localSrc =
     !external && !attachment && target ? filesystemPathToFileUri(target.absolutePath) : undefined
-  const { src: loadedSrc, status: localImageStatus } = useLocalImageSrcResult(
+  const { src: loadedSrc } = useLocalImageSrcResult(
     leaseActive ? localSrc : undefined,
     target?.absolutePath ?? '',
     runtimeContext?.connectionId,
@@ -156,22 +154,10 @@ function NativeChatMarkdownImagePreview({ src, alt }: MarkdownImageProps): React
     if (!element) {
       return
     }
-    return observeTranscriptVisibility(element, (nextNear) => {
-      if (!nextNear && element.querySelector('img')?.naturalWidth) {
-        const { width, height } = element.getBoundingClientRect()
-        if (width > 0 && height > 0) {
-          setFootprint({ width, aspectRatio: `${width} / ${height}` })
-        }
-      }
-      setNear(nextNear)
-    })
+    return observeTranscriptVisibility(element, setNear)
   }, [visible])
   const imageSrc = external || attachment ? src : leaseActive ? loadedSrc : undefined
   const displaySrc = imageSrc === failedSrc ? undefined : imageSrc
-  if (footprint && leaseActive && localSrc && localImageStatus === 'failed') {
-    setFootprint(undefined)
-  }
-  const holdFootprint = Boolean(footprint && localSrc && !imageSrc)
   const onFileLinkClick = useNativeChatFileLinkClick(fileLinkContext)
   // The image's own name, when it has one; a failure in the image set names it.
   const name = alt?.trim() || (target ? basename(target.absolutePath) : '') || undefined
@@ -245,28 +231,15 @@ function NativeChatMarkdownImagePreview({ src, alt }: MarkdownImageProps): React
         }
       }}
       triggerLabel={`${t('components.native-chat.composer.viewAttachment', 'View image')}: ${title}`}
-      className="max-h-96 max-w-full rounded-md object-contain outline outline-1 outline-border/70"
-      onError={() => {
-        setFailedSrc(imageSrc)
-        setFootprint(undefined)
-      }}
-      onLoad={() => {
-        const bounds = triggerRef.current?.getBoundingClientRect()
-        if (bounds && bounds.width > 0 && bounds.height > 0) {
-          setFootprint({ width: bounds.width, aspectRatio: `${bounds.width} / ${bounds.height}` })
-        }
-        setLoadedImageSrc(displaySrc)
-      }}
+      // A fixed square, so loading or scrolling away never resizes the row it sits in.
+      triggerClassName="my-1 mr-1.5 inline-flex size-20 items-center justify-center overflow-hidden rounded-md border border-border bg-chat-canvas align-top transition-colors hover:border-ring [&>span]:line-clamp-3 [&>span]:break-all [&>span]:px-1 [&>span]:text-center [&>span]:text-xs"
+      className="size-full object-cover"
+      onError={() => setFailedSrc(imageSrc)}
       triggerAttributes={{
         ...copyAttributes,
         'data-native-chat-gallery-item': gallery ? '' : undefined
       }}
       triggerRef={triggerRef}
-      triggerStyle={
-        holdFootprint || (displaySrc && displaySrc !== loadedImageSrc) ? footprint : undefined
-      }
-      // Wrapping fallback text must not grow the measured box and bring it back into view.
-      triggerClassName={holdFootprint ? '[contain:size] overflow-clip' : undefined}
       onClick={(event) => {
         const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
         if (!modified && gallery?.tryOpen(event.currentTarget)) {
