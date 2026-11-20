@@ -12,6 +12,7 @@ import type { TabDragItemData } from '../../tab-group/drag/tab-drag-data'
 import { getTabDragLabel, resolveTerminalItemTab, type TabBarItem } from './tab-bar-item-model'
 import type { TabBarItemActions } from './use-tab-bar-item-actions'
 import {
+  useStructuredChatTabLauncher,
   useStructuredChatTabNaming,
   useStructuredChatTabNamingFailure
 } from '@/runtime/native-chat/naming/structured-conversation-name'
@@ -118,6 +119,9 @@ function TabBarItemRow({
     item.type === 'agent-session' ? item.data : undefined
   )
   const namingFailure = useStructuredChatTabNamingFailure(
+    item.type === 'agent-session' ? item.data : undefined
+  )
+  const launcher = useStructuredChatTabLauncher(
     item.type === 'agent-session' ? item.data : undefined
   )
   const bot = useBotForChatTab(
@@ -227,18 +231,24 @@ function TabBarItemRow({
             )
         }
       : undefined
+    // A Claude chat run by a launcher (ccb) shows as that launcher, not as Claude.
+    const shownAgent = launcher ?? nativeChat.agent
+    const unnamedLabel =
+      launcher && effectiveItem.data.label === defaultAgentChatLabel(nativeChat.agent)
+        ? defaultAgentChatLabel(launcher)
+        : effectiveItem.data.label
     return (
       <SortableTab
         {...sortableTabProps}
         tab={{
           id: effectiveItem.id,
           worktreeId,
-          title: conversationName ?? effectiveItem.data.label,
+          title: conversationName ?? unnamedLabel,
           customTitle: effectiveItem.data.customLabel,
           color: effectiveItem.data.color
         }}
         // Why: a chat records its provider, so its title or turn state must never re-identify it.
-        agent={agentTypeToIconAgent(nativeChat.agent)}
+        agent={agentTypeToIconAgent(shownAgent)}
         isExpanded={false}
         onActivate={actions.activateAgentSession}
         onToggleExpand={() => {}}
