@@ -21,7 +21,11 @@ import {
 } from './sidebar-host-options'
 import { useSidebarHostScopeOptions } from './use-sidebar-host-scope-options'
 import { SidebarHostScopeMenuSection } from './SidebarHostScopeMenuSection'
-import { PROJECT_ORDER_OPTIONS, SORT_OPTIONS } from './sidebar-workspace-option-items'
+import {
+  AGENT_ORDER_OPTIONS,
+  PROJECT_ORDER_OPTIONS,
+  SORT_OPTIONS
+} from './sidebar-workspace-option-items'
 import {
   WorktreeCardDisplayMenuItem,
   WorktreeCardLayoutMenuItem,
@@ -123,15 +127,28 @@ function GroupByOptionItem(): JSX.Element {
 function SortByOptionItem({ preserveWorkspaceBoardOpen }: OptionItemProps): JSX.Element {
   const t = useTranslate()
   const sortBy = useAppStore((s) => s.sortBy)
-  const { setSortBy } = getAppStoreState()
+  const worktreeAgentOrder = useAppStore((s) => s.worktreeAgentOrder)
+  const { setSortBy, setWorktreeAgentOrder } = getAppStoreState()
   return (
-    <OptionChoiceSubmenu
-      label={t('auto.components.sidebar.SidebarWorkspaceOptionsMenu.7bada3b1ab', 'Sort by')}
-      choices={SORT_OPTIONS}
-      value={sortBy}
-      onChange={setSortBy}
-      preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
-    />
+    <>
+      <OptionChoiceSubmenu
+        label={t('auto.components.sidebar.SidebarWorkspaceOptionsMenu.7bada3b1ab', 'Sort by')}
+        choices={SORT_OPTIONS}
+        value={sortBy}
+        onChange={setSortBy}
+        preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
+      />
+      <OptionChoiceSubmenu
+        label={t(
+          'auto.components.sidebar.SidebarWorkspaceOptionsMenu.agentOrder.title',
+          'Agents in a workspace'
+        )}
+        choices={AGENT_ORDER_OPTIONS}
+        value={worktreeAgentOrder}
+        onChange={setWorktreeAgentOrder}
+        preserveWorkspaceBoardOpen={preserveWorkspaceBoardOpen}
+      />
+    </>
   )
 }
 
