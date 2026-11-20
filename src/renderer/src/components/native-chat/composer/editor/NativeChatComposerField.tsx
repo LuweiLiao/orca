@@ -24,6 +24,7 @@ import {
 import { NativeChatPromptSuggestionBadge } from './NativeChatPromptSuggestionBadge'
 import { noteComposerKey } from '../../prompts/native-chat-prompt-card-draft-handoff'
 import { useNativeChatDockJoinedCard } from '../../pane/dock/native-chat-dock-joined-card'
+import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
 
 function noop(): void {}
 
@@ -97,6 +98,7 @@ export function NativeChatComposerField({
   // Save is disabled and so never focused: the box names why too, so Enter doing nothing is explained.
   const saveReasonId = useId()
   const saveReason = editSession && sendButtonDisabled ? editSession.saveBlockedReason : undefined
+  const annotationComposer = useNativeChatAnnotationComposer()
   const draftNotSaved = useNativeChatComposerDraftUnsaved(draftScopeKey)
   const glowing = useNativeChatComposerGlow(draftScopeKey)
   const optionCount =
@@ -284,6 +286,7 @@ export function NativeChatComposerField({
               <p className="px-1.5 pt-1 text-xs text-chat-foreground-faint">{placeholderHint}</p>
             ) : null}
             <NativeChatReplyStrip scopeKey={draftScopeKey} agent={agent} onDone={focusComposer} />
+            {annotationComposer.annotations}
             {imageAttachments.length > 0 ? (
               <div
                 data-native-chat-composer-attachments=""
