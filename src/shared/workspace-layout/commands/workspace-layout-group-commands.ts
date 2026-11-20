@@ -10,7 +10,7 @@ import {
   buildHeadlessTabGroupMove,
   buildHeadlessTabGroupSplit
 } from '../tab-groups/tab-group-moves'
-import { moveGroupLeafBeside } from '../tab-groups/tab-group-layout-tree'
+import { distributeTabGroupSplit, moveGroupLeafBeside } from '../tab-groups/tab-group-layout-tree'
 import { withNewGroup } from './workspace-layout-empty-group-commands'
 import {
   applied,
@@ -155,11 +155,14 @@ export function splitGroup(
   }
   if (source.tabOrder.length === 1 && source.id !== command.besideGroupId) {
     // Moving a group’s sole tab beside another group preserves the source group ID.
-    const groupLayout = moveGroupLeafBeside(
-      workspace.groupLayout ?? { type: 'leaf', groupId: source.id },
-      source.id,
-      command.besideGroupId,
-      command.direction
+    const groupLayout = distributeTabGroupSplit(
+      moveGroupLeafBeside(
+        workspace.groupLayout ?? { type: 'leaf', groupId: source.id },
+        source.id,
+        command.besideGroupId,
+        command.direction
+      ),
+      source.id
     )
     return applied(withWorkspace(model, command.workspace, { ...workspace, groupLayout }), {
       groupId: source.id
@@ -263,7 +266,15 @@ export function openInNewGroup(
   if (!withGroup.ok) {
     return withGroup
   }
-  const opened = open(withGroup.model)
+  const workspace = workspaceOrEmpty(withGroup.model, command.workspace)
+  const opened = open(
+    workspace.groupLayout
+      ? withWorkspace(withGroup.model, command.workspace, {
+          ...workspace,
+          groupLayout: distributeTabGroupSplit(workspace.groupLayout, groupId)
+        })
+      : withGroup.model
+  )
   if (!opened.ok) {
     return opened
   }
