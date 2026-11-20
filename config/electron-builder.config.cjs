@@ -149,6 +149,7 @@ const isLinuxAdhoc = process.env.ORCA_LINUX_ADHOC === '1'
 const isLinuxDevChannel = isLinuxHourly || isLinuxAdhoc
 const isMacRelease = process.env.ORCA_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
 const isLinuxArm64Release = process.env.ORCA_LINUX_ARM64_RELEASE === '1'
+const localLinuxBuildNumber = process.env.ORCA_LLW_BUILD_NUMBER
 const localBuildVersion =
   isMacRelease || isWinDevChannel || isLinuxDevChannel
     ? undefined
@@ -354,6 +355,7 @@ module.exports = {
     '!.tmp{,/**/*}',
     '!.anti-slop-plugin{,/**/*}',
     '!.mcp.json',
+    '!{output,dist,test-results,playwright-report}{,/**/*}',
     '!docs{,/**/*}',
     '!mobile{,/**/*}',
     '!native{,/**/*}',
@@ -1048,7 +1050,11 @@ module.exports = {
     category: 'Development;IDE'
   },
   appImage: {
-    artifactName: isLinuxArm64Release ? 'orca-linux-arm64.${ext}' : 'orca-linux.${ext}'
+    artifactName: localLinuxBuildNumber
+      ? `orca-linux${isLinuxArm64Release ? '-arm64' : ''}-llw${localLinuxBuildNumber}` + '.${ext}'
+      : isLinuxArm64Release
+        ? 'orca-linux-arm64.${ext}'
+        : 'orca-linux.${ext}'
   },
   deb: {
     packageName: 'orca-ide',
@@ -1097,7 +1103,7 @@ module.exports = {
   npmRebuild: true,
   publish: {
     provider: 'github',
-    owner: 'stablyai',
+    owner: 'LuweiLiao',
     repo: devChannelRepo ?? 'orca',
     // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
     releaseType: devChannelRepo ? 'prerelease' : 'draft',
