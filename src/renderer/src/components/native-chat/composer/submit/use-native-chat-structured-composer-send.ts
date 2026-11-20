@@ -21,6 +21,7 @@ import {
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 import type { ImeDeferredSubmission } from '../editor/use-deferred-ime-clear'
 import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
+import { withConversationReferenceInstructions } from '../../../../../../shared/conversation-reference'
 import {
   nativeChatAnnotationSendHooks,
   prepareNativeChatAnnotatedMessage
@@ -280,7 +281,7 @@ export function useNativeChatStructuredComposerSend({
       const annotationHooks = nativeChatAnnotationSendHooks(annotated)
       return dispatchNativeChatStructuredComposerText(
         structuredTransport,
-        annotated?.text ?? text,
+        withConversationReferenceInstructions(annotated?.text ?? text),
         attachments,
         promptSkillRefs(submission.draft?.document),
         {
