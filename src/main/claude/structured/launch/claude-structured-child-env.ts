@@ -14,6 +14,7 @@ import { withCliRuntimeOnPath } from '../../../../shared/shell/command-resolutio
 import { withCliRuntimeOnPathAsync } from '../../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import { applyClaudeEnvPatch } from '../../../claude-accounts/runtime-auth/environment'
 import { resolveClaudeCommandAsync } from '../../../codex-cli/command'
+import type { ClaudeLauncherAgent } from '../../../../shared/agent-launch/catalog/claude-cli-launch-agents'
 import { withoutInheritedClaudeConfigDir } from './claude-config-dir-pin'
 import { stripInheritedAgentSessionEnv } from '../../../../shared/agent-launch/startup/parent-agent-session-env'
 import { overlayEnvironmentVariables } from '../../../../shared/shell/launch/environment-overlay'
@@ -28,14 +29,21 @@ function cloneDefinedEnv(env: NodeJS.ProcessEnv | Record<string, string>): Recor
   return next
 }
 
+export type ClaudeCommandLookup = {
+  pathEnv?: string | null
+  homePath?: string
+  /** A launcher such as ccb that runs Claude for this chat; absent for native Claude. */
+  launcher?: ClaudeLauncherAgent
+}
+
 export type ClaudeEnvDeps = {
   signal?: AbortSignal
   operation?: StructuredAgentResolutionOperation
-  resolveCommand?: (options?: {
-    pathEnv?: string | null
-    homePath?: string
-    signal?: AbortSignal
-  }) => Promise<StructuredAgentCommand> | StructuredAgentCommand
+  resolveCommand?: (
+    options?: ClaudeCommandLookup
+  ) => Promise<StructuredAgentCommand> | StructuredAgentCommand
+  /** The chat's launcher, read from its saved options. */
+  launcher?: ClaudeLauncherAgent
   /** Refresh once after command lookup misses; absent disables retry. */
   refreshEnvironmentAfterMiss?: (askedAt: number) => Promise<void>
   /** Cwd used to resolve relative PATH entries; defaults to Orca's cwd. */
@@ -87,7 +95,12 @@ async function readClaudeChildEnvSources(deps: ClaudeEnvDeps): Promise<ClaudeChi
     ...(signal ? { signal } : {})
   }
   const invocation = deps.resolveCommand
-    ? await waitForPromiseWithSignal(Promise.resolve(deps.resolveCommand(options)), signal)
+    ? await waitForPromiseWithSignal(
+        Promise.resolve(
+          deps.resolveCommand(deps.launcher ? { ...options, launcher: deps.launcher } : options)
+        ),
+        signal
+      )
     : { command: await resolveClaudeCommandAsync(options), prefixArgs: [] }
   return { ...invocation, overlay: overlay ? cloneDefinedEnv(overlay) : undefined, inheritedEnv }
 }
