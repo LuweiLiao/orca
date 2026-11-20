@@ -95,6 +95,7 @@ export type RuntimeStructuredAgentSessionHostBootstrapContext = {
   onStructuredRequestFailureForErrorMail: NonNullable<StructuredHostDeps['onRequestFailure']>
   chatLaunch: () => Promise<StructuredAgentSessionLaunchContinuation>
   onStructuredIdleProviderDeathForMail: NonNullable<StructuredHostDeps['onIdleProviderDeath']>
+  onStructuredTurnCompletionForMail: NonNullable<StructuredHostDeps['onTurnCompletion']>
   onStructuredUserClosedProviderForMail: NonNullable<StructuredHostDeps['onUserClosedProvider']>
   notifyCrewChanges: (change: ReturnType<typeof crewChatStatusChange>) => void
   onStructuredSessionStatusForMail: (
@@ -219,6 +220,7 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         )
       },
       onIdleProviderDeath: (death) => context.onStructuredIdleProviderDeathForMail(death),
+      onTurnCompletion: (completion) => context.onStructuredTurnCompletionForMail(completion),
       onUserClosedProvider: (closed) => context.onStructuredUserClosedProviderForMail(closed),
       bindWorkerRuntime: (sessionId) =>
         bindWorkerRuntime(sessionId, context.getExistingOrchestrationDb),
