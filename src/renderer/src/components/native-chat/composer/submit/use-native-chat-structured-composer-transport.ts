@@ -22,6 +22,8 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { nativeChatShowsPromptSuggestions } from '../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import { useNativeChatAnnotationDelivery } from '../../annotations/use-native-chat-annotation-delivery'
+import { structuredNativeChatAnnotationScopeKey } from '../../annotations/native-chat-annotation-scope'
 
 function nativeChatSessionAttachmentNotReadyNotice(
   agent: AgentType,
@@ -119,6 +121,10 @@ export function useNativeChatStructuredComposerTransport(args: {
     (controller.sendsHeld
       ? t('components.native-chat.composer.clearingHold', 'Clearing this chat…')
       : null)
+  useNativeChatAnnotationDelivery(
+    structuredNativeChatAnnotationScopeKey(props.target, props.sessionId),
+    { cards: controller.queuedMessages.cards, submissions: controller.submissions }
+  )
   const hostAgent = useHostStructuredAgent(props.target, props.agent)
   const acceptsImages = structuredAgentAcceptsImages(
     hostAgent,
