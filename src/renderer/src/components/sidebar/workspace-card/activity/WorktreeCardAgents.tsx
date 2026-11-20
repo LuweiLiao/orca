@@ -9,6 +9,7 @@ import { useAgentPresentation, useWorktreeAgentRow } from './useWorktreeAgentRow
 import { useHostRootKeys } from './use-worktree-agent-host-roots'
 import { useUnarchivedAgentKeys } from '../../threads/unified/unarchived-agent-rows'
 import { useRowArchive } from '../../threads/unified/use-row-archive'
+import { useOrderedAgentKeys } from './use-ordered-agent-keys'
 import { KeyedSummary } from './worktree-card-agent-keyed-summary'
 import { isAgentRowUnvisited } from './worktree-card-agent-ack-inputs'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
@@ -70,11 +71,10 @@ export function useCardAgentRoots(worktreeId: string, executionHostId?: Executio
     `roots\0${worktreeId}`,
     useCallback((p) => p.display.roots(worktreeId), [worktreeId])
   )
-  const roots = useUnarchivedAgentKeys(
-    worktreeId,
-    useHostRootKeys(worktreeId, executionHostId, allRoots)
-  )
-  return { roots, hostFiltered: roots !== allRoots }
+  const hostRoots = useHostRootKeys(worktreeId, executionHostId, allRoots)
+  const unarchivedRoots = useUnarchivedAgentKeys(worktreeId, hostRoots)
+  const roots = useOrderedAgentKeys(worktreeId, unarchivedRoots)
+  return { roots, hostFiltered: unarchivedRoots !== allRoots }
 }
 
 /** The same agents as cards of their own, for a shared folder that has no card. */
@@ -271,9 +271,10 @@ const AgentBranches = React.memo(function AgentBranches({
   timerActive: boolean
   root?: boolean
 }) {
+  const ordered = useOrderedAgentKeys(context.worktreeId, keysToRender)
   return (
     <>
-      {keysToRender.map((key) => (
+      {ordered.map((key) => (
         <AgentBranch
           key={key}
           paneKey={key}
