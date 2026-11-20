@@ -62,6 +62,8 @@ export type NativeChatMessageListHandle = {
   revealFindRow: (messageId: string, onFailed?: () => void) => void
   /** What the row drawing this message copies from its Copy button; null when none draws it. */
   messageCopyText: (messageId: string) => string | null
+  /** Asks the transcript to bring a message into view, paging older history in; false when it cannot. */
+  revealAnnotationMessage?: (messageId: string) => boolean
 }
 
 /** This pane's own transcript; an unmounted pane's reveal reaches nothing, a hidden one's waits until shown. */
@@ -114,7 +116,8 @@ export function useNativeChatMessageListHandle(
     scrollToBottom,
     onSent,
     revealFindMatch,
-    slots
+    slots,
+    revealMessage
   }: Pick<NativeChatMessageListHandle, 'readerAtEnd' | 'revealFindMatch'> & {
     /** `returnToLive` is set while an older window shows: a send goes back to the live tail. */
     navigation: {
@@ -126,6 +129,7 @@ export function useNativeChatMessageListHandle(
     /** The reader answered, whether or not the view moves. */
     onSent: () => void
     slots: readonly NativeChatTranscriptSlot[]
+    revealMessage?: (messageId: string) => void
   }
 ): void {
   const { beginNavigation, revealItem, returnToLive } = navigation
@@ -148,8 +152,16 @@ export function useNativeChatMessageListHandle(
       readerAtEnd,
       revealFindMatch,
       revealFindRow: revealItem,
-      messageCopyText: (messageId) => nativeChatSlotCopyText(slots, messageId)
+      messageCopyText: (messageId) => nativeChatSlotCopyText(slots, messageId),
+      ...(revealMessage
+        ? {
+            revealAnnotationMessage: (messageId: string) => {
+              revealMessage(messageId)
+              return true
+            }
+          }
+        : {})
     }),
-    [readerAtEnd, revealLatest, revealFindMatch, revealItem, slots]
+    [readerAtEnd, revealLatest, revealFindMatch, revealItem, slots, revealMessage]
   )
 }

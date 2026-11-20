@@ -23,6 +23,11 @@ import {
   promptSkillRefs
 } from '../editor/native-chat-prompt-document'
 import { useCallback } from 'react'
+import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
+import {
+  nativeChatAnnotationSendHooks,
+  prepareNativeChatAnnotatedMessage
+} from '../../annotations/native-chat-annotation-delivery'
 import { completeNativeChatStructuredUserAction } from './native-chat-structured-user-action'
 import {
   isStructuredAgentSessionHostCommand,
@@ -84,6 +89,7 @@ export function useNativeChatStructuredComposerSend({
   setDraft,
   setCaret
 }: UseNativeChatStructuredComposerSendArgs): NativeChatStructuredComposerSend {
+  const { annotationScopeKey } = useNativeChatAnnotationComposer()
   return useCallback<NativeChatStructuredComposerSend>(
     async (text, attachments = imageAttachments, intent): Promise<boolean> => {
       // Picked commands must also wait for pending attachments to acquire paths.
@@ -238,21 +244,36 @@ export function useNativeChatStructuredComposerSend({
         }
       }
       const targetSelection = structuredTransport.harnessSwitch?.targetSelection
+      // Annotations travel under the message; a returned message hands them back to the review.
+      const annotated = hostCommand
+        ? null
+        : prepareNativeChatAnnotatedMessage(annotationScopeKey, text)
+      const annotationHooks = nativeChatAnnotationSendHooks(annotated)
       return dispatchNativeChatStructuredComposerText(
         structuredTransport,
-        text,
+        annotated?.text ?? text,
         attachments,
         promptSkillRefs(submission.draft?.document),
         {
           ...intent,
           ...(targetSelection ? { targetSelection } : {}),
-          ...(stagedInput && {
-            prepareAttachments: (input, _, controls) =>
-              stagedInput.prepare(input, structuredTransport, controls),
-            onSettled: () => stagedInput.release()
-          }),
+          ...(stagedInput
+            ? {
+                prepareAttachments: (input, _, controls) =>
+                  stagedInput.prepare(input, structuredTransport, controls)
+              }
+            : {}),
           // Read if the message comes back: only a reply this send took, still undecided since, returns.
-          ...(reply ? { replyCustody: () => replyTakenAt ?? null } : {})
+          ...(reply ? { replyCustody: () => replyTakenAt ?? null } : {}),
+          ...(annotationHooks.onCreated ? { onCreated: annotationHooks.onCreated } : {}),
+          ...(stagedInput || annotationHooks.onCreated
+            ? {
+                onSettled: (outcome) => {
+                  stagedInput?.release()
+                  annotationHooks.onSettled(outcome)
+                }
+              }
+            : {})
         },
         consume
       )
@@ -305,6 +326,7 @@ export function useNativeChatStructuredComposerSend({
     },
     [
       agent,
+      annotationScopeKey,
       classifySend,
       clearSkillOrigin,
       draftScopeKey,
