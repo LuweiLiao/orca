@@ -98,6 +98,7 @@ function sessionEventDeps(
     onStructuredRequestFailureForErrorMail: (failure) => chatWorkerEvents.requestFailed(failure),
     chatLaunch: () => chats().structuredAgentSessionLaunchContinuation.continued,
     onStructuredIdleProviderDeathForMail: (death) => chatWorkerEvents.providerDiedIdle(death),
+    onStructuredTurnCompletionForMail: (completion) => chatWorkerEvents.turnCompleted(completion),
     onStructuredUserClosedProviderForMail: (closed) => chatWorkerEvents.closedByUser(closed),
     notifyCrewChanges: (change) => orchestration.crewChanges.notify(change),
     onStructuredSessionStatusForMail: (summary) => structuredSessionMail.onStatus(summary),
