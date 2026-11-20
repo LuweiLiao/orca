@@ -319,6 +319,8 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     sessionCommands: transportEnabled ? (state.commands ?? undefined) : undefined,
     ...commandMenu,
     setStructuredOption: options.setStructuredOption,
+    chatCapabilities: options.chatCapabilities,
+    setChatCapabilities: options.setChatCapabilities,
     /** Why the host's catalog probe says no chat can start here; the chat shows it as a notice. */
     unavailable: options.unavailable,
     threadGoal,
