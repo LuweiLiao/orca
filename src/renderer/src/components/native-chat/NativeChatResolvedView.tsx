@@ -8,6 +8,7 @@ import { selectNativeChatViewState } from './session/status/native-chat-view-sta
 import { NativeChatSubagentTranscripts } from './subagents/NativeChatSubagentTranscripts'
 import { NativeChatSubagentSheetLayer } from './subagents/NativeChatSubagentSheetLayer'
 import { NativeChatDock, NativeChatDockTranscript } from './pane/dock/NativeChatDock'
+import { terminalNativeChatAnnotationScopeKey } from './annotations/native-chat-annotation-scope'
 import {
   useNativeChatInteractiveSendReveal,
   useNativeChatRevealLatest
@@ -276,7 +277,8 @@ export function NativeChatResolvedView({
       if (event.button === 2) {
         event.stopPropagation()
       }
-    }
+    },
+    annotationScopeKey: terminalNativeChatAnnotationScopeKey(runtimeEnvironmentId, agent, sessionId)
   })
 
   return (
