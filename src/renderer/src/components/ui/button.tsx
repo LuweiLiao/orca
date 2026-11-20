@@ -49,6 +49,9 @@ const buttonVariants = cva(
         'outline-muted': `${outlineMutedClasses} hover:bg-accent dark:hover:bg-input/50`,
         // `outline-muted` that fills over its hover (see rich-markdown-editor.css), then turns grey with no transition, which would blink.
         'page-starter': `${outlineMutedClasses} relative isolate data-preview:border-muted-foreground/35 data-preview:text-foreground data-preview:transition-none data-[preview=shown]:bg-accent dark:data-[preview=shown]:bg-input/50`,
+        // A chat annotation's numbered marker over the text it notes.
+        'annotation-marker':
+          'border border-background bg-chat-annotation text-chat-annotation-foreground shadow-xs hover:bg-chat-annotation',
         'orchestration-tab': `${outlineButtonClasses} border-(--crew-border) bg-(--crew-surface) text-card-foreground shadow-floating dark:border-(--crew-border) dark:bg-(--crew-surface) dark:hover:bg-accent dark:hover:text-accent-foreground`,
         // An outline that must read as a control on a card: its border reaches 3:1 in both themes.
         'outline-strong': `${outlineButtonClasses} border-muted-foreground/75 hover:border-muted-foreground dark:border-muted-foreground/60 dark:hover:border-muted-foreground`,
