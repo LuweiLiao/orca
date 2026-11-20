@@ -9,9 +9,11 @@ import { resolveRightSidebarEffectiveTab } from './right-sidebar-effective-tab'
 import { useInstalledPluginRouteReconciliation } from '../plugin-panels/use-installed-plugin-route-reconciliation'
 import type { RightSidebarActivityItems } from './use-right-sidebar-activity-items'
 import { openBotConnectorPage } from '@/components/bots/connectors/bot-connector-page'
+import type { RightSidebarActivityId } from './activity-bar-buttons'
 import { endSharedBotPendingOpen } from '@/lib/shared-bot-pending-open'
 import { appStoreActions } from '@/store/actions'
 import { selectWorktreeCreationSurfaceShown } from '@/lib/workspace/creation/worktree-creation-surface'
+import { openGitGraph } from '@/lib/source-control/graph/git-graph-tab'
 
 // The last route request the panel saw, kept across unmounts: Settings unmounts it, and a request
 // made while closed or in Settings (open a bot's Connectors) is still new when the panel mounts.
@@ -19,7 +21,7 @@ let seenRouteRequestId = 0
 
 export type RightSidebarTabRouting = {
   effectiveTab: ActiveRightSidebarTab
-  selectActivityTab: (tab: ActiveRightSidebarTab, fromKeyboard: boolean) => void
+  selectActivityTab: (tab: RightSidebarActivityId, fromKeyboard: boolean) => void
 }
 
 // Read the route without consuming a request or starting panel watchers while the shell loads.
@@ -126,7 +128,14 @@ export function useRightSidebarTabRouting(
       choice === effectiveTab || pendingPlugin ? choice : null
     )
   }, [activeFolderWorkspaceKey, effectiveTab, choice, pluginSystemEnabled, pluginFetchStatus])
-  const selectActivityTab = (tab: ActiveRightSidebarTab, fromKeyboard: boolean): void => {
+  const selectActivityTab = (tab: RightSidebarActivityId, fromKeyboard: boolean): void => {
+    if (tab === 'git-graph') {
+      const worktreeId = useAppStore.getState().activeWorktreeId
+      if (worktreeId) {
+        void openGitGraph(worktreeId)
+      }
+      return
+    }
     // The user picked another panel: a remembered shared-agent click no longer holds this one.
     if (tab !== effectiveTab) {
       endSharedBotPendingOpen()
