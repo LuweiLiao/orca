@@ -7,6 +7,7 @@ import { displayedTabOrder } from '../../bots/bot-home-tab-order'
 import { directionalCloseIds } from './directional-close-ids'
 import type { BulkTabCloseScope } from '../../../../../shared/workspace-layout/tab-groups/bulk-tab-close-confirmation'
 import { appStoreActions } from '@/store/actions'
+import { hiddenWorkerTabIds } from '../../tab-bar/model/worker-tab-visibility'
 
 export function useTabGroupCloseScopeCommands({
   groupId,
@@ -30,8 +31,12 @@ export function useTabGroupCloseScopeCommands({
       if (!group) {
         return []
       }
+      const hiddenWorkers = hiddenWorkerTabIds(state)
+      // Why: a bulk close acts on the strip the user sees; hidden worker tabs still run agents.
       const tabs = (state.unifiedTabsByWorktree[worktreeId] ?? []).filter(
-        (tab) => tab.groupId === groupId
+        (tab) =>
+          tab.groupId === groupId &&
+          (scope === 'editors' || !(hiddenWorkers.has(tab.id) || hiddenWorkers.has(tab.entityId)))
       )
       if (scope === 'editors') {
         return tabs
