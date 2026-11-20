@@ -35,6 +35,7 @@ import { noteNativeChatImeTyping } from '@/store/native-chat/mounted-composers/n
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useNativeChatDockJoinedCard } from '../../pane/dock/native-chat-dock-joined-card'
 import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
+import { useConversationReferenceDrop } from '../../use-conversation-reference-drop'
 
 function noop(): void {}
 
@@ -149,6 +150,14 @@ export function NativeChatComposerField({
   const saveReason = editSession && sendButtonDisabled ? editSession.saveBlockedReason : undefined
   const annotationComposer = useNativeChatAnnotationComposer()
   const draftNotSaved = useNativeChatComposerDraftUnsaved(draftScopeKey)
+  // A conversation dragged from history or the sidebar lands here as a reference pill.
+  const conversationDrop = useConversationReferenceDrop({
+    scope: draftScopeKey,
+    input: textareaRef,
+    disabled,
+    composing: imeEnterGesture.isComposing,
+    targetEnvironmentId: attachmentEnvironmentId
+  })
   const glowing = useNativeChatComposerGlow(draftScopeKey)
   const dropHint = useNativeChatFileDropHint(draftScopeKey)
   const optionCount =
@@ -217,6 +226,11 @@ export function NativeChatComposerField({
     ) {
       event.preventDefault()
       event.stopPropagation()
+      return
+    }
+    // A reference still being made is not in the draft yet; Enter must not send without it.
+    if (conversationDrop.pending && event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault()
       return
     }
     if (
@@ -318,7 +332,14 @@ export function NativeChatComposerField({
           />
           {joinedCard}
           <div
-            ref={card}
+            ref={(node) => {
+              card.current = node
+              conversationDrop.ref(node)
+            }}
+            data-conversation-reference-drop="true"
+            onDragOver={conversationDrop.onDragOver}
+            onDragLeave={conversationDrop.onDragLeave}
+            onDrop={conversationDrop.onDrop}
             data-native-chat-dock-pinned={launch ? undefined : ''}
             className={cn(
               // Use a constant container border so focus changes cannot flash it.
@@ -328,6 +349,7 @@ export function NativeChatComposerField({
               editSession ? 'rounded-lg' : 'rounded-xl',
               // A joined card above makes the two one shape.
               joinedCard !== null && 'rounded-t-none',
+              conversationDrop.hover && 'ring-2 ring-inset ring-ring',
               !launch && 'native-chat-composer-card',
               !launch && 'border-chat-composer-border bg-chat-composer-surface',
               // Contain caret-blink repaint to the composer; keep 4px slack around overhanging attachment buttons, while menus use portals.
@@ -441,7 +463,7 @@ export function NativeChatComposerField({
                   editSession={editSession}
                   attachDisabled={attachDisabled}
                   dictationDisabled={dictationDisabled}
-                  sendDisabled={sendButtonDisabled}
+                  sendDisabled={sendButtonDisabled || conversationDrop.pending}
                   saveReasonId={saveReasonId}
                   sendBlockedReason={sendBlockedReason}
                   sendPending={sendPending}

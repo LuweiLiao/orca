@@ -53,6 +53,10 @@ import type { RowDismissKind } from '@/components/sidebar/threads/unified/use-ro
 import { AgentElsewhereLabel } from '@/components/sidebar/AgentElsewhereLabel'
 import { rowHasRoomForElsewhere } from '@/components/sidebar/use-agent-elsewhere-label'
 import { useAgentRowMenuTrigger } from '@/components/sidebar/workspace-actions/context-menu/agent-row-menu-target'
+import {
+  canReferenceAgentRow,
+  startAgentRowReferenceDrag
+} from '@/lib/agent-row-conversation-reference'
 
 // Detached roots can keep the same translator across resource revisions.
 function timeAgoLocale(
@@ -294,8 +298,13 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
   )
 
   return (
-    // Why: no role="button" — nested interactive children (buttons, tooltip triggers) would violate ARIA nesting rules.
+    <AgentRowContextMenu agent={agent} title={prompt} disabled={Boolean(sendTargetStatus)}>
+    {/* Why: no role="button" — nested interactive children (buttons, tooltip triggers) would violate ARIA nesting rules. */}
     <div
+      draggable={!sendTargetStatus && canReferenceAgentRow(agent)}
+      onDragStart={(event) =>
+        startAgentRowReferenceDrag(event, agent, prompt, Boolean(sendTargetStatus))
+      }
       onClickCapture={sendTargetRow.onClickCapture}
       onMouseDown={sendTargetRow.onMouseDown}
       onClick={handleActivate}
@@ -443,6 +452,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
         lastAssistantMessage={lastAssistantMessage}
       />
     </div>
+    </AgentRowContextMenu>
   )
 })
 
