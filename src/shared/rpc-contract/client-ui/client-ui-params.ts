@@ -64,6 +64,8 @@ export const RightSidebarTabParam = lazyZodSchema(() =>
 
 export const AgentActivityDisplayMode = lazyZodSchema(() => z.enum(['compact', 'full']))
 
+export const WorktreeAgentOrder = lazyZodSchema(() => z.enum(['activity', 'newest', 'oldest']))
+
 export const WorkspaceStatusDefinition = lazyZodSchema(() =>
   z.object({
     id: z.string(),
@@ -195,6 +197,7 @@ export const UiUpdateFields = lazyZodSchema(() =>
       _worktreeCardModeDefaulted: z.boolean().optional(),
       showAgentModels: z.boolean().optional(),
       agentActivityDisplayMode: AgentActivityDisplayMode.optional(),
+      worktreeAgentOrder: WorktreeAgentOrder.optional(),
       workspaceStatuses: z.array(WorkspaceStatusDefinition).optional(),
       workspaceBoardOpacity: z.number().finite().optional(),
       workspaceBoardColumnWidth: z.number().finite().optional(),
