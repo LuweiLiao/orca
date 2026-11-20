@@ -31,6 +31,10 @@ import type { ProgramStatusPresentation } from '../../../../../../shared/program
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAgentRowMenuTrigger } from '../../workspace-actions/context-menu/agent-row-menu-target'
+import {
+  canReferenceAgentRow,
+  startAgentRowReferenceDrag
+} from '@/lib/agent-row-conversation-reference'
 
 function getCompactAgentPrimary(
   agent: DashboardAgentRowData,
@@ -321,8 +325,9 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   )
 
   return (
+    <AgentRowContextMenu agent={agent} title={primary} disabled={Boolean(sendTargetStatus)}>
     <div
-      draggable={false}
+      draggable={!sendTargetStatus && canReferenceAgentRow(agent)}
       className={cn(
         'compact-agent-row agent-disclosure-row group/compact-agent-row min-w-0 cursor-pointer rounded-sm px-1 text-[11px] leading-none',
         'text-muted-foreground worktree-agent-row-hover',
@@ -340,7 +345,10 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
         sendTargetRow.onMouseDown(e)
       }}
       onPointerDown={(e) => e.stopPropagation()}
-      onDragStart={(e) => e.stopPropagation()}
+      onDragStart={(event) => {
+        event.stopPropagation()
+        startAgentRowReferenceDrag(event, agent, primary, Boolean(sendTargetStatus))
+      }}
       data-workspace-agent-row=""
       {...menuTrigger}
       data-focused-agent-pane={highlighted ? 'true' : undefined}
@@ -355,5 +363,6 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     >
       {rowBody}
     </div>
+    </AgentRowContextMenu>
   )
 })
