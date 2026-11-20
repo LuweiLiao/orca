@@ -60,8 +60,8 @@ export function NativeChatSurface({
             ? 'nc-l'
             : undefined,
         // Static: focus:outline-none toggles a variable on this ::selection owner, restyling the whole transcript.
-        // Size containment lets descendants size against the chat pane (`cqh`) rather than the window.
-        'flex h-full min-h-0 w-full flex-col outline-none [container-type:size]',
+        // Named size containment lets docks follow the sidebar (`native-chat`) and descendants size against `cqh`.
+        'flex h-full min-h-0 w-full flex-col outline-none [container-name:native-chat] [container-type:size]',
         className
       )}
       style={appearance}
