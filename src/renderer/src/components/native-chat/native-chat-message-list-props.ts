@@ -12,6 +12,7 @@ import type { AgentSessionLatestTurn } from '../../../../shared/agent-session/ag
 import type { NativeChatSettledTurns } from '../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 import type { NativeChatAwaitingInput } from '../../../../shared/native-chat/transcript/turns/native-chat-terminal-turn'
 import type { NativeChatBotKickoffView } from './native-chat-bot-kickoff-view'
+import type { NativeChatCapabilityControls } from './capabilities/NativeChatCapabilityList'
 import type { NativeChatMessageListHandle } from './messages/actions/use-native-chat-reveal-latest'
 import type {
   AgentJournalRenderItem,
@@ -21,6 +22,8 @@ import type {
 export type NativeChatMessageListProps = {
   /** The worker chip, drawn at the transcript's end over it, above the docked task list. */
   workerChip?: React.ReactNode
+  /** The conversation's Skill/MCP list and switches; absent leaves only the usage it made. */
+  capabilityControls?: NativeChatCapabilityControls
   turnBot?: BotChatIdentity | null
   ref?: React.Ref<NativeChatMessageListHandle>
   session: NativeChatLiveSession
