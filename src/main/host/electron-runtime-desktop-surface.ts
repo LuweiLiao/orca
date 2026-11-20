@@ -13,8 +13,10 @@ import {
   type ChosenNotificationSound,
   resolveChosenNotificationSound
 } from './electron-notification-chosen-sound'
+import { forwardConversationReference } from '../ai-vault/conversation-reference-routing'
 
 export const electronRuntimeDesktopSurface: RuntimeDesktopSurface = {
+  forwardConversationReference,
   translateNotification: translateMain,
   isAwayForMobileNotifications: () => readDesktopAwayState(powerMonitor),
   showNotification: ({ title, body, sound }) => {
