@@ -46,6 +46,10 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { useAgentRowMenuTrigger } from '@/components/sidebar/workspace-actions/context-menu/agent-row-menu-target'
+import {
+  canReferenceAgentRow,
+  startAgentRowReferenceDrag
+} from '@/lib/agent-row-conversation-reference'
 
 function formatTimeAgo(ts: number, now: number, t: Translate = translate): string {
   const delta = now - ts
@@ -268,8 +272,13 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
   )
 
   return (
-    // Why: no role="button" — nested interactive children (buttons, tooltip triggers) would violate ARIA nesting rules.
+    <AgentRowContextMenu agent={agent} title={prompt} disabled={Boolean(sendTargetStatus)}>
+    {/* Why: no role="button" — nested interactive children (buttons, tooltip triggers) would violate ARIA nesting rules. */}
     <div
+      draggable={!sendTargetStatus && canReferenceAgentRow(agent)}
+      onDragStart={(event) =>
+        startAgentRowReferenceDrag(event, agent, prompt, Boolean(sendTargetStatus))
+      }
       onClickCapture={sendTargetRow.onClickCapture}
       onMouseDown={sendTargetRow.onMouseDown}
       onClick={handleActivate}
@@ -411,6 +420,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
         lastAssistantMessage={lastAssistantMessage}
       />
     </div>
+    </AgentRowContextMenu>
   )
 })
 
