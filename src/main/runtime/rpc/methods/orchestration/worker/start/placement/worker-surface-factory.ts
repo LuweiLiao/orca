@@ -76,6 +76,7 @@ export function workerSurfaceFactory(
   onStartupPromptCarry: ((carried: boolean) => void) | undefined
 ): AgentLaunchSurfaceFactory {
   return {
+    launcherChats: true,
     createStructuredSession: async ({ worktreeId }) => {
       const session = await createWorkerChat(args, worktreeId, agent)
       onStructuredSession(session)
