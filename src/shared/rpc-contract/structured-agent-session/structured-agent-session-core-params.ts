@@ -15,6 +15,10 @@ import { APPROVAL_DECLINE_WORDS_MAX_LENGTH } from '../../agent-session/requests/
 import { MutationEnvelope } from './structured-agent-session-mutation-envelope'
 import { SOURCE_FIELDS, ResumeWriterAdmission } from './structured-agent-session-resume-params'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+import {
+  CHAT_CAPABILITIES_MAX_LENGTH,
+  CHAT_CAPABILITIES_OPTION
+} from '../../agent-session/options/protocol/agent-session-chat-capabilities'
 
 export const ProviderHandle = lazyZodSchema(() =>
   z.discriminatedUnion('kind', [
@@ -229,11 +233,16 @@ export const RespondParams = lazyZodSchema(() =>
 )
 
 export const SetOptionParams = lazyZodSchema(() =>
-  z.strictObject({
-    envelope: MutationEnvelope,
-    key: Identifier('Invalid option key'),
-    value: z.string().max(MAX_OPTION_LABEL)
-  })
+  z
+    .strictObject({
+      envelope: MutationEnvelope,
+      key: Identifier('Invalid option key'),
+      value: z.string().max(CHAT_CAPABILITIES_MAX_LENGTH)
+    })
+    .refine(
+      ({ key, value }) => key === CHAT_CAPABILITIES_OPTION || value.length <= MAX_OPTION_LABEL,
+      { message: 'Option value is too long', path: ['value'] }
+    )
 )
 
 export const OptionsParams = lazyZodSchema(() => z.object({ sessionId: SessionId }).strict())
