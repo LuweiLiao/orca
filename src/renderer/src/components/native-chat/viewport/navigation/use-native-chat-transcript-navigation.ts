@@ -208,6 +208,15 @@ export function useNativeChatNavigation({
     },
     [beginNavigation, readerLeavesEnd, requestRailJump, returnToLive, startHistoryJump]
   )
+  // Pages in older history when the message is not loaded, as a linked item does.
+  const revealMessage = useCallback(
+    (messageId: string) => {
+      beginNavigation()
+      readerLeavesEnd()
+      startHistoryJump({ kind: 'item', id: messageId })
+    },
+    [beginNavigation, readerLeavesEnd, startHistoryJump]
+  )
   const revealDiff = useCallback(
     (target: NativeChatDiffTarget) => {
       beginNavigation()
@@ -292,6 +301,7 @@ export function useNativeChatNavigation({
   return {
     beginNavigation,
     selectRailItem,
+    revealMessage,
     revealDiff,
     revealItem,
     jumpToLatest,
