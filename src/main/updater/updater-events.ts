@@ -20,11 +20,14 @@ import * as linuxPackageRecovery from './linux-package/linux-package-update-reco
 import { preExtractDownloadedAppImageUpdate } from '../cli/appimage/appimage-copy-pre-extraction'
 import { prestageBunAotRuntimeForUpdate } from '../runtime/bun-aot-runtime-lifecycle'
 
-const AUTO_UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000
-const AUTO_UPDATE_RETRY_INTERVAL_MS = 60 * 60 * 1000
+import {
+  AUTO_UPDATE_CHECK_INTERVAL_MS,
+  AUTO_UPDATE_RETRY_INTERVAL_MS
+} from './lifecycle/updater-state'
 
 export function registerAutoUpdaterHandlers({
   autoUpdater,
+  canInstallDebUpdate,
   clearBackgroundCheckLaunchPending,
   clearAvailableUpdateContext,
   consumeMissingManifestPrereleaseFallbackResult,
@@ -276,7 +279,7 @@ export function registerAutoUpdaterHandlers({
       linuxPackageRecovery.isInUpdaterPendingCache(filePath)
     )
     void prestageBunAotRuntimeForUpdate(info.version)
-    const linuxPackageStatus = resolveLinuxPackageDownloadedStatus(info)
+    const linuxPackageStatus = resolveLinuxPackageDownloadedStatus(info, canInstallDebUpdate())
     if (linuxPackageStatus) {
       sendStatus(linuxPackageStatus)
       return
