@@ -104,6 +104,7 @@ export type RuntimeStructuredAgentSessionHostBootstrapContext = {
   codexSystemDefaultHomeSelected: NonNullable<StructuredHostDeps['codexSystemDefaultHomeSelected']>
   onStructuredRequestFailureForErrorMail: NonNullable<StructuredHostDeps['onRequestFailure']>
   onStructuredIdleProviderDeathForMail: NonNullable<StructuredHostDeps['onIdleProviderDeath']>
+  onStructuredTurnCompletionForMail: NonNullable<StructuredHostDeps['onTurnCompletion']>
   onStructuredUserClosedProviderForMail: NonNullable<StructuredHostDeps['onUserClosedProvider']>
   notifyCrewChanges: (change: ReturnType<typeof crewChatStatusChange>) => void
   onStructuredSessionStatusForMail: (
@@ -190,6 +191,7 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       codexSystemDefaultHomeSelected: () => context.codexSystemDefaultHomeSelected(),
       onRequestFailure: (failure) => context.onStructuredRequestFailureForErrorMail(failure),
       onIdleProviderDeath: (death) => context.onStructuredIdleProviderDeathForMail(death),
+      onTurnCompletion: (completion) => context.onStructuredTurnCompletionForMail(completion),
       onUserClosedProvider: (closed) => context.onStructuredUserClosedProviderForMail(closed),
       readWorkerDockPresence: (sessionId) =>
         context.readWorkerDockSource(workerDockSourceOfSession(sessionId)),
