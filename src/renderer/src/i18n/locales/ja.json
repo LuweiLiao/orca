@@ -7755,7 +7755,9 @@
           "92154beb7e": "新規ワークスペース",
           "addProject": "プロジェクトを追加",
           "expandAllProjects": "すべてのプロジェクトを展開",
-          "collapseAllProjects": "すべてのプロジェクトを折りたたむ"
+          "collapseAllProjects": "すべてのプロジェクトを折りたたむ",
+          "collapseAll": "すべての Agent を折りたたむ",
+          "expandAll": "すべての Agent を展開"
         },
         "SidebarNav": {
           "80611a8b10": "検索",
@@ -7876,7 +7878,13 @@
           "folderPathOnly": "フォルダーパス",
           "optionsActiveFilters_one": "ワークスペースのオプション（{{count}} 件のフィルターが有効）",
           "optionsFilterCount_one": "ワークスペースのオプション（{{count}} 件のフィルター）",
-          "clearProjectFilter": "プロジェクトフィルターをクリア"
+          "clearProjectFilter": "プロジェクトフィルターをクリア",
+          "agentOrder": {
+            "title": "ワークスペース内の Agent",
+            "activity": "最近のアクティビティ",
+            "newest": "新しい順",
+            "oldest": "古い順"
+          }
         },
         "SshTargetRow": {
           "4677394048": "接続中…",

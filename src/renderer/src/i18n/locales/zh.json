@@ -7753,7 +7753,9 @@
           "92154beb7e": "新工作区",
           "addProject": "添加项目",
           "expandAllProjects": "展开所有项目",
-          "collapseAllProjects": "折叠所有项目"
+          "collapseAllProjects": "折叠所有项目",
+          "collapseAll": "全部折叠智能体",
+          "expandAll": "全部展开智能体"
         },
         "SidebarNav": {
           "80611a8b10": "搜索",
@@ -7874,7 +7876,13 @@
           "folderPathOnly": "文件夹路径",
           "optionsActiveFilters_one": "工作区选项（已启用 {{count}} 个筛选）",
           "optionsFilterCount_one": "工作区选项（{{count}} 个筛选）",
-          "clearProjectFilter": "清除项目筛选"
+          "clearProjectFilter": "清除项目筛选",
+          "agentOrder": {
+            "title": "工作区内的智能体",
+            "activity": "最近活动",
+            "newest": "最新的在前",
+            "oldest": "最早的在前"
+          }
         },
         "SshTargetRow": {
           "4677394048": "正在连接…",

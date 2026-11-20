@@ -7755,7 +7755,9 @@
           "92154beb7e": "새로운 워크스페이스",
           "addProject": "프로젝트 추가",
           "expandAllProjects": "모든 프로젝트 확장",
-          "collapseAllProjects": "모든 프로젝트 축소"
+          "collapseAllProjects": "모든 프로젝트 축소",
+          "collapseAll": "모든 에이전트 접기",
+          "expandAll": "모든 에이전트 펼치기"
         },
         "SidebarNav": {
           "80611a8b10": "검색",
@@ -7876,7 +7878,13 @@
           "optionsFilterCount_one": "워크스페이스 옵션 (필터 {{count}}개)",
           "optionsFilterCount_other": "워크스페이스 옵션(필터 {{count}}개)",
           "clearProjectFilter": "프로젝트 필터 해제",
-          "folderPathOnly": "폴더 경로"
+          "folderPathOnly": "폴더 경로",
+          "agentOrder": {
+            "title": "워크스페이스의 에이전트",
+            "activity": "최근 활동",
+            "newest": "최신순",
+            "oldest": "오래된순"
+          }
         },
         "SshTargetRow": {
           "4677394048": "연결 중…",
