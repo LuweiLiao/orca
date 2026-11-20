@@ -11,7 +11,10 @@ import type { TabDragItemData } from '../../tab-group/drag/tab-drag-data'
 import { resolveTerminalItemTab, type TabBarItem } from './tab-bar-item-model'
 import { chatTabLabel, getTabDragLabel } from './tab-bar-item-label'
 import type { TabBarItemActions } from './use-tab-bar-item-actions'
-import { useStructuredChatTabPresentation } from '@/runtime/native-chat/naming/structured-conversation-name'
+import {
+  useStructuredChatTabLauncher,
+  useStructuredChatTabPresentation
+} from '@/runtime/native-chat/naming/structured-conversation-name'
 import { readStructuredChatSessionNamingOnTabHost } from '@/runtime/native-chat/naming/structured-chat-tab-name'
 import { forkSourceTooltipText } from '../../native-chat/fork/fork-marked-name-text'
 import { defaultAgentChatLabel } from '../../../../../shared/agent-session/conversation-naming/agent-session-chat-label'
@@ -109,6 +112,7 @@ function TabBarItemRow({
     hasLiveLabel ? item.data.label : ''
   )
   const chatTabItem = item.type === 'agent-session' ? item.data : undefined
+  const launcher = useStructuredChatTabLauncher(chatTabItem, legacyOwner)
   // `bot` is the tab's own host's, or for a tab saved without a host the local bot once this app's
   // records own the workspace; the session then names its Home, as the close command tests it.
   const isBotChat = chatTabItem !== undefined && isBotHomeTab(chatTabItem, bot)
@@ -254,19 +258,25 @@ function TabBarItemRow({
             )
         }
       : undefined
+    // A Claude chat run by a launcher (ccb) shows as that launcher, not as Claude.
+    const shownAgent = launcher ?? nativeChat.agent
+    const unnamedLabel =
+      launcher && chatTab.label === defaultAgentChatLabel(nativeChat.agent)
+        ? defaultAgentChatLabel(launcher)
+        : chatTab.label
     return (
       <SortableTab
         {...sortableTabProps}
         tab={{
           id: effectiveItem.id,
           worktreeId,
-          title: conversationName ?? chatTabLabel(chatTab.label, t),
+          title: conversationName ?? chatTabLabel(unnamedLabel, t),
           customTitle: customLabel,
           color: chatTab.color
         }}
         titleIsUserNamed={showsUserName}
         // Why: a chat records its provider, so its title or turn state must never re-identify it.
-        agent={agentTypeToIconAgent(nativeChat.agent)}
+        agent={agentTypeToIconAgent(shownAgent)}
         isExpanded={false}
         onActivate={actions.activateAgentSession}
         onToggleExpand={() => {}}
