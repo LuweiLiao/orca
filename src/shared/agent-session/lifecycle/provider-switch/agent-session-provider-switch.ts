@@ -1,5 +1,6 @@
 import type { AgentSessionAccountHome } from '../accounts/agent-session-account-home'
 import { isAgentSessionProviderSwitchReleased } from './agent-session-provider-switch-release'
+import { agentSessionOptionValueLimit } from '../../options/protocol/agent-session-chat-capabilities'
 import { isAgentSessionAccountHome } from '../accounts/agent-session-account-home'
 import {
   decodePersistedAgentSessionProviderHandleChain,
@@ -77,7 +78,7 @@ export function isAgentSessionOptions(value: unknown): value is Record<string, s
         k.length <= MAX_OPTION_KEY_OR_VALUE &&
         typeof v === 'string' &&
         v.length > 0 &&
-        v.length <= MAX_OPTION_KEY_OR_VALUE
+        v.length <= agentSessionOptionValueLimit(k, MAX_OPTION_KEY_OR_VALUE)
     )
   )
 }
