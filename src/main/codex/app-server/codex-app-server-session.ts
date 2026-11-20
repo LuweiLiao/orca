@@ -23,6 +23,7 @@ import {
 import { createProviderRecordReader } from '../../provider-process/provider-record-reader'
 import { oversizedLineError } from './codex-app-server-frame-size-error'
 import { withHiddenProbeCwdRecovery } from '../../lib/hidden-probe-cwd'
+import { codexClientInfo } from './codex-client-info'
 
 export type CodexAppServerInvocation = {
   command: string
@@ -292,7 +293,7 @@ async function runCodexAppServerSessionOnce<T>(
   try {
     const session = async (): Promise<T> => {
       await requestRpc('initialize', {
-        clientInfo: { name: 'orca_desktop', title: 'Orca', version: '0.0.0' },
+        clientInfo: codexClientInfo(invocation.command),
         ...(invocation.experimentalApi ? { capabilities: { experimentalApi: true } } : {})
       })
       notify('initialized')
