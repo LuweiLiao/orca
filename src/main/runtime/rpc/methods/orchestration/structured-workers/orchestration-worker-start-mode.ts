@@ -45,6 +45,7 @@ export function decideWorkerStartMode(args: {
     placement: args.params,
     settings: args.settings,
     chatLineage: args.chatLineage,
+    launcherChats: true,
     vocabulary: WORKER_START_VOCABULARY
   })
 }
