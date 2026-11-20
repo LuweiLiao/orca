@@ -2,6 +2,7 @@ import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-sign
 import { delimiter, isAbsolute, posix, win32 } from 'node:path'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
+import type { ClaudeLauncherAgent } from '../../../shared/agent-launch/catalog/claude-cli-launch-agents'
 import {
   expandHomeArgs,
   isSpawnableCommand,
@@ -184,13 +185,21 @@ function finalizeStockCommand(
   return { command: resolved, prefixArgs: [] }
 }
 
+type LauncherCommandOptions = CommandOptions & { launcher?: ClaudeLauncherAgent }
+
+// A Claude chat run by a launcher (ccb) resolves the launcher's own command and override.
+function launchedAgent(agent: TuiAgent, launcher: ClaudeLauncherAgent | undefined): TuiAgent {
+  return agent === 'claude' && launcher ? launcher : agent
+}
+
 /** Read live settings on every lookup; invalid explicit commands must refuse instead of launching stock CLI. */
 export function resolveStructuredAgentCommand(
-  agent: TuiAgent,
+  requestedAgent: TuiAgent,
   settings: CommandSettings,
-  options: CommandOptions = {},
+  { launcher, ...options }: LauncherCommandOptions = {},
   stock: { command?: string; resolve?: typeof resolveCliCommand } = {}
 ): StructuredAgentCommand {
+  const agent = launchedAgent(requestedAgent, launcher)
   if (!hasExplicitTuiLaunchCommand(settings, agent)) {
     // WSL PATH may contain drive-mounted Windows shims after native entries.
     const command = stock.command ?? agent
@@ -202,11 +211,12 @@ export function resolveStructuredAgentCommand(
 
 /** Async counterpart to resolveStructuredAgentCommand, keeping PATH stats off the main thread. */
 export async function resolveStructuredAgentCommandAsync(
-  agent: TuiAgent,
+  requestedAgent: TuiAgent,
   settings: CommandSettings,
-  options: CommandOptions = {},
+  { launcher, ...options }: LauncherCommandOptions = {},
   stock: { command?: string } = {}
 ): Promise<StructuredAgentCommand> {
+  const agent = launchedAgent(requestedAgent, launcher)
   if (!hasExplicitTuiLaunchCommand(settings, agent)) {
     const command = stock.command ?? agent
     const resolved = await resolveGuestNativeProgramAsync(command, options)
