@@ -1,6 +1,11 @@
 import { app } from 'electron'
+import { isUpdaterActive } from './updater-build-switch'
 import type { BrowserWindow } from 'electron'
-import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
+import {
+  MAIN_RELEASE_REPO,
+  type ReleaseBuild,
+  type ReleaseChannel
+} from '../../../shared/updater/release-channel'
 import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
 import type { ReleaseBuildListOptions } from '../releases/updater-release-build-cache'
 import {
@@ -20,7 +25,6 @@ import type {
   RemoteServerUpdaterSnapshot,
   RemoteServerUpdateSupport
 } from '../../../shared/remote-runtime/host-catalog/remote-server-update'
-import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { createUpdaterDiagnosticLogger } from '../linux-package/linux-package-install-diagnostic'
 import { registerAutoUpdaterHandlers } from '../updater-events'
 import { getServeUpdateHandoffFailure } from '../serve-update-handoff'
@@ -194,7 +198,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       })
     }
 
-    if (!app.isPackaged) {
+    if (!isUpdaterActive()) {
       return
     }
 
@@ -227,7 +231,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
     if (this.activeUpdateSource === 'release') {
       autoUpdater.setFeedURL(
-        getGenericUpdateFeedOptions('https://github.com/stablyai/orca/releases/latest/download')
+        getGenericUpdateFeedOptions(`https://github.com/${MAIN_RELEASE_REPO}/releases/latest/download`)
       )
     }
     if (this.autoUpdaterInitialized) {
@@ -255,6 +259,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
 
     registerAutoUpdaterHandlers({
       autoUpdater,
+      canInstallDebUpdate: () => this.updateInstallMode === 'interactive',
       clearBackgroundCheckLaunchPending: () => this.clearBackgroundCheckLaunchPending(),
       clearAvailableUpdateContext: () => this.clearAvailableUpdateContext(),
       consumeMissingManifestPrereleaseFallbackResult: () =>
