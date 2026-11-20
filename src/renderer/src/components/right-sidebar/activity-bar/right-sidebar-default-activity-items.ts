@@ -2,6 +2,7 @@ import {
   Activity,
   Files,
   GitBranch,
+  GitGraph,
   House,
   ListChecks,
   MessagesSquare,
@@ -127,6 +128,14 @@ export function getDefaultRightSidebarActivityItems({
       icon: GitBranch,
       title: t('auto.components.right.sidebar.index.0314901467', 'Source Control'),
       shortcut: sourceControlShortcut === 'Unassigned' ? '' : sourceControlShortcut,
+      gitOnly: true
+    },
+    // Opens the workspace's Git Graph as an editor tab, not a panel.
+    {
+      id: 'git-graph',
+      icon: GitGraph,
+      title: t('gitGraph.title', 'Git Graph'),
+      shortcut: '',
       gitOnly: true
     },
     {
