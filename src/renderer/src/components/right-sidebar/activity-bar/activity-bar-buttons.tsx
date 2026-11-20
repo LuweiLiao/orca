@@ -24,8 +24,11 @@ const LazyTopActivityOverflowMenuContent = lazyWithRetry(
   { reloadKey: 'top-activity-overflow-menu-content' }
 )
 
+/** A panel tab, or Git Graph, which opens as an editor tab instead of a panel. */
+export type RightSidebarActivityId = ActiveRightSidebarTab | 'git-graph'
+
 export type ActivityBarItem = {
-  id: ActiveRightSidebarTab
+  id: RightSidebarActivityId
   pluginKey?: string
   icon: React.ComponentType<{ size?: number; className?: string }>
   title: string
@@ -95,7 +98,7 @@ export function TopActivityOverflowMenu({
   stripItemIds?: ReadonlySet<string>
   items: ActivityBarItem[]
   activeTab: ActiveRightSidebarTab
-  onSelect: (tab: ActiveRightSidebarTab, fromKeyboard: boolean) => void
+  onSelect: (tab: RightSidebarActivityId, fromKeyboard: boolean) => void
   checksStatus?: CheckStatus | null
 }): React.JSX.Element {
   const t = useTranslate()
