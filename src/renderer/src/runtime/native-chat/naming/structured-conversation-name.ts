@@ -34,6 +34,10 @@ import {
 } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/native-chat-draft-scope'
 import { subscribeToNothing } from '#shared/collections/subscribe-to-nothing'
+import {
+  isClaudeLauncherAgent,
+  type ClaudeLauncherAgent
+} from '#shared/agent-launch/catalog/claude-cli-launch-agents'
 
 type StructuredChatNaming = Readonly<{
   /** The shown name: an older fork's appended " fork" is dropped, as its mark replaces it. */
@@ -140,6 +144,19 @@ export function useStructuredChatTabNaming(
   return useStructuredChatNaming(owner, tab?.entityId)
 }
 
+/** The launcher (ccb) running an open tab's Claude chat, from its host; null for native Claude. */
+export function useStructuredChatTabLauncher(
+  tab: Pick<Tab, 'entityId' | 'worktreeId' | 'executionHostId'> | undefined,
+  legacyOwner?: string | null
+): ClaudeLauncherAgent | null {
+  const owner = useChatTabOwner(tab, legacyOwner)
+  const sessionId = tab?.entityId
+  return useStructuredSessionSummaryField(owner, sessionId, (_summary, feed) => {
+    const launcher = sessionId ? feed.getSnapshot().get(sessionId)?.launcher : undefined
+    // Unchecked wire data from a paired host: only a launcher this build knows.
+    return isClaudeLauncherAgent(launcher) ? launcher : null
+  })
+}
 export type StructuredChatTabNamingFailure = {
   sessionId: string
   executionHostId: string | null
