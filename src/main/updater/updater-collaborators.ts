@@ -42,7 +42,9 @@ export function createUpdaterCollaborators() {
   })
   const schedule = new UpdateCheckSchedule({
     settings,
-    runBackgroundCheck: () => checks.runInBackground()
+    runBackgroundCheck: () =>
+      // A downloaded update waits for Restart; checking again would replace its offer.
+      status.current.state !== 'downloaded' && checks.runInBackground()
   })
   const teamRules = new TeamUpdateRules({
     settings,

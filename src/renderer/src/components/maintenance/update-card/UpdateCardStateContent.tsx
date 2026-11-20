@@ -41,7 +41,6 @@ export function UpdateCardStateContent({
   errorCard,
   linuxPackageRecovery,
   isLocalBuild,
-  hasStartedDownload,
   localCliBusy,
   prefersReducedMotion,
   mediaFailed,
@@ -62,7 +61,6 @@ export function UpdateCardStateContent({
     diagnostic: string
   } | null
   isLocalBuild: boolean
-  hasStartedDownload: boolean
   localCliBusy: boolean
   prefersReducedMotion: boolean
   mediaFailed: boolean
@@ -152,14 +150,8 @@ export function UpdateCardStateContent({
         />
       )
     }
-    return hasStartedDownload &&
-      !status.automaticDownload &&
-      !status.requiredByTeam &&
-      !localCliBusy ? (
-      <div className="p-4">
-        <p className="text-sm">{t('auto.components.UpdateCard.09a55c39b5', 'Installing...')}</p>
-      </div>
-    ) : (
+    // LLW: a downloaded update always waits for the user's Restart to Update.
+    return (
       <UpdateReadyToInstallContent
         version={status.version}
         requiredByTeam={status.requiredByTeam}

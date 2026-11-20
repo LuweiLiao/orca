@@ -6,6 +6,7 @@ import { abandonDeferredMacInstall } from './mac-install/updater-mac-install'
 
 export type UpdaterHandlerContext = {
   autoUpdater: ElectronAutoUpdater
+  canInstallDebUpdate: () => boolean
   clearBackgroundCheckLaunchPending: () => void
   clearAvailableUpdateContext: () => void
   consumeMissingManifestPrereleaseFallbackResult: () => { userInitiated: boolean } | null
@@ -88,6 +89,7 @@ export function createUpdaterHandlerContext(
   const { attempts, prereleaseFallback } = check
   return {
     autoUpdater,
+    canInstallDebUpdate: () => settings.installMode === 'interactive',
     clearBackgroundCheckLaunchPending: () => check.endLaunch(),
     clearAvailableUpdateContext: () => available.clear(),
     consumeMissingManifestPrereleaseFallbackResult: () => prereleaseFallback.consumeResult(),
