@@ -81,6 +81,9 @@ export const ORCHESTRATION_TASK_UPDATE_NOTE_RUNTIME_CAPABILITY =
 /** `orchestration.send` accepts `--interrupt` to stop a busy chat worker's current turn before waking it. */
 export const ORCHESTRATION_SEND_INTERRUPT_RUNTIME_CAPABILITY =
   'orchestration.send-interrupt.v1' as const
+/** Accepts `orchestration.authorizeTerminalAgents` from a person's terminal-agent composer. */
+export const AGENT_DELEGATION_TERMINAL_AUTHORIZE_RUNTIME_CAPABILITY =
+  'orchestration.agent-delegation-terminal-authorize.v1' as const
 
 export const ORCHESTRATION_RUNTIME_CAPABILITIES = [
   ORCHESTRATION_SEND_INTERRUPT_RUNTIME_CAPABILITY,
