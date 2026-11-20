@@ -13,6 +13,7 @@ export type NativeChatTranscriptAgent =
 export const NATIVE_CHAT_SUPPORTED_AGENT_LIST: readonly TuiAgent[] = [
   'claude',
   'openclaude',
+  'ccb',
   'codex',
   'grok',
   'muse',
@@ -68,7 +69,7 @@ export function resolveNativeChatTranscriptAgent(
   agent: string | null | undefined
 ): NativeChatTranscriptAgent | null {
   // OpenClaude writes Claude transcripts but retains distinct launch/UI identity.
-  if (agent === 'claude' || agent === 'openclaude') {
+  if (agent === 'claude' || agent === 'openclaude' || agent === 'ccb') {
     return 'claude'
   }
   if (agent === 'opencode' || agent === 'opencode2' || agent === 'zcode') {
