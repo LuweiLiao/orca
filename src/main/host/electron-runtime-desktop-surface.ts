@@ -19,6 +19,7 @@ import {
   openNotificationClickRoute,
   resolveChatNoticeClickRoute
 } from '../ipc/notifications/notification-click-route'
+import { forwardConversationReference } from '../ai-vault/conversation-reference-routing'
 
 function openOnClick(notification: Notification, route: NotificationClickRoute): void {
   const click = (): void => {
@@ -35,6 +36,7 @@ function openOnClick(notification: Notification, route: NotificationClickRoute):
 }
 
 export const electronRuntimeDesktopSurface: RuntimeDesktopSurface = {
+  forwardConversationReference,
   translateNotification: translateMain,
   isAwayForMobileNotifications: () => readDesktopAwayState(powerMonitor),
   showNotification: ({ title, body, sound, worktreeId, paneKey }) => {

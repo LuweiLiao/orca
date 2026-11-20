@@ -44,6 +44,7 @@ import {
   type NativeChatLocalCommandAnswer
 } from '../../session/options/terminal/use-native-chat-local-command-answer'
 import { prepareNativeChatAnnotatedMessage } from '../../annotations/native-chat-annotation-delivery'
+import { withConversationReferenceInstructions } from '../../../../../../shared/conversation-reference'
 import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
 
 /** How a terminal chat delivers a send: slash-like text alone is typed as a command; anything with images is a message. */
@@ -129,6 +130,7 @@ export function useNativeChatPtyComposerSend(args: {
       if (annotated && text.trim() === '' && imagePaths.length === 0) {
         return false
       }
+      text = withConversationReferenceInstructions(text)
       const { sendOptions: launchSendOptions } = resolveNativeChatLaunchDraftSend({
         launchDraft: args.launchDraft,
         launchDraftResolved: args.launchDraftResolved,
