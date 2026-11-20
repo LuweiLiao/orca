@@ -1,3 +1,4 @@
+import { remarkNativeChatImageFileLinks } from '../media/images/native-chat-image-file-links'
 import {
   Children,
   cloneElement,
@@ -223,11 +224,13 @@ function createNativeChatImageExtension(
   )
   return {
     ...base,
+    remarkPlugins: [
+      ...base.remarkPlugins,
+      ...(documentVariant ? [remarkNativeChatListItemNumbers] : []),
+      remarkNativeChatImageFileLinks
+    ],
     ...(documentVariant
-      ? {
-          remarkPlugins: [...base.remarkPlugins, remarkNativeChatListItemNumbers],
-          sanitizeAttributes: { ...base.sanitizeAttributes, li: ['value'] }
-        }
+      ? { sanitizeAttributes: { ...base.sanitizeAttributes, li: ['value'] } }
       : {}),
     components: {
       ...(documentVariant ? NATIVE_CHAT_TEXT_BLOCK_COMPONENTS : {}),
