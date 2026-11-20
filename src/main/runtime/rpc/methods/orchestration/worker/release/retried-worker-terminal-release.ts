@@ -67,3 +67,24 @@ export function closeFailedSetupOnceRetryReady(
     })
   }
 }
+
+/** Whether `retryOf` is a retry the Dispatch start admits: the Task's latest, failed attempt. */
+export function isRetryOfLatestFailedAttempt(
+  db: OrchestrationDb,
+  start: { retryOf?: string; taskId?: string }
+): boolean {
+  const { retryOf, taskId } = start
+  if (retryOf === undefined || taskId === undefined) {
+    return false
+  }
+  const prior = db.getDispatchContextById(retryOf)
+  const status = db.getTask(taskId)?.status
+  return (
+    db.getWorkerDispatch(retryOf)?.state === 'failed' &&
+    prior?.task_id === taskId &&
+    // A circuit-broken Task is refused, so its last attempt's pane stays for the user.
+    prior.status !== 'circuit_broken' &&
+    (status === 'failed' || status === 'blocked') &&
+    db.getDispatchContext(taskId)?.id === retryOf
+  )
+}
