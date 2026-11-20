@@ -21,6 +21,7 @@ import * as ExecutionHost from '../../../../../shared/execution-host/execution-h
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { useAgentMenuDetection } from './use-agent-menu-detection'
 import { useAgentMenuSettingsSubscription } from './use-agent-menu-settings-subscription'
+import * as ClaudeLaunchers from '../../../../../shared/agent-launch/catalog/claude-cli-launch-agents'
 import { workspaceKindForWorktreeId } from '../../../../../shared/agent-launch/contracts/workspace-launch-kind'
 import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-catalogs/chat-provider-agents'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
@@ -194,8 +195,9 @@ export function useAgentMenuObservation(
     if (!roster || !['yes', 'not-yet-known', 'not-on-host'].includes(preliminary)) {
       return preliminary
     }
-    const published =
-      availability?.state === 'received' ? availability.byAgent.get(agent) : undefined
+    // A launcher's (ccb's) chat is the Claude chat it runs, which is what the host lists.
+    const id = ClaudeLaunchers.structuredLaunchProviderFor(agent).agent
+    const published = availability?.state === 'received' ? availability.byAgent.get(id) : undefined
     if (published?.state === 'refused') {
       const r = published.reason
       return r === 'windows' || r === 'too-old' ? r : 'not-on-host'
@@ -209,7 +211,7 @@ export function useAgentMenuObservation(
   const rows = buildNewTabAgentMenuRows({
     settings,
     detectedOnHost: detectedIds,
-    chatAgents,
+    chatAgents: ClaudeLaunchers.withClaudeLauncherChats(chatAgents),
     chatProgram: (agent) =>
       unresolvedTarget ? 'unlearned' : readChatProgram(hostStatuses, agent, input, detectedIds),
     hostChatAnswer: answerFor,
