@@ -210,6 +210,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
   refreshCommands = (id: string) => refreshClaudeMcpSkills(this.sessions.get(id))
   manageMcp: NonNullable<StructuredAgentSessionAdapter['manageMcp']> = (record, operation) =>
     manageClaudeMcpWithSkills(this.sessions, record.sessionId, operation)
+  requiresRestartForOptions = claudeOptions.claudeChatSelectionRestart(this.sessions)
   readonly atRestCommands: ClaudeStructuredSessionAdapterDeps['atRestCommands']
   holdsDispatch = (sessionId: string): boolean => claudeHoldsDispatch(this.sessions.get(sessionId))
   requiresModelTransitionRestart = claudeOptions.claudeModelTransitionRestart(this.sessions)
