@@ -1,4 +1,5 @@
 import { attachCrewMutationNotifications } from '../crew/crew-mutation-notifications'
+import { attachAgentDelegationGrantStore } from './delegation-grants/agent-delegation-grant-store'
 import { attachAttemptObservationStore } from './attempt-observation-store'
 import { attachCoordinatorRunStore } from './coordinator-runs/coordinator-run-store'
 import { attachDecisionGateStore } from './decision-gates/decision-gate-store'
@@ -58,6 +59,7 @@ import { attachWorkerTerminalTransfer } from './worker-terminal/worker-terminal-
 // Older style: new code goes in a store class held by OrchestrationDb.
 export function attachOrchestrationDbMethods(ctor: { prototype: object }): void {
   attachAttemptObservationStore(ctor)
+  attachAgentDelegationGrantStore(ctor)
   attachLifecycleTransition(ctor)
   attachLegacyCompatibilityPrincipals(ctor)
   attachLegacyCompatibilityCandidates(ctor)
