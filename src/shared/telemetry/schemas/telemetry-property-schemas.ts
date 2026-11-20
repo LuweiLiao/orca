@@ -12,6 +12,7 @@ import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 export const AGENT_KIND_VALUES = [
   'claude-code',
   'claude-agent-teams',
+  'ccb',
   'codebuddy',
   'openclaude',
   'codex',
