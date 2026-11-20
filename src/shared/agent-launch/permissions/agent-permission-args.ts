@@ -12,6 +12,7 @@ import {
   CODEX_LAUNCH_VALUE_OPTIONS,
   CODEX_VARIADIC
 } from './codex-launch-option-names'
+import { runsClaudeCodeCli } from '../catalog/claude-cli-launch-agents'
 import { GROK_LAUNCH_SWITCHES, GROK_LAUNCH_VALUE_OPTIONS } from './grok-launch-option-names'
 import { PI_LAUNCH_SWITCHES, PI_LAUNCH_VALUE_OPTIONS } from './pi-launch-option-names'
 import { OMP_LAUNCH_SWITCHES, OMP_LAUNCH_VALUE_OPTIONS } from './omp-launch-option-names'
@@ -84,6 +85,7 @@ const EXTRA_CARRIERS: Partial<Record<TuiAgent, readonly string[]>> = {
   claude: CLAUDE_PERMISSION_OPTIONS,
   'claude-agent-teams': CLAUDE_PERMISSION_OPTIONS,
   openclaude: [...CLAUDE_PERMISSION_OPTIONS, '--yolo'],
+  ccb: CLAUDE_PERMISSION_OPTIONS,
   codex: ['-a', '--ask-for-approval', '-s', '--sandbox', '--yolo', '--not-so-yolo', '--full-auto'],
   grok: ['--permission-mode', '--always-approve', '--yolo', '--dangerously-skip-permissions'],
   gemini: ['--approval-mode', '-y'],
@@ -110,6 +112,7 @@ const EXTRA_SWITCHES: Partial<Record<TuiAgent, readonly string[]>> = {
   'claude-agent-teams': CLAUDE_SWITCHES,
   openclaude: [...CLAUDE_SWITCHES, '--yolo'],
   codex: CODEX_LAUNCH_SWITCHES,
+  ccb: CLAUDE_SWITCHES,
   grok: GROK_LAUNCH_SWITCHES,
   copilot: COPILOT_LAUNCH_SWITCHES,
   antigravity: ANTIGRAVITY_LAUNCH_SWITCHES,
@@ -203,7 +206,7 @@ export function analyzeAgentChoiceWords(
   tokens: readonly string[],
   inventory = permissionOptionInventory(agent)
 ) {
-  const claude = agent === 'claude' || agent === 'claude-agent-teams' || agent === 'openclaude'
+  const claude = runsClaudeCodeCli(agent) || agent === 'openclaude'
   const required = agentRequiredValueOptions(agent)
   const roles: string[] = []
   const optionIndices = new Set<number>()
@@ -235,7 +238,7 @@ export function analyzeAgentChoiceWords(
     const knownValue =
       inventory.values.has(name) ||
       required.includes(name) ||
-      (['claude', 'claude-agent-teams', 'grok', 'codex'].includes(agent) &&
+      ((runsClaudeCodeCli(agent) || agent === 'grok' || agent === 'codex') &&
         MODEL_VALUES.includes(name))
     const known = knownValue || inventory.carriers.has(name) || inventory.switches.has(name)
     roles[index] = uncertain || !known ? 'uncertain' : `option:${name}`
