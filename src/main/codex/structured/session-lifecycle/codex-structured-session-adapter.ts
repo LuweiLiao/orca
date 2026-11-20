@@ -47,6 +47,7 @@ import { openCodexStart, recoverCodexRewindAtStart } from './codex-structured-st
 import { CodexComposerPredictions } from '../turns/codex-composer-predictions'
 import { codexHoldsLiveProviderProcess } from './codex-live-provider-process'
 import { prepareCodexSessionDelete } from './codex-structured-session-close'
+import * as chatCapabilities from '../catalog/codex-chat-capabilities'
 
 export class CodexStructuredSessionAdapter implements SessionAdapter {
   private readonly sessions = new Map<string, CodexSession>()
@@ -90,6 +91,7 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
   )
   approveAutoReviewDenial = approveCodexAutoReviewDenial(this.sessions)
   readonly mcpApps = createCodexMcpApps(this.sessions)
+  requiresRestartForOptions = chatCapabilities.codexChatSelectionRestart(this.sessions)
 
   supportsLocation = supportsCodexStructuredLocation
 
@@ -162,9 +164,7 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
   ): CodexJournalTranslationAdmission {
     if (event.type === 'notification') {
       turnEnd.noteCodexTurnOpened(session, event.method, event.params)
-      if (event.method === 'skills/changed') {
-        session.skillReport?.refresh(true)
-      }
+      chatCapabilities.observeCodexToolNotification(session, event.method, event.params)
     }
     const admission = session.translator?.handle(event) ?? { accepted: true }
     if (!admission.accepted) {
