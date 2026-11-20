@@ -12,6 +12,7 @@ import {
   isApprovedRemoteChatImageUrl
 } from '../../../../../../shared/native-chat/media/remote-chat-image-url'
 import { isNativeChatStagedFileInScope } from '../../drafts/native-chat-draft-attachment-staging'
+import { resolveExplicitFileLinkTargetPath } from '../../../../../../shared/file-links/explicit-file-link-target'
 
 export type ImageRef = Extract<NativeChatBlock, { type: 'image-ref' }>
 
@@ -40,6 +41,22 @@ export function renderableImageSource(source: string | undefined): boolean {
   return Boolean(source && /^(?:https?|data|blob):/i.test(source))
 }
 
+/** A relative path names a file in the chat's working directory, the same one its viewer reads. */
+function transcriptImageSource(
+  block: ImageRef,
+  runtimeContext: RuntimeFileOperationArgs | null | undefined
+): string | undefined {
+  const remote = classifyRemoteImageRefBlock(block)
+  if (remote) {
+    return remote.url
+  }
+  const url = block.url?.trim()
+  if (url || !block.path || !runtimeContext?.worktreePath) {
+    return url || block.path
+  }
+  return resolveExplicitFileLinkTargetPath(block.path, runtimeContext.worktreePath) ?? undefined
+}
+
 export function transcriptImageTiles(
   images: readonly ImageRef[],
   contextOf: (block: ImageRef) => RuntimeFileOperationArgs | null | undefined,
@@ -48,9 +65,9 @@ export function transcriptImageTiles(
   const counts = new Map<string, number>()
   return images.map((block) => {
     const remote = classifyRemoteImageRefBlock(block)
-    const source = remote ? remote.url : block.url?.trim() || block.path
-    const external = renderableImageSource(source)
     const context = contextOf(block)
+    const source = transcriptImageSource(block, context)
+    const external = renderableImageSource(source)
     const eligible = remote
       ? remote.kind === 'https' &&
         (loadedRemoteUrls?.has(remote.url) || isApprovedRemoteChatImageUrl(remote.url))
@@ -70,15 +87,19 @@ export function transcriptImageTiles(
   })
 }
 
-export function transcriptImageLocalRawSrc(block: ImageRef | undefined): string | undefined {
-  if (classifyRemoteImageRefBlock(block)) {
+export function transcriptImageLocalRawSrc(
+  block: ImageRef | undefined,
+  runtimeContext?: RuntimeFileOperationArgs | null
+): string | undefined {
+  if (!block || classifyRemoteImageRefBlock(block)) {
     return undefined
   }
-  const url = block?.url?.trim() || undefined
+  const url = block.url?.trim() || undefined
   if (url) {
     return renderableImageSource(url) ? undefined : url
   }
-  return block?.path ? localImagePathToSrc(block.path) : undefined
+  const resolved = transcriptImageSource(block, runtimeContext)
+  return resolved ? localImagePathToSrc(resolved) : undefined
 }
 
 /** One image's bytes while `active`, read from its owner (a URL loads as itself). */
@@ -96,12 +117,13 @@ export function useTranscriptImageSrc(
   cacheKey: string | null
   retry: (() => void) | undefined
 } {
-  const remote = classifyRemoteImageRefBlock(block)
-  const source = remote ? remote.url : block?.url?.trim() || block?.path
-  const filePath = block?.path ?? source ?? ''
+  const source = block ? transcriptImageSource(block, runtimeContext) : undefined
+  const filePath = source ?? ''
   const external = renderableImageSource(source)
   const localRawSrc =
-    active && !external && runtimeContext != null ? transcriptImageLocalRawSrc(block) : undefined
+    active && !external && runtimeContext != null
+      ? transcriptImageLocalRawSrc(block, runtimeContext)
+      : undefined
   const local = useLocalImageSrcResult(
     localRawSrc,
     filePath,
