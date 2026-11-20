@@ -26,6 +26,7 @@ import {
 
 export function registerAutoUpdaterHandlers({
   autoUpdater,
+  canInstallDebUpdate,
   clearBackgroundCheckLaunchPending,
   clearAvailableUpdateContext,
   consumeMissingManifestPrereleaseFallbackResult,
@@ -283,7 +284,7 @@ export function registerAutoUpdaterHandlers({
       linuxPackageRecovery.isInUpdaterPendingCache(filePath)
     )
     void prestageBunAotRuntimeForUpdate(info.version)
-    const linuxPackageStatus = resolveLinuxPackageDownloadedStatus(info)
+    const linuxPackageStatus = resolveLinuxPackageDownloadedStatus(info, canInstallDebUpdate())
     if (linuxPackageStatus) {
       sendStatus(linuxPackageStatus)
       return
