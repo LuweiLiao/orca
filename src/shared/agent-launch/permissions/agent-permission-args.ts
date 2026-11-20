@@ -7,6 +7,7 @@ import { agentPermissionArgs, agentPermissionChoices } from './tui-agent-permiss
 import { tokenizeStartupCommand, type AgentStartupShell } from '../startup/tui-agent-startup-shell'
 import type { TuiAgent } from '../catalog/tui-agent'
 import { ANTIGRAVITY_LAUNCH_SWITCHES } from './antigravity-launch-option-names'
+import { runsClaudeCodeCli } from '../catalog/claude-cli-launch-agents'
 import { GROK_LAUNCH_SWITCHES, GROK_LAUNCH_VALUE_OPTIONS } from './grok-launch-option-names'
 import {
   COPILOT_LAUNCH_SWITCHES,
@@ -73,6 +74,7 @@ const EXTRA_CARRIERS: Partial<Record<TuiAgent, readonly string[]>> = {
   claude: CLAUDE_PERMISSION_OPTIONS,
   'claude-agent-teams': CLAUDE_PERMISSION_OPTIONS,
   openclaude: [...CLAUDE_PERMISSION_OPTIONS, '--yolo'],
+  ccb: CLAUDE_PERMISSION_OPTIONS,
   codex: ['-a', '--ask-for-approval', '-s', '--sandbox', '--yolo', '--not-so-yolo', '--full-auto'],
   grok: ['--permission-mode', '--always-approve', '--yolo', '--dangerously-skip-permissions'],
   gemini: ['--approval-mode', '-y'],
@@ -108,6 +110,7 @@ const EXTRA_SWITCHES: Partial<Record<TuiAgent, readonly string[]>> = {
   claude: CLAUDE_SWITCHES,
   'claude-agent-teams': CLAUDE_SWITCHES,
   openclaude: [...CLAUDE_SWITCHES, '--yolo'],
+  ccb: CLAUDE_SWITCHES,
   grok: GROK_LAUNCH_SWITCHES,
   copilot: COPILOT_LAUNCH_SWITCHES,
   antigravity: ANTIGRAVITY_LAUNCH_SWITCHES
@@ -198,7 +201,7 @@ export function analyzeAgentChoiceWords(
   tokens: readonly string[],
   inventory = permissionOptionInventory(agent)
 ) {
-  const claude = agent === 'claude' || agent === 'claude-agent-teams' || agent === 'openclaude'
+  const claude = runsClaudeCodeCli(agent) || agent === 'openclaude'
   const required = agentRequiredValueOptions(agent)
   const roles: string[] = []
   const optionIndices = new Set<number>()
@@ -230,7 +233,7 @@ export function analyzeAgentChoiceWords(
     const knownValue =
       inventory.values.has(name) ||
       required.includes(name) ||
-      (['claude', 'claude-agent-teams', 'grok', 'codex'].includes(agent) &&
+      ((runsClaudeCodeCli(agent) || agent === 'grok' || agent === 'codex') &&
         MODEL_VALUES.includes(name))
     const known =
       knownValue ||
