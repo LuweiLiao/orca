@@ -1,5 +1,10 @@
 import { remarkNativeChatImageFileLinks } from '../media/images/native-chat-image-file-links'
 import {
+  parseConversationReferenceUri,
+  withoutConversationReferenceInstructions
+} from '../../../../../shared/conversation-reference'
+import { NativeChatConversationReference } from '../NativeChatConversationReference'
+import {
   Children,
   cloneElement,
   isValidElement,
@@ -272,6 +277,14 @@ function createNativeChatImageExtension(
           <NativeChatMarkdownImageFallback src={src} alt={alt} Anchor={Anchor} />
         ),
       a: (props) => {
+        if (props.href && parseConversationReferenceUri(props.href)) {
+          return (
+            <NativeChatConversationReference
+              uri={props.href}
+              title={Children.toArray(props.children).join('')}
+            />
+          )
+        }
         const renderAnchor = (children: ReactNode): ReactNode => {
           const anchor =
             typeof Anchor === 'function' ? (
@@ -395,7 +408,7 @@ export function NativeChatMarkdown({
           content={
             visualExtension && streaming
               ? withoutPendingNativeChatVisualDirectiveTail(content)
-              : content
+              : withoutConversationReferenceInstructions(content)
           }
           math
           extension={extension}
