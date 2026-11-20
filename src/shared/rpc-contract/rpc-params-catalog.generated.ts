@@ -1059,6 +1059,11 @@ import {
   SshTargetUpdate
 } from './ssh/ssh-params'
 import {
+  ImageDisplayTarget,
+  ReportImageDisplayParams,
+  ShowImageParams
+} from './structured-agent-session/agent-image-display-params'
+import {
   AttachmentReadParams,
   AttachmentTextReadParams,
   AttachmentUploadAppendParams,
@@ -1397,6 +1402,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.handoffStatus': HandoffStatusParams,
   'agentSession.history': HistoryParams,
   'agentSession.hold': HoldParams,
+  'agentSession.imageRendered': ReportImageDisplayParams,
+  'agentSession.imageStatus': ImageDisplayTarget,
   'agentSession.item': ItemParams,
   'agentSession.liveTextShown': LiveTextShownParams,
   'agentSession.mcp': AgentSessionMcpParams,
@@ -1433,6 +1440,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.sendRecorded': SendRecordedParams,
   'agentSession.setOption': SetOptionParams,
   'agentSession.setTargetSelection': SetTargetSelectionParams,
+  'agentSession.showImage': ShowImageParams,
   'agentSession.signInEnv': OptionsParams,
   'agentSession.skipAsyncQuestions': SkipAsyncQuestionsParams,
   'agentSession.sleepWorkspace': SleepWorkspaceParams,
