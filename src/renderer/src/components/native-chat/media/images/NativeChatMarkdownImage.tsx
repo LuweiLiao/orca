@@ -28,7 +28,6 @@ import { nativeChatLinkActions } from '../../links/actions/native-chat-link-targ
 import { useNativeChatImageOriginal } from './native-chat-image-original'
 import { NativeChatImageActionsMenu } from './NativeChatImageActionsMenu'
 import { NativeChatImageDownloadButton } from './NativeChatImageDownloadButton'
-import { NativeChatImageSpacer } from './NativeChatImageSpacer'
 import { NativeChatImageUnavailable } from './NativeChatImageUnavailable'
 import {
   NativeChatGalleryMessageContext,
@@ -45,12 +44,7 @@ import { classifyRemoteChatImageUrl } from '../../../../../../shared/native-chat
 import { NativeChatMarkdownImageLinkContext } from './native-chat-markdown-image-link-context'
 import { NativeChatRemoteImageGate } from './NativeChatRemoteImageGate'
 import {
-  forgetImageReservation,
-  NATIVE_CHAT_IMAGE_SIZE_CLASS,
-  nativeChatImageReservable,
   normalizeNativeChatImageSrc,
-  rememberImageReservation,
-  type NativeChatImageDimensions,
   type NativeChatImageReservation
 } from './native-chat-image-reservation'
 
@@ -108,11 +102,7 @@ export function NativeChatMarkdownImage(props: MarkdownImageProps): React.JSX.El
   return preview
 }
 
-function NativeChatMarkdownImagePreview({
-  src,
-  alt,
-  reservation
-}: MarkdownImageProps): React.JSX.Element {
+function NativeChatMarkdownImagePreview({ src, alt }: MarkdownImageProps): React.JSX.Element {
   const t = useTranslate()
   const onLinkClick = useNativeChatLinkClick()
   const owner = useContext(NativeChatMarkdownImageOwnerContext)
@@ -120,12 +110,6 @@ function NativeChatMarkdownImagePreview({
   const [open, setOpen] = useState(false)
   const [near, setNear] = useState(false)
   const [retryKey, setRetryKey] = useState(0)
-  const [footprint, setFootprint] = useState<NativeChatImageDimensions | undefined>(
-    () => reservation?.dims
-  )
-  // Latched by a terminal failure until an image really loads, so a failing image never re-holds.
-  const [released, setReleased] = useState(false)
-  const [loadedDisplaySrc, setLoadedDisplaySrc] = useState<string | null>(null)
   const [decoded, setDecoded] = useState<{ cacheKey: string; src: string }>()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -193,7 +177,7 @@ function NativeChatMarkdownImagePreview({
   const previewSrc = loadedSrc ?? (localImageStatus === 'loading' ? decodedSrc : undefined)
   const imageSrc = external || attachment ? src : previewSrc
   const candidateSrc = imageSrc === failedSrc ? undefined : imageSrc
-  const { src: displaySrc, blocked } = useNativeChatImageOriginal(candidateSrc, decodedSrc, true)
+  const { src: displaySrc } = useNativeChatImageOriginal(candidateSrc, decodedSrc, true)
   if (decoded && (!decodedSrc || decodedSrc !== displaySrc)) {
     setDecoded(undefined)
   }
@@ -203,31 +187,6 @@ function NativeChatMarkdownImagePreview({
     }
     return undefined
   }, [decodedSrc])
-  if (loadedDisplaySrc !== null && loadedDisplaySrc !== displaySrc) {
-    setLoadedDisplaySrc(null)
-  }
-  const activeLocalFailed = Boolean(leaseActive && localSrc && localImageStatus === 'failed')
-  // Resolution finished without a readable file: missing, a directory, or no link target.
-  const settledWithoutFile = Boolean(
-    leaseActive && media.settled && !external && !attachment && !localSrc
-  )
-  const errored = imageSrc !== undefined && failedSrc === imageSrc
-  const forget =
-    activeLocalFailed || settledWithoutFile || Boolean(blocked && leaseActive && localSrc)
-  if (footprint && forget) {
-    setFootprint(undefined)
-  }
-  if (!released && (errored || blocked || forget)) {
-    setReleased(true)
-  }
-  const reservationKey = reservation?.key
-  useEffect(() => {
-    if (forget && reservationKey) {
-      forgetImageReservation(reservationKey)
-    }
-  }, [forget, reservationKey])
-  const canHold = Boolean(reservation) || Boolean(footprint && localSrc)
-  const held = canHold && !released && loadedDisplaySrc === null
   const onFileLinkClick = useNativeChatFileLinkClick(fileLinkContext)
   // The image's own name, when it has one; a failure in the image set names it.
   const name = alt?.trim() || (target ? basename(target.absolutePath) : '') || undefined
@@ -301,32 +260,11 @@ function NativeChatMarkdownImagePreview({
         }
       }}
       triggerLabel={`${t('components.native-chat.composer.viewAttachment', 'View image')}: ${title}`}
-      className={`${NATIVE_CHAT_IMAGE_SIZE_CLASS} rounded-md outline outline-1 outline-border/70`}
-      onError={() => {
-        setFailedSrc(imageSrc)
-        setFootprint(undefined)
-        setReleased(true)
-        if (reservationKey) {
-          forgetImageReservation(reservationKey)
-        }
-      }}
-      onLoad={(event) => {
-        const { naturalWidth: w, naturalHeight: h } = event.currentTarget
-        setLoadedDisplaySrc(displaySrc ?? null)
-        if (w > 0 && h > 0) {
-          setReleased(false)
-          setFootprint({ w, h })
-          if (reservationKey && nativeChatImageReservable(src)) {
-            rememberImageReservation(reservationKey, w, h)
-          }
-        } else {
-          // A dimensionless SVG cannot supply a box for the next visit.
-          setReleased(true)
-          setFootprint(undefined)
-          if (reservationKey) {
-            forgetImageReservation(reservationKey)
-          }
-        }
+      // A fixed square, so loading or scrolling away never resizes the row it sits in.
+      triggerClassName="my-1 mr-1.5 inline-flex size-20 items-center justify-center overflow-hidden rounded-md border border-border bg-chat-canvas align-top transition-colors hover:border-ring [&>span]:line-clamp-3 [&>span]:break-all [&>span]:px-1 [&>span]:text-center [&>span]:text-xs"
+      className="size-full object-cover"
+      onError={() => setFailedSrc(imageSrc)}
+      onLoad={() => {
         if (cacheKey && displaySrc?.startsWith('blob:')) {
           setDecoded({ cacheKey, src: displaySrc })
         }
@@ -336,8 +274,6 @@ function NativeChatMarkdownImagePreview({
         'data-native-chat-gallery-item': gallery ? '' : undefined
       }}
       triggerRef={triggerRef}
-      spacer={held && footprint ? <NativeChatImageSpacer {...footprint} /> : undefined}
-      triggerClassName={held && !footprint ? 'w-full h-24 overflow-clip' : undefined}
       onClick={(event) => {
         const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
         if (!modified && gallery?.tryOpen(event.currentTarget)) {
