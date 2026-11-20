@@ -6,6 +6,7 @@ import DashboardAgentRow from '@/components/dashboard/DashboardAgentRow'
 import { useNow } from '@/lib/window-activity/use-now'
 import { useAgentPresentation, useWorktreeAgentRow } from './useWorktreeAgentRows'
 import { useHostRootKeys } from './use-worktree-agent-host-roots'
+import { useOrderedAgentKeys } from './use-ordered-agent-keys'
 import { KeyedSummary } from './worktree-card-agent-keyed-summary'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { useWorktreeAgentDisplay } from './use-worktree-agent-display'
@@ -46,14 +47,15 @@ export default React.memo(function WorktreeCardAgents({
     `roots\0${worktreeId}`,
     useCallback((p) => p.display.roots(worktreeId), [worktreeId])
   )
-  const roots = useHostRootKeys(worktreeId, executionHostId, allRoots)
+  const hostRoots = useHostRootKeys(worktreeId, executionHostId, allRoots)
+  const roots = useOrderedAgentKeys(worktreeId, hostRoots)
   return roots.length ? (
     <WorktreeCardAgentsGate
       worktreeId={worktreeId}
       executionHostId={executionHostId}
       newCardStyle={newCardStyle}
       roots={roots}
-      hostFiltered={roots !== allRoots}
+      hostFiltered={hostRoots !== allRoots}
       className={className}
     />
   ) : null
@@ -219,9 +221,10 @@ const AgentBranches = React.memo(function AgentBranches({
   timerActive: boolean
   root?: boolean
 }) {
+  const ordered = useOrderedAgentKeys(context.worktreeId, keysToRender)
   return (
     <>
-      {keysToRender.map((key) => (
+      {ordered.map((key) => (
         <AgentBranch
           key={key}
           paneKey={key}
