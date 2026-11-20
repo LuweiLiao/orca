@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { Image as ImageIcon } from 'lucide-react'
 import { cn } from '../../../../lib/class-names'
+import { reportNativeChatImageDisplay } from './native-chat-image-display-report'
+import { NativeChatMarkdownImageOwnerContext } from './native-chat-markdown-image-owner'
 import { useTranslate } from '../../../../i18n/use-translate'
 import { useNativeChatPaneVisible } from '../../pane/ownership/native-chat-pane-lifetime'
 import type { RuntimeFileOperationArgs } from '../../../../runtime/files/runtime-file-client-types'
@@ -89,6 +91,7 @@ function NativeChatImageTileContent({
 }): React.JSX.Element {
   const t = useTranslate()
   const paneVisible = useNativeChatPaneVisible()
+  const owner = useContext(NativeChatMarkdownImageOwnerContext)
   const [near, setNear] = useState(false)
   const [thumbnailErrorSrc, setThumbnailErrorSrc] = useState<string | null>(null)
   const ref = useRef<HTMLDivElement>(null)
@@ -148,7 +151,13 @@ function NativeChatImageTileContent({
         <img
           src={displaySrc}
           alt={label}
-          onError={() => setThumbnailErrorSrc(displaySrc ?? null)}
+          onLoad={() =>
+            reportNativeChatImageDisplay(block, owner?.sessionId, runtimeContext?.target, 'loaded')
+          }
+          onError={() => {
+            setThumbnailErrorSrc(displaySrc ?? null)
+            reportNativeChatImageDisplay(block, owner?.sessionId, runtimeContext?.target, 'failed')
+          }}
           className={imageClassName}
         />
       </button>
