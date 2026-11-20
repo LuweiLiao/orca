@@ -1,6 +1,8 @@
 import { ChatWorkerMoves } from './chat-worker-move'
 import type { AccountMove } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-account-move-transition'
 import { escalateChatWorkerError } from './chat-worker-error-escalation'
+import { escalateChatWorkerUnreportedTurn } from './chat-worker-unreported-turn-escalation'
+import type { AgentSessionTurnCompletion } from '../../../../../shared/agent-session/view/agent-session-turn-completion-wire'
 import type {
   StructuredAgentSessionIdleDeath,
   StructuredAgentSessionRequestFailure
@@ -104,6 +106,11 @@ export class ChatWorkerRuntimeEvents {
         }),
       (request) => this.host.botRequestFailed(request)
     )
+  }
+
+  /** A chat worker whose turn ended without a report wakes the Run that dispatched it. */
+  turnCompleted(completion: AgentSessionTurnCompletion): void {
+    escalateChatWorkerUnreportedTurn(completion, this.host.getTurnStopReportDeps())
   }
 
   /** A chat worker whose provider died between turns tells the Run that dispatched it. */
