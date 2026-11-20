@@ -16,7 +16,7 @@ import { PopoverLayerContext } from './popover-layer-context'
 // React delegates wheel passively, so native defaultPrevented may not reflect synthetic cancellation.
 const consumerPreventedWheelEvents = new WeakSet<WheelEvent>()
 
-type PopoverTone = 'default' | 'inverted' | 'menu' | 'panel'
+type PopoverTone = 'default' | 'inverted' | 'menu' | 'panel' | 'opaque'
 
 const FLOATING_SHADOW =
   'shadow-[0_16px_36px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.14)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.04)]'
@@ -32,6 +32,11 @@ const popoverToneVariants = cva('', {
       inverted:
         'overflow-visible rounded-lg bg-foreground p-2.5 text-xs text-background shadow-floating',
       menu: cn('overflow-hidden backdrop-blur-2xl', MENU_SURFACE_CLASS),
+      // The default box without the frosted surface, so text typed over a transcript stays readable.
+      opaque: cn(
+        'overflow-hidden rounded-md border border-floating-border bg-popover text-popover-foreground',
+        FLOATING_SHADOW
+      ),
       // Opaque floating panel with solid lift and no inner padding, for rich content with sticky headers and scroll fades.
       // Why --foreground: the fill follows a theme's --popover, so text-foreground labels inside must follow its pair.
       panel:
@@ -148,7 +153,8 @@ function PopoverContent({
 }: React.ComponentProps<typeof PopoverPrimitive.Content> & {
   portalContainer?: HTMLElement | null
   wheelScroll?: boolean
-  /** `inverted` styles callouts. `menu` matches dropdown menus for search pickers. */
+  /** `inverted` styles callouts. `menu` matches dropdown menus for search pickers. `opaque` drops
+   *  the frosted surface so text typed over a transcript stays readable. */
   tone?: PopoverTone
 }) {
   const container = usePortalContainer(portalContainer)
