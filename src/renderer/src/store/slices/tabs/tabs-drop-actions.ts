@@ -7,6 +7,7 @@ import type { TabsSlice, TabsSliceGet, TabsSliceSet } from './tabs-slice-contrac
 import { isPaneColumnSplitDropNoOp } from '../../../../../shared/workspace-layout/tab-groups/pane-column-split-drop-no-op'
 import {
   buildSplitNode,
+  distributeTabGroupSplit,
   removeGroupLayoutLeaf,
   replaceLeaf
 } from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
@@ -146,6 +147,9 @@ export function createTabsDropActions(
           if (currentLayout) {
             nextLayout = removeGroupLayoutLeaf(currentLayout, sourceGroup.id)
           }
+        }
+        if (target.splitDirection && nextLayout) {
+          nextLayout = distributeTabGroupSplit(nextLayout, resolvedTargetGroupId)
         }
 
         const nextLayoutByWorktree =
