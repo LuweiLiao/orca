@@ -46,12 +46,12 @@ export class QuitTimeInstall {
     )
   }
 
-  applyToOffer(required: boolean): void {
+  applyToOffer(_required: boolean): void {
     const { feed, teamRules } = this.updater
     if (feed.loadedUpdater && this.supported) {
       this.isMacStagingHeldForTeam = teamRules.defersMacStaging()
-      feed.loadedUpdater.autoInstallOnAppQuit =
-        !this.waitsForRestart && !required && !this.isMacStagingHeldForTeam
+      // LLW: closing Orca never installs a downloaded update; the user chooses Restart to Update.
+      feed.loadedUpdater.autoInstallOnAppQuit = false
     }
   }
 
@@ -73,16 +73,10 @@ export class QuitTimeInstall {
   }
 
   applyTeamPolicy(): void {
-    const { feed, status, teamRules } = this.updater
-    if (feed.loadedUpdater && this.supported) {
-      const version = status.pendingInstallVersion()
-      feed.loadedUpdater.autoInstallOnAppQuit =
-        !this.waitsForRestart &&
-        !this.isMacStagingDeferred() &&
-        !teamRules.defersMacStaging() &&
-        this.requiredDownloadVersion !== version &&
-        !teamRules.requires(version) &&
-        teamRules.allows(version)
+    const { feed } = this.updater
+    // LLW: closing Orca never installs a downloaded update; the user chooses Restart to Update.
+    if (feed.loadedUpdater) {
+      feed.loadedUpdater.autoInstallOnAppQuit = false
     }
   }
 

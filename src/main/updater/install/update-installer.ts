@@ -91,7 +91,11 @@ export class UpdateInstaller {
       return
     }
     const linuxPackageType = getLinuxPackageType()
-    if (linuxPackageType === 'deb' || linuxPackageType === 'rpm') {
+    if (
+      linuxPackageType === 'rpm' ||
+      (linuxPackageType === 'deb' &&
+        (settings.installMode !== 'interactive' || status.current.state !== 'downloaded'))
+    ) {
       recordUpdaterLifecycle('linux_package_manual_install_required', {
         packageType: linuxPackageType,
         version: pendingVersion || null
