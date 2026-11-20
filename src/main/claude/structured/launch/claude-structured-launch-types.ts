@@ -8,6 +8,7 @@ import type { ClaudePermissionOptions } from './claude-structured-permission-opt
 export type ClaudeStructuredSdkOptions = Pick<
   ClaudeAgentSdkOptions,
   | 'includePartialMessages'
+  | 'disallowedTools'
   | 'systemPrompt'
   | 'settingSources'
   | 'supportedDialogKinds'

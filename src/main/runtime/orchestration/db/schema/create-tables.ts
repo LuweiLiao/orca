@@ -17,6 +17,7 @@ import { WORKER_PRESENCE_SCHEMA_SQL } from '../worker-presence/worker-presence-s
 import { PAIRED_SERVER_ASKS_SCHEMA_SQL } from '../federation/paired-server-asks-store'
 import { REPLACED_CLIENT_PAIRINGS_SCHEMA_SQL } from '../federation/replaced-client-pairings-store'
 import { WORKER_BOUND_TERMINAL_SCHEMA_SQL } from '../worker-terminal/worker-bound-terminals'
+import { AGENT_DELEGATION_GRANT_TABLES_SQL } from '../delegation-grants/agent-delegation-grant-store'
 
 export function createTables(db: Database.Database): void {
   db.exec(
@@ -100,4 +101,5 @@ export function createTables(db: Database.Database): void {
   `)
   createMailboxDeliveryIndexesIfPossible(db)
   db.exec(DERIVED_DELIVERY_SCHEMA_SQL)
+  db.exec(AGENT_DELEGATION_GRANT_TABLES_SQL)
 }
