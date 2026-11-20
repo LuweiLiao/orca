@@ -1,4 +1,6 @@
 import { escalateChatWorkerError } from './chat-worker-error-escalation'
+import { escalateChatWorkerUnreportedTurn } from './chat-worker-unreported-turn-escalation'
+import type { AgentSessionTurnCompletion } from '../../../../../shared/agent-session/view/agent-session-turn-completion-wire'
 import type {
   StructuredAgentSessionIdleDeath,
   StructuredAgentSessionRequestFailure
@@ -84,6 +86,11 @@ export class ChatWorkerRuntimeEvents {
         getStructuredAgentSessionHost()?.agentRunning(sessionId) === false
     })
     this.host.botRequestFailed(failure)
+  }
+
+  /** A chat worker whose turn ended without a report wakes the Run that dispatched it. */
+  turnCompleted(completion: AgentSessionTurnCompletion): void {
+    escalateChatWorkerUnreportedTurn(completion, this.host.getTurnStopReportDeps())
   }
 
   /** A chat worker whose provider died between turns tells the Run that dispatched it. */
