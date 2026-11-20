@@ -295,6 +295,10 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
   readCommands?(sessionId: string): AgentSessionSlashCommand[] | undefined
   commandsPending?(sessionId: string, includeRecovery?: boolean): boolean | undefined
   refreshCommands?(sessionId: string): Promise<void>
+  requiresRestartForOptions?(
+    sessionId: string,
+    options: Readonly<Record<string, string>> | undefined
+  ): boolean
   atRestCommands?: StructuredAgentSessionAtRestCommands
   /** Claim the live callback, build reply, commit journal CAS, then answer; reject unbuildable replies before commit. */
   answerPrompt(input: {
