@@ -5,6 +5,7 @@ import { agentRequiredValueOptions } from '../../agent-session/options/launch/ag
 import { agentPermissionArgs, agentPermissionChoices } from './tui-agent-permission-choice'
 import { tokenizeStartupCommand, type AgentStartupShell } from '../startup/tui-agent-startup-shell'
 import type { TuiAgent } from '../catalog/tui-agent'
+import { runsClaudeCodeCli } from '../catalog/claude-cli-launch-agents'
 import { GROK_LAUNCH_SWITCHES, GROK_LAUNCH_VALUE_OPTIONS } from './grok-launch-option-names'
 import {
   COPILOT_LAUNCH_VALUE_OPTIONS,
@@ -67,6 +68,7 @@ const CLAUDE_SWITCHES = [
 const EXTRA_CARRIERS: Partial<Record<TuiAgent, readonly string[]>> = {
   claude: CLAUDE_PERMISSION_OPTIONS,
   'claude-agent-teams': CLAUDE_PERMISSION_OPTIONS,
+  ccb: CLAUDE_PERMISSION_OPTIONS,
   codex: ['-a', '--ask-for-approval', '-s', '--sandbox', '--yolo', '--not-so-yolo', '--full-auto'],
   grok: ['--permission-mode', '--always-approve', '--yolo', '--dangerously-skip-permissions'],
   // Why: Cursor exits when --auto-review meets --force (or its -f, --yolo aliases).
@@ -99,6 +101,7 @@ const EXTRA_VALUES: Partial<Record<TuiAgent, readonly string[]>> = {
 const EXTRA_SWITCHES: Partial<Record<TuiAgent, readonly string[]>> = {
   claude: CLAUDE_SWITCHES,
   'claude-agent-teams': CLAUDE_SWITCHES,
+  ccb: CLAUDE_SWITCHES,
   grok: GROK_LAUNCH_SWITCHES
 }
 const MODEL_VALUES = ['--model', '--effort']
@@ -186,7 +189,7 @@ export function analyzeAgentChoiceWords(
   tokens: readonly string[],
   inventory = permissionOptionInventory(agent)
 ) {
-  const claude = agent === 'claude' || agent === 'claude-agent-teams'
+  const claude = runsClaudeCodeCli(agent)
   const required = agentRequiredValueOptions(agent)
   const roles: string[] = []
   const optionIndices = new Set<number>()
@@ -218,7 +221,7 @@ export function analyzeAgentChoiceWords(
     const knownValue =
       inventory.values.has(name) ||
       required.includes(name) ||
-      (['claude', 'claude-agent-teams', 'grok', 'codex'].includes(agent) &&
+      ((runsClaudeCodeCli(agent) || agent === 'grok' || agent === 'codex') &&
         MODEL_VALUES.includes(name))
     const known =
       knownValue ||
