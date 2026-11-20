@@ -7,6 +7,7 @@ import { useTranslate } from '../../../../i18n/use-translate'
 import { basename } from '../../../../lib/path'
 import type { NativeChatBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import { PanZoomImageDialog } from '../../../editor/document-images/PanZoomImageDialog'
+import { resolveExplicitFileLinkTargetPath } from '../../../../../../shared/file-links/explicit-file-link-target'
 import {
   getLocalImageCacheKey,
   useLocalImageSrc
@@ -33,7 +34,7 @@ function transcriptImageIdentity(
   block: Extract<NativeChatBlock, { type: 'image-ref' }>,
   runtimeContext: RuntimeFileOperationArgs | null | undefined
 ): string {
-  const source = block.url?.trim() || block.path
+  const source = transcriptImageSource(block, runtimeContext)
   const filePath = block.path ?? source ?? ''
   if (renderableImageSource(source)) {
     return `external\0${source ?? ''}`
@@ -52,12 +53,16 @@ const TRANSCRIPT_IMAGE_ACCESS = chatImageAccess()
 
 type ImageRef = Extract<NativeChatBlock, { type: 'image-ref' }>
 
-function transcriptImageLocalRawSrc(block: ImageRef | undefined): string | undefined {
-  const url = block?.url?.trim() || undefined
-  if (url) {
-    return renderableImageSource(url) ? undefined : url
+/** A relative path names a file in the chat's working directory, the same one its viewer reads. */
+function transcriptImageSource(
+  block: ImageRef,
+  runtimeContext: RuntimeFileOperationArgs | null | undefined
+): string | undefined {
+  const url = block.url?.trim()
+  if (url || !block.path || !runtimeContext?.worktreePath) {
+    return url || block.path
   }
-  return block?.path ? localImagePathToSrc(block.path) : undefined
+  return resolveExplicitFileLinkTargetPath(block.path, runtimeContext.worktreePath) ?? undefined
 }
 
 /** One image's bytes while `active`, read from its owner (a URL loads as itself). */
@@ -66,12 +71,12 @@ function useTranscriptImageSrc(
   runtimeContext: RuntimeFileOperationArgs | null | undefined,
   active: boolean
 ): { source: string | undefined; displaySrc: string | undefined; external: boolean } {
-  const source = block?.url?.trim() || block?.path
-  const filePath = block?.path ?? source ?? ''
+  const source = block ? transcriptImageSource(block, runtimeContext) : undefined
+  const filePath = source ?? ''
   const external = renderableImageSource(source)
-  const localRawSrc = transcriptImageLocalRawSrc(block)
+  const localSource = source && !block?.url?.trim() ? localImagePathToSrc(source) : source
   const localSrc = useLocalImageSrc(
-    active && !external && runtimeContext !== undefined ? localRawSrc : undefined,
+    active && !external && runtimeContext !== undefined ? localSource : undefined,
     filePath,
     runtimeContext?.connectionId,
     runtimeContext,
