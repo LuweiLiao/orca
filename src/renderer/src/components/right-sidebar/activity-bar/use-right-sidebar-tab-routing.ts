@@ -5,9 +5,10 @@ import type { PluginPanelsFetchStatus } from '@/store/plugins/catalog/plugin-con
 import { normalizeRightSidebarRoute } from '@/store/slices/right-sidebar/right-sidebar-route'
 import { resolveRightSidebarEffectiveTab } from './right-sidebar-effective-tab'
 import { useInstalledPluginRouteReconciliation } from '../plugin-panels/use-installed-plugin-route-reconciliation'
-import type { ActivityBarItem } from './activity-bar-buttons'
+import type { ActivityBarItem, RightSidebarActivityId } from './activity-bar-buttons'
 import { openBotConnectorPage } from '@/components/bots/bot-connector-page'
 import { endSharedBotPendingOpen } from '@/lib/shared-bot-pending-open'
+import { openGitGraph } from '@/lib/source-control/graph/git-graph-tab'
 
 // The last route request the panel saw, kept across unmounts: Settings unmounts it, and a request
 // made there (open a bot's Connectors) is still new when the panel mounts again.
@@ -15,7 +16,7 @@ let seenRouteRequestId: number | null = null
 
 export type RightSidebarTabRouting = {
   effectiveTab: ActiveRightSidebarTab
-  selectActivityTab: (tab: ActiveRightSidebarTab, fromKeyboard: boolean) => void
+  selectActivityTab: (tab: RightSidebarActivityId, fromKeyboard: boolean) => void
 }
 
 export function useRightSidebarTabRouting({
@@ -88,7 +89,14 @@ export function useRightSidebarTabRouting({
     }
     rememberedFolderTabByWorkspaceKeyRef.current[activeFolderWorkspaceKey] = effectiveTab
   }, [activeFolderWorkspaceKey, effectiveTab, visibleItems])
-  const selectActivityTab = (tab: ActiveRightSidebarTab, fromKeyboard: boolean): void => {
+  const selectActivityTab = (tab: RightSidebarActivityId, fromKeyboard: boolean): void => {
+    if (tab === 'git-graph') {
+      const worktreeId = useAppStore.getState().activeWorktreeId
+      if (worktreeId) {
+        void openGitGraph(worktreeId)
+      }
+      return
+    }
     // The user picked another panel: a remembered shared-agent click no longer holds this one.
     if (tab !== effectiveTab) {
       endSharedBotPendingOpen()
