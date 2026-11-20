@@ -168,8 +168,12 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
     this.live(id)?.requiresCliUpgradeRestart?.(id, fence, owes) ?? false
   steeringMode = (id: string) => this.live(id)?.steeringMode?.(id)
   takesSendNow = (id: string) => !!this.live(id)?.takesSendNow?.(id)
+  requiresRestartForOptions: NonNullable<Adapter['requiresRestartForOptions']> = (id, options) =>
+    this.live(id)?.requiresRestartForOptions?.(id, options) ?? false
+  // A changed Skill/MCP selection also retires the child before its next message, once work settles.
   requiresModelTransitionRestart: NonNullable<Adapter['requiresModelTransitionRestart']> = (i) =>
-    this.live(i.sessionId)?.requiresModelTransitionRestart?.(i) ?? false
+    this.live(i.sessionId)?.requiresModelTransitionRestart?.(i) === true ||
+    this.requiresRestartForOptions(i.sessionId, i.executionOptions)
   capturePendingOutput: Adapter['capturePendingOutput'] = (i) =>
     this.live(i.sessionId)?.capturePendingOutput?.(i)
   heldSends = (id: string) => this.live(id)?.heldSends?.(id)
