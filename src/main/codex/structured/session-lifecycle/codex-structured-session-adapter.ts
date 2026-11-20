@@ -53,6 +53,7 @@ import {
   isCodexSessionAuthRetired,
   isCodexSessionAuthSwitched
 } from '../launch/codex-auth-retirement'
+import * as chatCapabilities from '../catalog/codex-chat-capabilities'
 
 export class CodexStructuredSessionAdapter implements SessionAdapter {
   private readonly sessions = new Map<string, CodexSession>()
@@ -96,6 +97,7 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
   )
   approveAutoReviewDenial = approveCodexAutoReviewDenial(this.sessions)
   readonly mcpApps = createCodexMcpApps(this.sessions)
+  requiresRestartForOptions = chatCapabilities.codexChatSelectionRestart(this.sessions)
 
   supportsLocation = supportsCodexStructuredLocation
   catchUpGoneRun = codexGoneRun.catchUpCodexGoneRun
@@ -177,6 +179,7 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
         session.skillReport?.invalidate()
       }
       cliFreshness.observeCodexNotificationModelNotFound(session, event.method, event.params)
+      chatCapabilities.observeCodexToolNotification(session, event.method, event.params)
     }
     const admission = session.translator?.handle(event) ?? { accepted: true }
     if (!admission.accepted) {
