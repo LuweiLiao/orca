@@ -86,7 +86,8 @@ export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
     const required = status.state === 'available' && this.isRequiredTeamUpdate(status.version)
     if (status.state === 'available' && this.autoUpdater && this.implicitInstallOnQuit) {
       this.macTeamDownloadDeferred = this.shouldDeferTeamMacStaging()
-      this.autoUpdater.autoInstallOnAppQuit = !required && !this.macTeamDownloadDeferred
+      // LLW: closing Orca never installs a downloaded update; the user chooses Restart to Update.
+      this.autoUpdater.autoInstallOnAppQuit = false
     }
     this.automaticDownloadOfferVersion =
       eligible && backgroundCheck && status.state === 'available' ? status.version : null
@@ -106,6 +107,8 @@ export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
       this.downloadUpdate()
     } else if (autoDownload) {
       this.downloadAvailableUpdateAutomatically()
+    } else if (eligible && backgroundCheck && this.canDownloadInBackground()) {
+      this.downloadUpdate()
     }
   }
 
@@ -176,6 +179,17 @@ export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
     ) {
       this.downloadUpdate(true)
     }
+  }
+
+  // LLW: every interactive build downloads a found release in the background, then waits for Restart.
+  private canDownloadInBackground(): boolean {
+    return (
+      this.updateInstallMode === 'interactive' &&
+      this.currentStatus.state === 'available' &&
+      this.activeUpdateSource === 'release' &&
+      !this.isPinnedBuildActive &&
+      !isExternallyManagedLinuxInstall()
+    )
   }
 
   private canDownloadAutomatically(version: string): boolean {

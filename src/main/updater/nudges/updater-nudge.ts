@@ -1,4 +1,5 @@
 import { app, powerMonitor } from 'electron'
+import { isUpdaterActive } from '../lifecycle/updater-build-switch'
 import { fetchNudge, shouldApplyNudge } from './nudge-campaign'
 import {
   AUTO_UPDATE_CHECK_INTERVAL_MS,
@@ -15,7 +16,7 @@ export abstract class UpdaterNudge extends UpdaterBuildSelection {
   private lastNudgeCheckAt = 0
 
   protected async checkForUpdateNudge(): Promise<void> {
-    if (!app.isPackaged) {
+    if (!isUpdaterActive()) {
       return
     }
     if (this.nudgeCheckInFlight) {
@@ -102,7 +103,8 @@ export abstract class UpdaterNudge extends UpdaterBuildSelection {
       if (
         this.backgroundCheckLaunchPending ||
         this.currentStatus.state === 'checking' ||
-        this.currentStatus.state === 'downloading'
+        this.currentStatus.state === 'downloading' ||
+        this.currentStatus.state === 'downloaded'
       ) {
         return
       }
