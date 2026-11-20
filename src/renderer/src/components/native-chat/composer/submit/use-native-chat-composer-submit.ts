@@ -49,6 +49,7 @@ import {
   admitNativeChatPastedText,
   resolveNativeChatPastedText
 } from '../../paste/native-chat-composer-pasted-text-references'
+import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
 
 export type NativeChatComposerGoalMode = {
   /** True while the draft is an objective rather than a message. */
@@ -154,8 +155,11 @@ export function useNativeChatComposerSubmit(args: {
   goalMode: NativeChatComposerGoalMode
   messageDelivery: boolean
   orcaCommand: boolean
+  /** Saved annotations make an empty draft sendable: they are the message. */
+  hasAnnotations: boolean
 } {
   const { caret, disabled, draft, draftScopeKey, imageAttachments, sendPty, sendStructured } = args
+  const { hasAnnotations } = useNativeChatAnnotationComposer()
   const held = args.held === true
   const { heldReason, preparingDrop } = args
   const { agent, orcaCommands, setCaret, setDraft, structuredTransport, submitEmpty, textareaRef } =
@@ -340,7 +344,12 @@ export function useNativeChatComposerSubmit(args: {
         }
       } else if (!structuredTransport) {
         sendPty()
-      } else if (!disabled && draft.trim() === '' && imageAttachments.length === 0) {
+      } else if (
+        !disabled &&
+        draft.trim() === '' &&
+        imageAttachments.length === 0 &&
+        !hasAnnotations
+      ) {
         submitEmpty?.()
       } else if (!disabled) {
         if (intent) {
@@ -361,6 +370,7 @@ export function useNativeChatComposerSubmit(args: {
       heldReason,
       imageAttachments,
       preparingDrop,
+      hasAnnotations,
       sendPty,
       sendStructured,
       setCaret,
@@ -397,5 +407,5 @@ export function useNativeChatComposerSubmit(args: {
         structuredTransport
       )
     )
-  return { send, goalMode, messageDelivery, orcaCommand }
+  return { send, goalMode, messageDelivery, orcaCommand, hasAnnotations }
 }

@@ -34,6 +34,7 @@ type PopoverTone =
   | 'panel'
   | 'search'
   | 'bare'
+  | 'opaque'
 
 const FLOATING_SHADOW =
   'shadow-[0_16px_36px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(255,255,255,0.14)] dark:shadow-[0_20px_44px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.04)]'
@@ -64,6 +65,11 @@ const popoverToneVariants = cva('', {
         `overflow-hidden ${SECURITY_SURFACE_CLASS} ${MENU_SURFACE_CLASS}`,
         FLOATING_SHADOW,
         'dark:border-popover-foreground/20 dark:bg-[color-mix(in_srgb,var(--foreground)_15%,var(--popover))]'
+      ),
+      // The default box without the frosted surface, so text typed over a transcript stays readable.
+      opaque: cn(
+        'overflow-hidden rounded-md border border-floating-border bg-popover text-popover-foreground',
+        FLOATING_SHADOW
       ),
       // Opaque floating panel with solid lift and no inner padding, for rich content with sticky headers and scroll fades.
       // Why --foreground: the fill follows a theme's --popover, so text-foreground labels inside must follow its pair.
@@ -188,7 +194,8 @@ function PopoverContent({
   /** Scroll the popover surface itself. Use wheelScroll for a nested scroller. */
   scrollable?: boolean
   wheelScroll?: boolean
-  /** `inverted` styles callouts. `menu` matches dropdown menus for search pickers. */
+  /** `inverted` styles callouts. `menu` matches dropdown menus for search pickers. `opaque` drops
+   *  the frosted surface so text typed over a transcript stays readable. */
   tone?: PopoverTone
 }) {
   const container = usePortalContainer(portalContainer)

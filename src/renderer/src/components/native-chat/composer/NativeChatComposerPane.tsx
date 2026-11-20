@@ -302,6 +302,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       draft,
       messageDelivery: submission.messageDelivery,
       imageAttachments,
+      hasAnnotations: submission.hasAnnotations,
       pastedTextSaving: attachments.pastedTextSaving,
       preparingDrop: fileDrops.preparingDrop,
       disabled,
@@ -370,7 +371,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       dismissPicker: picker.dismiss,
       interrupt: editSession?.cancel ?? (escapeStops ? pressEscape : undefined),
       send: sendDraft,
-      hasAttachments: imageAttachments.length > 0 || fileDrops.preparingDrop,
+      hasAttachments:
+        imageAttachments.length > 0 || fileDrops.preparingDrop || submission.hasAnnotations,
       ...(!editSession && steerHead ? { steerHead } : {}),
       editNewestQueued,
       ...sendButton,
