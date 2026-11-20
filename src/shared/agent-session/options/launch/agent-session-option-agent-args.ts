@@ -2,6 +2,7 @@ import { findOptionOccurrence } from '../../../cli/command-option-occurrence'
 import { OMP_LAUNCH_REQUIRED_VALUES } from '../../../agent-launch/permissions/omp-launch-option-names'
 import type { AgentType } from '../../../agent-status/contracts/agent-status-types'
 import { optionCatalogAgent } from '../option-catalog-agent'
+import { runsClaudeCodeCli } from '../../../agent-launch/catalog/claude-cli-launch-agents'
 
 const CLAUDE_FAMILY_REQUIRED_VALUE_OPTIONS = [
   '--add-dir',
@@ -224,7 +225,7 @@ export function removeAgentArgOption(
 export function agentRequiredValueOptions(agent: string): readonly string[] {
   const value: unknown = Object.getOwnPropertyDescriptor(
     AGENT_REQUIRED_VALUE_OPTIONS,
-    optionCatalogAgent(agent)
+    runsClaudeCodeCli(agent) ? 'claude' : optionCatalogAgent(agent)
   )?.value
   return Array.isArray(value) && value.every((item): item is string => typeof item === 'string')
     ? value
