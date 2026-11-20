@@ -1,9 +1,7 @@
 import type { NativeChatMessageListProps } from './native-chat-message-list-props'
 import { NativeChatNeedsYouIsland } from './bot-items/NativeChatNeedsYouIsland'
-import { NativeChatTranscriptViewport } from './NativeChatTranscriptViewport'
 import { useNativeChatToolRunScroll as useToolRunScroll } from './viewport/scroll/native-chat-transcript-scroll-context'
 import { NativeChatTranscriptColumn } from './NativeChatTranscriptColumn'
-import { NativeChatNewRowsAnnouncement } from './viewport/new-rows/NativeChatNewRowsMarker'
 import { useNativeChatNewRowsMarker } from './viewport/new-rows/native-chat-new-rows-marker'
 import { useNativeChatRowTypography } from './viewport/virtualization/use-native-chat-row-typography'
 import { useNativeChatShownRows } from './conversation/slots/use-native-chat-shown-rows'
@@ -57,7 +55,6 @@ import { useNativeChatSelectionHoldsPlace } from './viewport/history/use-native-
 import { useNativeChatEndStanding } from './viewport/history/use-native-chat-end-standing'
 import { NativeChatLatestLoadingLine } from './viewport/history/NativeChatLatestLoadingLine'
 import { useNativeChatMessageRail } from './viewport/rail/use-native-chat-message-rail'
-import { NativeChatMessageRail } from './viewport/rail/NativeChatMessageRail'
 import {
   useNativeChatNavigation,
   useNativeChatNavigationRequest
@@ -76,6 +73,7 @@ import { useNativeChatTranscriptTail } from './conversation/slots/native-chat-tr
 import { useRereadWorkersOnNewRows } from './native-chat-workers-context'
 import { NativeChatLiveStepScope } from './conversation/turns/NativeChatLiveClock'
 import { NativeChatBotHomeScope } from './NativeChatBotHomeScope'
+import { NativeChatConversationViewport } from './capabilities/NativeChatConversationViewport'
 
 const NO_SLOTS: readonly NativeChatTranscriptSlot[] = []
 
@@ -104,7 +102,8 @@ export function NativeChatMessageList({
   botHome,
   turnBot,
   structuredAttachments = false,
-  workerChip
+  workerChip,
+  capabilityControls
 }: NativeChatMessageListProps): React.JSX.Element {
   const receipts = useNativeChatQuestionReceipts(journalItems)
   const settledTurns = useNativeChatHeldSettledTurns(
@@ -400,55 +399,64 @@ export function NativeChatMessageList({
       <NativeChatPullRequestChangeContext.Provider value={openedPullRequests.latestChangeKey}>
         <div className="relative flex min-h-0 flex-1 flex-col bg-chat-pane">
           {scope.header}
-          <NativeChatTranscriptViewport
-            scrollRef={scrollRef}
-            scrollerProps={{ onScroll, ...readerInput.scrollerProps }}
-            toolRunScroll={toolRunScroll}
-            forwardedGesture={readerInput.forwardedGesture}
-            // An older window's end isn't the latest, so the jump stays offered there.
-            showJump={showJump || session.returnToLive !== undefined}
-            onJump={navigation.jumpToLatest}
-            besideJump={
-              isVisible && (
+          <NativeChatConversationViewport
+            frame={{
+              // A subagent's own rows have no sidebar of their own.
+              shown: subagentId === null,
+              controls: capabilityControls,
+              messages,
+              rail,
+              pendingId: navigation.pendingRailId,
+              onSelect: navigation.selectRailItem,
+              onReveal: navigation.revealMessage
+            }}
+            viewport={{
+              scrollRef,
+              scrollerProps: { onScroll, ...readerInput.scrollerProps },
+              toolRunScroll,
+              forwardedGesture: readerInput.forwardedGesture,
+              // An older window's end isn't the latest, so the jump stays offered there.
+              showJump: showJump || session.returnToLive !== undefined,
+              onJump: navigation.jumpToLatest,
+              besideJump: isVisible && (
                 <NativeChatNeedsYouIsland
                   slots={slots}
                   range={transcriptWindow.visibleRange}
                   scrollRef={scrollRef}
                 />
-              )
+              ),
+              label: scope.regionLabel,
+              memoryKey: transcriptKey
+            }}
+            railKey={session.transcriptIdentity ?? session.sessionId}
+            railListEnabled={isVisible}
+            newRowsMarked={newRows.marker !== undefined}
+            inSheet={scope.inSheet}
+            outerClassName={endStanding.outerClass}
+            extraOverlays={
+              <NativeChatLatestLoadingLine
+                key={transcriptKey}
+                isVisible={isVisible}
+                catchUp={catchUp}
+                rowCount={slots.length}
+                loadingEarlier={paging}
+                reading={historyRetention.reading}
+              />
             }
-            label={scope.regionLabel}
-            memoryKey={transcriptKey}
-            overlays={
-              <>
-                <NativeChatMessageRail
-                  key={session.transcriptIdentity ?? session.sessionId}
-                  rail={rail}
-                  onSelect={navigation.selectRailItem}
-                  pendingId={navigation.pendingRailId}
-                  listEnabled={isVisible}
-                />
-                <NativeChatLatestLoadingLine
-                  key={transcriptKey}
-                  isVisible={isVisible}
-                  catchUp={catchUp}
-                  rowCount={slots.length}
+            olderHistory={
+              showOlderHistory ? (
+                <NativeChatOlderHistoryRow
+                  olderHistory={olderHistory}
                   loadingEarlier={paging}
-                  reading={historyRetention.reading}
                 />
-                <NativeChatNewRowsAnnouncement marked={newRows.marker !== undefined} />
-              </>
+              ) : null
             }
           >
-            {showOlderHistory && (
-              <NativeChatOlderHistoryRow olderHistory={olderHistory} loadingEarlier={paging} />
-            )}
-            <div className={endStanding.outerClass}>
-              <NativeChatTranscriptColumn
-                ref={measureContent}
-                className={endStanding.columnClass}
-                botFindUnfolded={transcript.botChat ? transcript.unfoldedForFind : undefined}
-              >
+            <NativeChatTranscriptColumn
+              ref={measureContent}
+              className={endStanding.columnClass}
+              botFindUnfolded={transcript.botChat ? transcript.unfoldedForFind : undefined}
+            >
                 {scope.lead}
                 <NativeChatTranscriptItems
                   transcriptKey={transcriptKey}
@@ -479,9 +487,8 @@ export function NativeChatMessageList({
                   </NativeChatSwitchingAccountsLine>
                 )}
                 <NativeChatWaitingTranscriptItems slots={waitingSlots} context={rowContext} />
-              </NativeChatTranscriptColumn>
-            </div>
-          </NativeChatTranscriptViewport>
+            </NativeChatTranscriptColumn>
+          </NativeChatConversationViewport>
           {workerChip}
           <NativeChatDockedTaskList
             key={session.sessionId}

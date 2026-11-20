@@ -26,6 +26,11 @@ import {
 } from './structured-agent-session-pick-reply'
 import type { StructuredAgentSessionAdapter } from '../providers/structured-agent-session-adapter'
 import { queuedPickApprovalRefusal } from '../operations/structured-agent-session-provider-handoff'
+import {
+  CHAT_CAPABILITIES_OPTION,
+  readChatSelection,
+  supportsChatCapabilities
+} from '../../../../shared/agent-session/options/protocol/agent-session-chat-capabilities'
 
 function acceptsOptionPick(
   agents: Pick<StructuredAgentRegistry, 'definition'>,
@@ -37,6 +42,16 @@ function acceptsOptionPick(
   const definition = agents.definition(provider)
   const permissionSupport =
     permissions ?? structuredAgentPermissionModes(provider, definition?.permissionModes)
+  if (key === CHAT_CAPABILITIES_OPTION) {
+    if (!supportsChatCapabilities(provider)) {
+      return false
+    }
+    try {
+      readChatSelection(value)
+    } catch {
+      return false
+    }
+  }
   return key === AGENT_CHAT_PERMISSION_MODE_OPTION_ID
     ? definition !== null &&
         permissionSupport !== null &&
