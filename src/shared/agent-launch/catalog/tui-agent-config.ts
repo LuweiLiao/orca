@@ -5,6 +5,7 @@ import {
 } from '../../cli/orca-cli-command-name'
 import type { TuiAgentConfig, TuiAgentConfigSource } from './tui-agent-config-types'
 import { MINIMAX_CODE_SUBCOMMANDS } from '../../agent-status/process/minimax-code-non-interactive-command'
+import { CLAUDE_LAUNCHER_CONFIG_SOURCE } from './tui-agent-config-claude-launchers'
 
 function resolveTuiAgentConfig(source: TuiAgentConfigSource): TuiAgentConfig {
   return {
@@ -55,6 +56,7 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     ctrlEnterEncoding: 'csi-u',
     ctrlDeleteEncoding: 'esc-d'
   },
+  ...CLAUDE_LAUNCHER_CONFIG_SOURCE,
   // Why: their commander parsers read a dash-leading prompt (`- [ ] fix …`) as an unknown option.
   // prettier-ignore
   codebuddy: { detectCmd: 'codebuddy', detectCmdAliases: ['cbc'], promptInjectionMode: 'argv', argvPromptSeparator: '--' },
