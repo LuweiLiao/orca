@@ -16,6 +16,7 @@ export function decideAgentLaunchIntentMode(execution: {
   runtime: { parts: { host: Parameters<typeof readAgentLaunchModeSettings>[0] } }
   terminalOnly?: boolean
   callerRendersStructured?: boolean
+  surfaces?: { launcherChats?: true }
   vocabulary?: AgentLaunchModeVocabulary
 }): AgentLaunchModeReceipt {
   const { intent, runtime } = execution
@@ -35,6 +36,7 @@ export function decideAgentLaunchIntentMode(execution: {
       : readAgentLaunchModeSettings(runtime.parts.host, intent),
     ...(execution.terminalOnly ? { terminalOnly: true } : {}),
     ...(intent.surface ? { surface: intent.surface } : {}),
+    ...(execution.surfaces?.launcherChats ? { launcherChats: true } : {}),
     vocabulary: execution.vocabulary ?? DEFAULT_LAUNCH_VOCABULARY
   })
 }
