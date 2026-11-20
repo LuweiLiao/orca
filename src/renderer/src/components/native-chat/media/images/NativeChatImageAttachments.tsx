@@ -185,7 +185,7 @@ function galleryAttachment(
   if (renderableImageSource(source)) {
     return { title: label, label, source: { kind: 'url', url: source } }
   }
-  const rawSrc = transcriptImageLocalRawSrc(block)
+  const rawSrc = transcriptImageLocalRawSrc(block, runtimeContext)
   return runtimeContext && rawSrc
     ? {
         title: label,
