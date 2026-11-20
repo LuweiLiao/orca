@@ -115,7 +115,8 @@ async function resolveCallerIntent(
   early: AgentLaunchView['early']
 ): ReturnType<typeof resolveUnlaunchedIntent> {
   const resolved = await resolveUnlaunchedIntent(params, context.runtime, early, {
-    callerRendersStructured: callerRendersLaunchedChat(context, params.agent)
+    callerRendersStructured: callerRendersLaunchedChat(context, params.agent),
+    surfaces: { launcherChats: true }
   })
   const listedEfforts = await admitLaunchListedEfforts(params, context.runtime)
   return listedEfforts ? { ...resolved, intent: { ...resolved.intent, listedEfforts } } : resolved
