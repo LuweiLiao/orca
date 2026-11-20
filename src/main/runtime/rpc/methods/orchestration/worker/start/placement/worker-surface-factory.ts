@@ -44,6 +44,7 @@ export function workerSurfaceFactory(
     })
   }
   return {
+    launcherChats: true,
     createStructuredSession: async ({ worktreeId }) => {
       recordSurfaceStage(worktreeId)
       const dispatch = args.db.getDispatchContextById(args.dispatchId)
