@@ -1,6 +1,7 @@
 import { STRUCTURED_AGENT_RUNTIME_METADATA } from '../runtime/agent-session/installation/structured-agent-runtime-metadata'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import type { StructuredChatHost } from '../runtime/session-tabs/chat/structured-chat-host-contract'
+import { structuredLaunchProviderFor } from '../../shared/agent-launch/catalog/claude-cli-launch-agents'
 
 export type StructuredCreateSupport = Awaited<
   ReturnType<StructuredChatHost['getStructuredAgentSessionCreateSupport']>
@@ -24,7 +25,9 @@ export async function readStructuredCreateSupport(
   agent: TuiAgent | undefined,
   requireChatToolIdentity: boolean
 ): Promise<StructuredCreateSupport | null> {
-  if (!agent || !REGISTERED_STRUCTURED_AGENTS.includes(agent)) {
+  // A launcher such as ccb opens its Claude chat, so support is read for the provider it runs.
+  const provider = agent && structuredLaunchProviderFor(agent).agent
+  if (!provider || !REGISTERED_STRUCTURED_AGENTS.includes(provider)) {
     return { supported: false, reason: 'agent' }
   }
   // These launches have no chat tab to offer the install, so they keep the agent's own CLI.
@@ -32,7 +35,7 @@ export async function readStructuredCreateSupport(
   try {
     return await runtime.parts.chatHost.getStructuredAgentSessionCreateSupport(
       'worktreeId' in place ? `id:${place.worktreeId}` : { repo: place.repoSelector },
-      agent,
+      provider,
       options
     )
   } catch {
