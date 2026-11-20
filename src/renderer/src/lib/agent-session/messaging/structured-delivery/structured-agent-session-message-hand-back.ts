@@ -25,6 +25,7 @@ import {
   promptTextContent,
   seedPromptSkillReferences
 } from '@/store/native-chat/drafts/native-chat-prompt-document-text'
+import { restoreNativeChatAnnotationMessage } from '@/components/native-chat/annotations/native-chat-annotation-delivery'
 
 function seedPromptFileReferences(
   document: JSONContent,
@@ -111,7 +112,9 @@ export function returnMessageToComposer(
   skills?: AgentJournalMessageItem['skills'],
   send?: ReturnedSend,
   /** For a chat whose tab may be gone, so its workspace's removal still finds the draft. */
-  owner?: NativeChatComposerDraftOwner
+  owner?: NativeChatComposerDraftOwner,
+  /** The message's text with the annotations it carried taken back into the annotation review. */
+  restoredText?: string
 ): boolean {
   // Its `[Image #k]` markers become chips for its k-th image, by the ids its images get below.
   const imageIds = blocks.flatMap((block, index) =>
@@ -135,7 +138,7 @@ export function returnMessageToComposer(
   })
   // A returned reply comes back as the user's words with its reply strip; when the box already
   // answers another message, the words keep their quote so the context isn't lost.
-  const sent = structuredAgentSessionMessageText({ kind: 'message', role: 'user', blocks })
+  const sent = restoredText ?? structuredAgentSessionMessageText({ kind: 'message', role: 'user', blocks })
   const { rest, target: reply } = nativeChatReplyTargetFromSentText(sent)
   const replyCustody = send?.replyCustody
   const restored =
@@ -180,7 +183,9 @@ export function handBackStructuredAgentSessionMessage(
   body: AgentJournalMessageItem,
   imageConnectionIds?: readonly (string | null)[],
   expiredUploadIds?: ReadonlySet<string>,
-  send?: ReturnedSend
+  send?: ReturnedSend,
+  annotationScopeKey?: string,
+  owner?: NativeChatComposerDraftOwner
 ): boolean {
   return returnMessageToComposer(
     structuredAgentSessionDraftScopeKey(sessionId),
@@ -189,6 +194,14 @@ export function handBackStructuredAgentSessionMessage(
     imageConnectionIds,
     expiredUploadIds,
     body.skills,
-    send
+    send,
+    owner,
+    annotationScopeKey
+      ? restoreNativeChatAnnotationMessage(
+          annotationScopeKey,
+          clientMessageId,
+          structuredAgentSessionMessageText(body)
+        )
+      : undefined
   )
 }

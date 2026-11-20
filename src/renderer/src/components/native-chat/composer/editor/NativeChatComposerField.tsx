@@ -34,6 +34,7 @@ import { noteComposerKey } from '@/lib/text-input/focus/native-chat-prompt-card-
 import { noteNativeChatImeTyping } from '@/store/native-chat/mounted-composers/native-chat-composer-ime-hold'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
 import { useNativeChatDockJoinedCard } from '../../pane/dock/native-chat-dock-joined-card'
+import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
 
 function noop(): void {}
 
@@ -146,6 +147,7 @@ export function NativeChatComposerField({
   // Save is disabled and so never focused: the box names why too, so Enter doing nothing is explained.
   const saveReasonId = useId()
   const saveReason = editSession && sendButtonDisabled ? editSession.saveBlockedReason : undefined
+  const annotationComposer = useNativeChatAnnotationComposer()
   const draftNotSaved = useNativeChatComposerDraftUnsaved(draftScopeKey)
   const glowing = useNativeChatComposerGlow(draftScopeKey)
   const dropHint = useNativeChatFileDropHint(draftScopeKey)
@@ -341,6 +343,7 @@ export function NativeChatComposerField({
               <p className="px-1.5 pt-1 text-xs text-chat-foreground-faint">{placeholderHint}</p>
             ) : null}
             <NativeChatReplyStrip scopeKey={draftScopeKey} agent={agent} onDone={focusComposer} />
+            {annotationComposer.annotations}
             <ComposerAttachmentRow
               hasImages={imageAttachments.length > 0}
               hint={docked && acceptsImages ? dropHint : null}

@@ -20,6 +20,11 @@ import {
 } from '../editor/native-chat-prompt-document'
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 import type { ImeDeferredSubmission } from '../editor/use-deferred-ime-clear'
+import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
+import {
+  nativeChatAnnotationSendHooks,
+  prepareNativeChatAnnotatedMessage
+} from '../../annotations/native-chat-annotation-delivery'
 import { completeNativeChatStructuredUserAction } from './native-chat-structured-user-action'
 import { parseAgentSessionInteractionCommand } from '../../../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
 import {
@@ -92,6 +97,7 @@ export function useNativeChatStructuredComposerSend({
   useLayoutEffect(() => {
     shownScopeRef.current = draftScopeKey
   }, [draftScopeKey])
+  const { annotationScopeKey } = useNativeChatAnnotationComposer()
   return useCallback<NativeChatStructuredComposerSend>(
     // oxlint-disable-next-line complexity -- unchanged size; one send, read top to bottom
     async (text, attachments = imageAttachments, intent): Promise<boolean> => {
@@ -267,9 +273,14 @@ export function useNativeChatStructuredComposerSend({
       if (interactionPrefix) {
         pendingModeScopeRef.current = draftScopeKey
       }
+      // Annotations travel under the message; a returned message hands them back to the review.
+      const annotated = hostCommand
+        ? null
+        : prepareNativeChatAnnotatedMessage(annotationScopeKey, text)
+      const annotationHooks = nativeChatAnnotationSendHooks(annotated)
       return dispatchNativeChatStructuredComposerText(
         structuredTransport,
-        text,
+        annotated?.text ?? text,
         attachments,
         promptSkillRefs(submission.draft?.document),
         {
@@ -277,13 +288,23 @@ export function useNativeChatStructuredComposerSend({
           ...(structuredTransport.sessionPending ? { onLaunchAbandoned: returnDraft } : {}),
           ...(interactionPrefix ? { interactionModeCommand: interactionPrefix.token } : {}),
           ...(targetSelection ? { targetSelection } : {}),
-          ...(stagedInput && {
-            prepareAttachments: (input, _, controls) =>
-              stagedInput.prepare(input, structuredTransport, controls),
-            onSettled: () => stagedInput.release()
-          }),
+          ...(stagedInput
+            ? {
+                prepareAttachments: (input, _, controls) =>
+                  stagedInput.prepare(input, structuredTransport, controls)
+              }
+            : {}),
           // Read if the message comes back: only a reply this send took, still undecided since, returns.
-          ...(reply ? { replyCustody: () => replyTakenAt ?? null } : {})
+          ...(reply ? { replyCustody: () => replyTakenAt ?? null } : {}),
+          ...(annotationHooks.onCreated ? { onCreated: annotationHooks.onCreated } : {}),
+          ...(stagedInput || annotationHooks.onCreated
+            ? {
+                onSettled: (outcome) => {
+                  stagedInput?.release()
+                  annotationHooks.onSettled(outcome)
+                }
+              }
+            : {})
         },
         structuredTransport.keepDraftUntilAccepted ? undefined : consume
       )
@@ -326,6 +347,7 @@ export function useNativeChatStructuredComposerSend({
     },
     [
       agent,
+      annotationScopeKey,
       classifySend,
       clearSkillOrigin,
       draftScopeKey,

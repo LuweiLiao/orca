@@ -47,6 +47,8 @@ import {
   answerNativeChatCommandInComposer,
   type NativeChatLocalCommandAnswer
 } from '../../session/options/terminal/use-native-chat-local-command-answer'
+import { prepareNativeChatAnnotatedMessage } from '../../annotations/native-chat-annotation-delivery'
+import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
 
 /** How a terminal chat delivers a send: slash-like text alone is typed as a command; anything with images is a message. */
 function nativeChatPtySendRoute(
@@ -104,13 +106,14 @@ export function useNativeChatPtyComposerSend(args: {
   clearImageAttachments: () => void
   setNotice: (notice: string | null) => void
 }): (retry?: { text: string; imagePaths?: string[] }) => boolean {
+  const { annotationScopeKey } = useNativeChatAnnotationComposer()
   return useCallback(
     (retry) => {
       let text = retry?.text ?? args.draft
       const imagePaths =
         retry?.imagePaths ??
         (retry ? [] : args.imageAttachments.map((attachment) => attachment.path))
-      if ((text.trim() === '' && imagePaths.length === 0) || args.disabled) {
+      if (args.disabled) {
         return false
       }
       // Why: keep option-command and prompt writes from interleaving on the PTY input line.
@@ -142,6 +145,15 @@ export function useNativeChatPtyComposerSend(args: {
       if (reply) {
         text = withNativeChatReplyContext(text, reply, formatAgentTypeLabel(args.agent))
       }
+      // A retry resends its own text; annotations ride only the composer's first send of a message.
+      const annotated =
+        retry || classification === 'command'
+          ? null
+          : prepareNativeChatAnnotatedMessage(annotationScopeKey, text)
+      text = annotated?.text ?? text
+      if (annotated && text.trim() === '' && imagePaths.length === 0) {
+        return false
+      }
       const { sendOptions: launchSendOptions } = resolveNativeChatLaunchDraftSend({
         launchDraft: args.launchDraft,
         launchDraftResolved: args.launchDraftResolved,
@@ -159,7 +171,7 @@ export function useNativeChatPtyComposerSend(args: {
         Boolean(pendingId && args.optimisticSendOutcome)
       )
       // Observed writes report a refusal; a slash send has no pending row, so its outcome must.
-      const sendOptions =
+      const echoOptions =
         args.agent === 'claude' || classification !== 'chat' || delivery
           ? {
               ...launchSendOptions,
@@ -182,6 +194,17 @@ export function useNativeChatPtyComposerSend(args: {
         !retry && classification === 'chat' && (imagePaths.length > 0 || text.trim().length > 0)
           ? watchUnobservedAnswers(args.agent, target.ptyId)
           : null
+      // The terminal acknowledged the write: the annotations it carried are delivered.
+      const sendOptions = annotated?.hasAnnotations
+        ? {
+            ...echoOptions,
+            onDeliverySettled: (acknowledged: boolean) => {
+              if (acknowledged) {
+                annotated.consume()
+              }
+            }
+          }
+        : echoOptions
       // Why: slash-like text must not silently drop its attached images.
       if (route === 'command') {
         pendingHandle =
@@ -265,6 +288,6 @@ export function useNativeChatPtyComposerSend(args: {
       }
       return true
     },
-    [args]
+    [args, annotationScopeKey]
   )
 }

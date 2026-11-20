@@ -17,6 +17,7 @@ import { NativeChatLinkProviders } from './links/actions/NativeChatLinkProviders
 import type { NativeChatHostFind } from './viewport/find/native-chat-host-find'
 import type { NativeChatSurfaceState } from './use-native-chat-surface'
 import { NativeChatVideoNotesHost } from './media/notes/video/NativeChatVideoNotesHost'
+import { NativeChatAnnotationComposerContext } from './annotations/native-chat-annotation-composer-context'
 
 /** Every chat screen's root: the surface's handlers, appearance, context menu, link popover, and
  *  the link handler its rows read, and the Session History its composer's `/resume` opens. */
@@ -75,7 +76,11 @@ export function NativeChatSurface({
         <NativeChatLinkProviders links={{ onLinkClick, openFile }}>
           <NativeChatSessionHistoryScopeContext.Provider value={sessionHistory}>
             <NativeChatFindQueryContext value={find.isOpen ? nativeChatFindQuery(find.query) : ''}>
-              <NativeChatFindFoldContext value={findFoldMode}>{children}</NativeChatFindFoldContext>
+              <NativeChatFindFoldContext value={findFoldMode}>
+                <NativeChatAnnotationComposerContext value={surface.annotationComposerProps}>
+                  {children}
+                </NativeChatAnnotationComposerContext>
+              </NativeChatFindFoldContext>
             </NativeChatFindQueryContext>
           </NativeChatSessionHistoryScopeContext.Provider>
         </NativeChatLinkProviders>

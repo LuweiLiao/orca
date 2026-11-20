@@ -379,7 +379,8 @@ export function NativeChatMessageList({
     scrollToBottom,
     onSent: newRows.dismiss,
     revealFindMatch: readerInput.revealFindMatch,
-    slots: transcript.slots
+    slots: transcript.slots,
+    revealMessage: navigation.revealMessage
   })
 
   const sharedRowContext = useNativeChatTranscriptRowContext({

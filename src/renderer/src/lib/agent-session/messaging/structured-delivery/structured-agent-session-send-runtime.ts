@@ -24,6 +24,7 @@ import {
   updateStructuredAgentSessionPendingSend,
   type StructuredAgentSessionPendingSend
 } from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'
+import { structuredNativeChatAnnotationScopeKey } from '../../../annotations/native-chat-annotation-scope'
 
 export const STRUCTURED_AGENT_SESSION_SEND_BUDGET_MS = 30_000
 
@@ -159,6 +160,8 @@ function returnToComposer(
   expiredUploadIds?: ReadonlySet<string>
 ): boolean {
   try {
+    const target = runtimes.get(entry.clientMessageId)?.target
+    // False when the draft could not be saved durably, so the caller can say so.
     return handBackStructuredAgentSessionMessage(
       entry.sessionId,
       entry.clientMessageId,
@@ -169,7 +172,8 @@ function returnToComposer(
         replyCustody: entry.replyCustody?.(),
         // Each unissued chat send has its own slot, even when the words match.
         independent: entry.returnOnPageHide === true && !entry.issued
-      }
+      },
+      target ? structuredNativeChatAnnotationScopeKey(target, entry.sessionId) : undefined
     )
   } catch (error) {
     console.error('[native-chat-send] a message could not be put back in the composer', error)
