@@ -4,6 +4,7 @@ import type { AgentSessionConversationCommand } from '../../conversation-context
 import type { AgentSessionContextUsage } from '../../conversation-context/agent-session-context-usage'
 import type { AgentSessionRecord } from '../../lifecycle/agent-session-record'
 import type { AgentSessionRewindSupport } from '../../lifecycle/rewind/agent-session-rewind'
+import type { AgentSessionChatCapabilities } from './agent-session-chat-capabilities'
 import type {
   AgentSessionFastModeState,
   AgentSessionFastModeSupport
@@ -35,6 +36,7 @@ export type AgentSessionOptionsResult = {
   sessionNeverStarted?: boolean
   /** Saved conversation on this execution host, resolved from the record's own account store. */
   transcriptPath?: string
+  chatCapabilities?: AgentSessionChatCapabilities
   rewind?: AgentSessionRewindSupport
   /** Whether this chat's agent copies its conversation natively; absent means unknown, never unsupported. */
   forkSupport?: 'unknown' | 'supported' | 'unsupported'
