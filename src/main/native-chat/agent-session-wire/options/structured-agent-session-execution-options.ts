@@ -28,6 +28,7 @@ export function captureStructuredExecutionOptions(
           ...(saved.ultracode
             ? { ultracode: selection.effort === ULTRACODE_EFFORT ? 'true' : saved.ultracode }
             : {}),
+          ...(saved.chatCapabilities ? { chatCapabilities: saved.chatCapabilities } : {}),
           ...selection
         }
   // A missing Fast pick has a definite baseline on hosts that offer it.
