@@ -13,6 +13,7 @@ import {
   promptTextContent,
   seedPromptSkillReferences
 } from '../../../composer/editor/native-chat-prompt-document-text'
+import { restoreNativeChatAnnotationMessage } from '../../../annotations/native-chat-annotation-delivery'
 
 export function structuredAgentSessionMessageText(body: AgentJournalMessageItem): string {
   return body.blocks.flatMap((block) => (block.type === 'text' ? [block.text] : [])).join('\n')
@@ -31,7 +32,9 @@ export function returnMessageToComposer(
   skills?: AgentJournalMessageItem['skills'],
   /** The reply custody its send took the reply under, or null if it took none; absent when unknown
    *  (a message from an earlier session), where the strip returns unless the box holds another reply. */
-  replyCustody?: number | null
+  replyCustody?: number | null,
+  /** The message's text with the annotations it carried taken back into the annotation review. */
+  restoredText?: string
 ): boolean {
   // Its `[Image #k]` markers become chips for its k-th image, by the ids its images get below.
   const imageIds = blocks.flatMap((block, index) =>
@@ -55,7 +58,7 @@ export function returnMessageToComposer(
   })
   // A returned reply comes back as the user's words with its reply strip; when the box already
   // answers another message, the words keep their quote so the context isn't lost.
-  const sent = structuredAgentSessionMessageText({ kind: 'message', role: 'user', blocks })
+  const sent = restoredText ?? structuredAgentSessionMessageText({ kind: 'message', role: 'user', blocks })
   const { rest, target: reply } = nativeChatReplyTargetFromSentText(sent)
   const restored =
     reply !== null &&
@@ -83,7 +86,8 @@ export function handBackStructuredAgentSessionMessage(
   body: AgentJournalMessageItem,
   imageConnectionIds?: readonly (string | null)[],
   expiredUploadIds?: ReadonlySet<string>,
-  replyCustody?: number | null
+  replyCustody?: number | null,
+  annotationScopeKey?: string
 ): boolean {
   return returnMessageToComposer(
     structuredAgentSessionDraftScopeKey(sessionId),
@@ -92,6 +96,13 @@ export function handBackStructuredAgentSessionMessage(
     imageConnectionIds,
     expiredUploadIds,
     body.skills,
-    replyCustody
+    replyCustody,
+    annotationScopeKey
+      ? restoreNativeChatAnnotationMessage(
+          annotationScopeKey,
+          clientMessageId,
+          structuredAgentSessionMessageText(body)
+        )
+      : undefined
   )
 }
