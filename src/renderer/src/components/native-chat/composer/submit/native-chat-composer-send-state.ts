@@ -37,6 +37,8 @@ export function nativeChatComposerSendState(
     draft: string
     messageDelivery: boolean
     imageAttachments: readonly NativeChatComposerImageAttachment[]
+    /** Saved annotations count as a draft: Send delivers them. */
+    hasAnnotations?: boolean
     pastedTextSaving: boolean
     disabled: boolean
     structuredTransport:
@@ -102,7 +104,9 @@ export function nativeChatComposerSendState(
   // A draft left in a read-only chat must not hide Stop.
   const hasDraft =
     !(transport && input.disabled) &&
-    (input.draft.trim() !== '' || input.imageAttachments.length > 0)
+    (input.draft.trim() !== '' ||
+      input.imageAttachments.length > 0 ||
+      input.hasAnnotations === true)
   // Like Enter, a typed draft sends while the agent works; only an empty one offers Stop.
   const sendButtonDisabled = input.editSession
     ? sendHeld || !input.editSession.canSave
