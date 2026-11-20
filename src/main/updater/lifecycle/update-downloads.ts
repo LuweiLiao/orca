@@ -1,4 +1,4 @@
-import { app } from 'electron'
+import { isUpdaterActive } from './updater-build-switch'
 import { prestageBunAotRuntimeForUpdate } from '../../bun-runtime/bun-aot-runtime-lifecycle'
 import { errorMessage } from '../../../shared/errors/error-message'
 import type { UpdateCheckOptions, UpdateStatus } from '../../../shared/updater/update-status-types'
@@ -28,7 +28,7 @@ import { AUTO_UPDATE_RETRY_INTERVAL_MS } from './updater-state'
 export class UpdateDownloads {
   constructor(
     private readonly updater: {
-      settings: Pick<UpdaterSettings, 'isAutomaticDownloadAndInstallEnabled'>
+      settings: Pick<UpdaterSettings, 'installMode' | 'isAutomaticDownloadAndInstallEnabled'>
       feed: UpdateFeed
       available: AvailableUpdate
       check: Pick<UpdateCheckRun, 'launchPending' | 'queuedUserCheck'>
@@ -76,6 +76,8 @@ export class UpdateDownloads {
       this.download()
     } else if (autoDownload) {
       this.downloadOfferAutomatically()
+    } else if (eligible && backgroundCheck && this.canDownloadInBackground()) {
+      this.download()
     }
   }
 
@@ -129,10 +131,22 @@ export class UpdateDownloads {
     }
   }
 
+  // LLW: every interactive build downloads a found release in the background, then waits for Restart.
+  private canDownloadInBackground(): boolean {
+    const { settings, feed, status } = this.updater
+    return (
+      settings.installMode === 'interactive' &&
+      status.current.state === 'available' &&
+      feed.source === 'release' &&
+      !feed.isPinnedBuild &&
+      !isExternallyManagedLinuxInstall()
+    )
+  }
+
   private canDownloadAutomatically(version: string): boolean {
     const { settings, feed, available, quitTimeInstall } = this.updater
     return (
-      app.isPackaged &&
+      isUpdaterActive() &&
       settings.isAutomaticDownloadAndInstallEnabled() &&
       quitTimeInstall.isSupported &&
       available.isAutomaticOffer(version) &&

@@ -1,4 +1,5 @@
 import { app, powerMonitor } from 'electron'
+import { isUpdaterActive } from '../lifecycle/updater-build-switch'
 import type { TeamUpdateRules } from '../lifecycle/team-update-rules'
 import type { UpdateStatusPublisher } from '../lifecycle/update-status-publisher'
 import type { UpdaterSettings } from '../lifecycle/updater-settings'
@@ -37,7 +38,7 @@ export class UpdateCheckMonitors {
 
   private async checkForNudge(): Promise<void> {
     const { settings, status, checks, nudges } = this.updater
-    if (!app.isPackaged) {
+    if (!isUpdaterActive()) {
       return
     }
     if (this.nudgeCheckInFlight) {
@@ -120,7 +121,8 @@ export class UpdateCheckMonitors {
       if (
         check.launchPending ||
         status.current.state === 'checking' ||
-        status.current.state === 'downloading'
+        status.current.state === 'downloading' ||
+        status.current.state === 'downloaded'
       ) {
         return
       }
