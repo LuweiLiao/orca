@@ -101,7 +101,7 @@ export function ensureNativeChatModelEnrichment(args: {
   discover: (callbacks: NativeChatModelDiscoveryCallbacks) => CancelNativeChatModelDiscovery
 }): void {
   const catalog = getAgentSessionOptionCatalog(args.agent)
-  if (!catalog || (!catalog.listModels && args.usesHostCatalog !== true)) {
+  if ((!catalog || (!catalog.listModels && args.usesHostCatalog !== true)) && args.agent !== 'ccb') {
     return
   }
   const key = enrichmentKey(args.agent, args.hostKey)
