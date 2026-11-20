@@ -8,7 +8,11 @@ type CheckStatus = CoarseCheckStatus | 'cancelled'
 import { cn } from '@/lib/class-names'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
-import { TopActivityOverflowMenu, type ActivityBarItem } from './activity-bar-buttons'
+import {
+  TopActivityOverflowMenu,
+  type ActivityBarItem,
+  type RightSidebarActivityId
+} from './activity-bar-buttons'
 import type { TopActivityBarLayout } from './activity-bar-overflow'
 import { SortableActivityButton } from './sortable-activity-button'
 import { SortableContext, horizontalListSortingStrategy } from '@dnd-kit/sortable'
@@ -45,7 +49,7 @@ export function RightSidebarTopActivityBar({
   topActivityStripRef: (node: HTMLDivElement | null) => void
   topActivityLayout: TopActivityBarLayout<ActivityBarItem>
   effectiveTab: ActiveRightSidebarTab
-  onSelectTab: (tab: ActiveRightSidebarTab, fromKeyboard: boolean) => void
+  onSelectTab: (tab: RightSidebarActivityId, fromKeyboard: boolean) => void
   checksStatus: CheckStatus | null
   closeButton: React.ReactNode
   activityBarPosition: ActivityBarPosition
