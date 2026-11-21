@@ -52,6 +52,7 @@ import { STRUCTURED_AGENT_SESSION_ITEM_METHODS } from './history/structured-agen
 import { STRUCTURED_AGENT_SESSION_BACKGROUND_COMMAND_METHODS } from './history/structured-agent-session-background-command'
 import { STRUCTURED_AGENT_SESSION_TOOL_CALLER_METHODS } from './identity/structured-agent-session-tool-caller'
 import { STRUCTURED_AGENT_SESSION_SEND_RECORDED_METHODS } from './history/structured-agent-session-send-recorded'
+import { STRUCTURED_AGENT_SESSION_REFERENCES_METHODS } from './history/structured-agent-session-references'
 import { STRUCTURED_AGENT_SESSION_OPTIONS_READ_METHODS } from './catalog/structured-agent-session-options-read'
 import {
   AttachParams,
@@ -289,6 +290,7 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
   ...STRUCTURED_AGENT_SESSION_BACKGROUND_COMMAND_METHODS,
   ...STRUCTURED_AGENT_SESSION_TOOL_CALLER_METHODS,
   ...STRUCTURED_AGENT_SESSION_SEND_RECORDED_METHODS,
+  ...STRUCTURED_AGENT_SESSION_REFERENCES_METHODS,
   ...STRUCTURED_AGENT_SESSION_CURRENT_REQUESTS_METHODS,
   ...STRUCTURED_AGENT_SESSION_ACCOUNT_USAGE_METHODS,
   ...STRUCTURED_AGENT_SESSION_SIGN_IN_ENV_METHODS,
