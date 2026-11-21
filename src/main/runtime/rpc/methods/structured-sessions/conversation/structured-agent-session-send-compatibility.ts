@@ -21,6 +21,7 @@ import {
   noteDesktopBrowserBridgeInputRequester
 } from '../../../../desktop-browser-bridge/desktop-browser-bridge-requester'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
+import { recordConversationReferenceLinks } from '../../../../../native-chat/agent-session-reference-links'
 
 /** Older clients wait past acceptance until handoff/rejection because they cannot show later failure.
  * Command-queued replies avoid request timeout; clients predating pending replies still wait for provider response. */
@@ -46,6 +47,13 @@ export async function sendStructuredAgentSessionForClient(
     userSend: true,
     queuedImageCards: readsQueuedImageCards(context)
   })
+  if (result.ok) {
+    await recordConversationReferenceLinks(host, {
+      sessionId: params.envelope.sessionId,
+      messageId: params.envelope.clientOperationId,
+      blocks: params.body.blocks
+    })
+  }
   recordMobileChatSend(
     context.clientKind,
     host.reads.sessionAgent(params.envelope.sessionId),
