@@ -16760,7 +16760,8 @@
             "operationResolveLabel": "Resolve conflicts with AI",
             "operationRunChangedTitle": "Nothing was aborted",
             "operationRunChangedDescription": "The operation changed after Abort was chosen. Check its current state and try again.",
-            "operationRunUnknown": "Can't tell which run is paused, so Abort is off here. Refresh Source Control, or abort it in a terminal."
+            "operationRunUnknown": "Can't tell which run is paused, so Abort is off here. Refresh Source Control, or abort it in a terminal.",
+            "pdfTag": "PDF"
           },
           "SourceControlAgentActionDialog": {
             "8e856842d1": "Could not start the selected agent.",
@@ -19300,7 +19301,11 @@
           "loadFailed": "Failed to load PDF preview",
           "decodeFailed": "Failed to decode PDF content",
           "synctexMissing": "No SyncTeX data for this PDF. Build it with -synctex=1.",
-          "synctexOutsideWorkspace": "The source is outside this workspace: {{path}}"
+          "synctexOutsideWorkspace": "The source is outside this workspace: {{path}}",
+          "annotate": "Mark a region to note",
+          "annotateHint": "Drag over the page to mark what the note is about",
+          "nextNote": "Next note",
+          "openNote": "Open note {{index}}"
         },
         "ReviewNotesSendMenuContent": {
           "a49800405b": "New agent",
@@ -29919,7 +29924,8 @@
   },
   "diffComments": {
     "lineRangeMeta": "lines {{start}}-{{end}}",
-    "lineMeta": "line {{line}}"
+    "lineMeta": "line {{line}}",
+    "pageMeta": "page {{page}}"
   },
   "agentSendTargets": {
     "disabledReason": {

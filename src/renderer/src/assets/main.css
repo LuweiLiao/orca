@@ -5702,6 +5702,15 @@ body[data-tab-create-menu-open] [data-contextual-tour-overlay='workspace-agent-s
   white-space: nowrap;
 }
 
+/* Marking a PDF note: the page takes the drag, not its text or links. */
+[data-pdf-annotating] .pdfViewer .page {
+  cursor: crosshair;
+}
+
+[data-pdf-annotating] .pdfViewer .page :is(.textLayer, .annotationLayer, .annotationLayer *) {
+  pointer-events: none;
+}
+
 .orca-diff-comment-body {
   font-size: 13.5px;
   line-height: 1.5;
