@@ -28,13 +28,13 @@ export abstract class BrowserManagerViewport extends BrowserManagerDevTools {
   /** Sizes the pane's page box to an agent's viewport as a preset does: wider pages scroll, not crop. */
   showAgentViewportInPane(guestWebContentsId: number, override: BrowserViewportOverride): void {
     const browserPageId = this.resolveBrowserTabIdForGuestWebContentsId(guestWebContentsId)
-    const renderer = browserPageId ? this.resolveRendererForBrowserTab(browserPageId) : null
+    const renderer = this.getRendererContextForGuest(guestWebContentsId)?.renderer
     if (!browserPageId || !renderer || renderer.isDestroyed()) {
       return
     }
     // Requested, so the wheel pans the box as for a preset; the pane's next reset clears it.
-    const previous = this.viewportPresetByTabId.get(browserPageId)
-    this.viewportPresetByTabId.set(browserPageId, {
+    const previous = this.viewportPresetsByGuestId.get(guestWebContentsId)
+    this.viewportPresetsByGuestId.set(guestWebContentsId, {
       guestWebContentsId,
       requested: override,
       applied: previous?.guestWebContentsId === guestWebContentsId ? previous.applied : null
@@ -68,17 +68,17 @@ export abstract class BrowserManagerViewport extends BrowserManagerDevTools {
         }
       }
       if (options?.restorePreset) {
-        await this.enqueueViewportOp(browserPageId, () => {
+        await this.enqueueViewportOp(guestWebContentsId, () => {
           // Check ownership at execution time so a replacement stream cannot be clobbered by a queued restore.
           if ((this.screencastHostViewportGenByTabId.get(browserPageId) ?? 0) !== restoreGen) {
             return Promise.resolve(false)
           }
           this.screencastHostViewportGenByTabId.delete(browserPageId)
-          const preset = this.viewportPresetByTabId.get(browserPageId)
+          const preset = this.viewportPresetsByGuestId.get(guestWebContentsId)
           if (preset?.guestWebContentsId !== guestWebContentsId || preset.requested === null) {
             return Promise.resolve(false)
           }
-          this.viewportScrollStateByTabId.delete(browserPageId)
+          this.viewportScrollStatesByGuestId.delete(guestWebContentsId)
           return this.doSetViewportOverrideImpl(browserPageId, preset.requested, guestWebContentsId)
         }).catch(() => false)
       }
@@ -144,38 +144,43 @@ export abstract class BrowserManagerViewport extends BrowserManagerDevTools {
   // Never detach here: other CDP clients, including the agent bridge, would lose their state.
   async setViewportOverride(
     browserTabId: string,
-    override: BrowserViewportOverride | null
+    override: BrowserViewportOverride | null,
+    rendererWebContentsId?: number
   ): Promise<boolean> {
-    const expectedWebContentsId = this.webContentsIdByTabId.get(browserTabId)
-    if (expectedWebContentsId !== undefined) {
-      // Record intent now for panning; update applied metrics only after CDP accepts them.
-      const previous = this.viewportPresetByTabId.get(browserTabId)
-      this.viewportPresetByTabId.set(browserTabId, {
-        guestWebContentsId: expectedWebContentsId,
-        requested: override,
-        applied: previous?.guestWebContentsId === expectedWebContentsId ? previous.applied : null
-      })
+    const expectedWebContentsId =
+      rendererWebContentsId === undefined
+        ? this.webContentsIdByTabId.get(browserTabId)
+        : this.guestIdForRenderer(browserTabId, rendererWebContentsId)
+    if (expectedWebContentsId === undefined) {
+      return false
     }
+    // Record intent now for panning; update applied metrics only after CDP accepts them.
+    const previous = this.viewportPresetsByGuestId.get(expectedWebContentsId)
+    this.viewportPresetsByGuestId.set(expectedWebContentsId, {
+      guestWebContentsId: expectedWebContentsId,
+      requested: override,
+      applied: previous?.guestWebContentsId === expectedWebContentsId ? previous.applied : null
+    })
     // Host resize precedes CDP completion; discard stale wheel bounds until the renderer updates them.
-    this.viewportScrollStateByTabId.delete(browserTabId)
-    return this.enqueueViewportOp(browserTabId, () =>
+    this.viewportScrollStatesByGuestId.delete(expectedWebContentsId)
+    return this.enqueueViewportOp(expectedWebContentsId, () =>
       this.doSetViewportOverrideImpl(browserTabId, override, expectedWebContentsId)
     )
   }
 
   private async enqueueViewportOp(
-    browserTabId: string,
+    guestWebContentsId: number,
     task: () => Promise<boolean>
   ): Promise<boolean> {
-    const prev = this.viewportOpsByTabId.get(browserTabId) ?? Promise.resolve()
+    const prev = this.viewportOpsByGuestId.get(guestWebContentsId) ?? Promise.resolve()
     const next = prev.catch(() => {}).then(task)
-    this.viewportOpsByTabId.set(browserTabId, next)
+    this.viewportOpsByGuestId.set(guestWebContentsId, next)
     try {
       return await next
     } finally {
       // A later request may own the tail; deleting it would break serialization.
-      if (this.viewportOpsByTabId.get(browserTabId) === next) {
-        this.viewportOpsByTabId.delete(browserTabId)
+      if (this.viewportOpsByGuestId.get(guestWebContentsId) === next) {
+        this.viewportOpsByGuestId.delete(guestWebContentsId)
       }
     }
   }
@@ -185,22 +190,27 @@ export abstract class BrowserManagerViewport extends BrowserManagerDevTools {
     options: BrowserAnnotationViewportBridgeOptions,
     resolveGuest: () => Electron.WebContents | null
   ): Promise<boolean> {
-    const prev = this.annotationViewportBridgeOpsByTabId.get(browserTabId) ?? Promise.resolve()
+    const guest = resolveGuest()
+    if (!guest) {
+      return false
+    }
+    const key = this.annotationViewportBridgeKey(browserTabId, guest.id)
+    const prev = this.annotationViewportBridgeOpsByTabId.get(key) ?? Promise.resolve()
     const next = prev
       .catch(() => {})
       .then(() => {
         // Document invalidation retires queued geometry.
-        if (this.annotationViewportBridgeOpsByTabId.get(browserTabId) !== next) {
+        if (this.annotationViewportBridgeOpsByTabId.get(key) !== next) {
           return false
         }
         return this.doSetAnnotationViewportBridgeImpl(options, resolveGuest)
       })
-    this.annotationViewportBridgeOpsByTabId.set(browserTabId, next)
+    this.annotationViewportBridgeOpsByTabId.set(key, next)
     try {
       return await next
     } finally {
-      if (this.annotationViewportBridgeOpsByTabId.get(browserTabId) === next) {
-        this.annotationViewportBridgeOpsByTabId.delete(browserTabId)
+      if (this.annotationViewportBridgeOpsByTabId.get(key) === next) {
+        this.annotationViewportBridgeOpsByTabId.delete(key)
       }
     }
   }
@@ -232,14 +242,14 @@ export abstract class BrowserManagerViewport extends BrowserManagerDevTools {
   protected async doSetViewportOverrideImpl(
     browserTabId: string,
     override: BrowserViewportOverride | null,
-    expectedWebContentsId: number | undefined
+    webContentsId: number
   ): Promise<boolean> {
-    const webContentsId = this.webContentsIdByTabId.get(browserTabId)
-    if (!webContentsId || webContentsId !== expectedWebContentsId) {
+    if (!this.isRegisteredPageGuest(browserTabId, webContentsId)) {
       return false
     }
     const guest = webContents.fromId(webContentsId)
     if (!guest || guest.isDestroyed()) {
+      this.selectGuestForEvent(webContentsId)
       this.unregisterGuest(browserTabId)
       return false
     }
@@ -281,6 +291,9 @@ export abstract class BrowserManagerViewport extends BrowserManagerDevTools {
           })()
     )
     // Record before awaiting again so a later detach cannot be overwritten by stale applied metrics.
+    if (!this.isRegisteredPageGuest(browserTabId, webContentsId)) {
+      return false
+    }
     if (metricsApplied) {
       this.recordAppliedViewportOverride(browserTabId, webContentsId, override)
     }
@@ -290,7 +303,7 @@ export abstract class BrowserManagerViewport extends BrowserManagerDevTools {
         touchEmulationParams(override?.mobile === true)
       )
     )
-    if (this.webContentsIdByTabId.get(browserTabId) !== webContentsId) {
+    if (!this.isRegisteredPageGuest(browserTabId, webContentsId)) {
       return false
     }
     // Match identity to accepted device metrics even when the requested preset fails.
@@ -301,7 +314,7 @@ export abstract class BrowserManagerViewport extends BrowserManagerDevTools {
       metricsApplied &&
       touchApplied &&
       identityApplied &&
-      this.webContentsIdByTabId.get(browserTabId) === webContentsId
+      this.isRegisteredPageGuest(browserTabId, webContentsId)
     )
   }
 

@@ -28958,7 +28958,8 @@
       "botItemPrevious": "Item anterior",
       "botItemNext": "Próximo item",
       "pageSearch": "Buscar nesta página",
-      "botItemBack": "Voltar aos itens"
+      "botItemBack": "Voltar aos itens",
+      "windowNew": "Nova janela"
     },
     "group": {
       "global": "Global",
@@ -34709,5 +34710,11 @@
       "switchedTitle": "Perfil alterado",
       "movedTitle": "Projeto movido"
     }
+  },
+  "multiWindow": {
+    "newWindow": "Nova janela",
+    "openInNewWindow": "Abrir em uma nova janela",
+    "openFailed": "Não foi possível abrir uma nova janela",
+    "openFailedDetail": "Motivo: {{reason}}"
   }
 }
