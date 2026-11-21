@@ -152,6 +152,7 @@ export function registerPtyHandlers(
   })
   wirePtyIpcSession(session)
   bindTerminalPaneStatusLifecycle(runtime, store)
+  options?.nativeWindowDelivery?.attachSource(session)
   configureLocalPtyProvider({
     runtime,
     getSettings,
@@ -300,7 +301,11 @@ export function registerPtyHandlers(
     syncPtyBackgroundedDelivery: session.syncPtyBackgroundedDelivery,
     stopReplacedPty: (id, options) => stopReplacedPanePty(killDeps, id, options)
   })
-  installPtyWriteIpcHandlers({ mainWindow, runtime })
+  installPtyWriteIpcHandlers({
+    mainWindow,
+    runtime,
+    nativeWindowDelivery: options?.nativeWindowDelivery
+  })
   installPtyResizeVisibilityIpc(session)
   installPtyInspectIpcHandlers({
     getLocalPtyProviderStartupPromise,

@@ -10,6 +10,14 @@ import {
 import { registerLazyIpcHandleGroup } from './lazy-ipc-handle-group'
 import { activityMarkRegistryFor } from '../runtime/client/activity-marks/activity-mark-registry'
 import type { ActivityMarkPatch } from '../../shared/agent-status/activity-marks/activity-mark-patch'
+import {
+  listDesktopRenderers,
+  preferredDesktopRenderer
+} from '../window/native-windows/desktop-renderer-registry'
+import {
+  desktopWindowUI,
+  updateDesktopWindowUI
+} from '../persistence/desktop-windows/desktop-window-state'
 
 const UI_JIRA_FILTER_IPC_CHANNELS = [
   'ui:getJiraQuickFilters',
@@ -35,13 +43,16 @@ export function sendToTrustedUIRenderer(
   payload: unknown,
   excludedWebContentsId?: number
 ): void {
-  const renderer = getTrustedUIRendererWebContents(excludedWebContentsId)
-  renderer?.send(channel, payload)
+  getTrustedUIRendererWebContents(excludedWebContentsId)?.send(channel, payload)
 }
 
 export function getTrustedUIRendererWebContents(
   excludedWebContentsId?: number
 ): WebContents | null {
+  const registered = preferredDesktopRenderer(excludedWebContentsId)
+  if (registered) {
+    return registered
+  }
   // Target only trusted app UI; retained browser/utility windows cannot consume these events.
   const rendererId = trustedUIRendererWebContentsId
   if (rendererId == null || rendererId === excludedWebContentsId) {
@@ -63,20 +74,30 @@ export function registerUIHandlers(
   store: Store,
   options: { isDashboardPopoutRenderer?: (sender: WebContents) => boolean } = {}
 ): void {
-  store.onUIChanged((ui) => sendToTrustedUIRenderer('ui:stateChanged', ui))
+  // Each native desktop window reads its own bounds and view from the shared UI state.
+  store.onUIChanged((ui) => {
+    const renderers = listDesktopRenderers()
+    if (renderers.length === 0) {
+      sendToTrustedUIRenderer('ui:stateChanged', ui)
+      return
+    }
+    for (const renderer of renderers) {
+      renderer.send('ui:stateChanged', desktopWindowUI(ui, renderer))
+    }
+  })
 
   registerLazyIpcHandleGroup(UI_JIRA_FILTER_IPC_CHANNELS, async (ipc) => {
     const { registerUiJiraFilterHandlers } = await import('./ui-jira-filters-ipc')
     registerUiJiraFilterHandlers(store, ipc)
   })
-  ipcMain.handle('ui:get', () => {
-    return store.getUI()
+  ipcMain.handle('ui:get', (event) => {
+    return desktopWindowUI(store.getUI(), event?.sender)
   })
 
-  ipcMain.handle('ui:set', (_event, args: Partial<PersistedUIState>) => {
+  ipcMain.handle('ui:set', (event, args: Partial<PersistedUIState>) => {
     // A window a WSL move rewrote under is stale until main reloads it.
     if (!isWslMoveWindowWriteHeld()) {
-      store.updateUI(args)
+      updateDesktopWindowUI(store, event?.sender, args)
     }
   })
 

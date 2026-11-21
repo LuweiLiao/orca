@@ -26783,7 +26783,8 @@
       "5468defe61": "折叠/展开所有项目",
       "botItemPrevious": "上一个事项",
       "botItemNext": "下一个事项",
-      "pageSearch": "在此页面中搜索"
+      "pageSearch": "在此页面中搜索",
+      "windowNew": "新建窗口"
     },
     "group": {
       "global": "全局",
@@ -31939,5 +31940,11 @@
       "slider": "回放时刻",
       "speed": "回放速度"
     }
+  },
+  "multiWindow": {
+    "newWindow": "新建窗口",
+    "openInNewWindow": "在新窗口打开",
+    "openFailed": "无法打开新窗口",
+    "openFailedDetail": "原因：{{reason}}"
   }
 }

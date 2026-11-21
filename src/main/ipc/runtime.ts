@@ -25,6 +25,9 @@ import { ensureBundledMobileWebBundleCheckedAsync } from '../runtime/rpc/methods
 import { warmGitBashAvailabilityWithin } from '../pty/shell-startup/git-bash'
 import { MACHINE_NAME_PUBLISH_WAIT_MS } from '../runtime/hosts/platform-probe/runtime-machine-name'
 import { WindowAgentSenderDeltaEncoder } from '../../shared/orchestration/mailbox/agent-sender-publication-delta'
+import { desktopWindowId } from '../window/native-windows/desktop-renderer-registry'
+import { nativeDesktopWindowGraphs } from '../runtime/session-graph/native-desktop-window-graphs'
+import { markNativeDesktopNotifierReady } from '../window/native-windows/native-desktop-notifiers'
 
 export function registerRuntimeHandlers(runtime: OrcaRuntimeService): void {
   void ensureBundledMobileWebBundleCheckedAsync().catch(() => {})
@@ -34,6 +37,7 @@ export function registerRuntimeHandlers(runtime: OrcaRuntimeService): void {
   const desktopSenders = new DesktopRuntimeSenderLifecycle(runtime)
   ipcMain.removeHandler('runtime:syncWindowGraph')
   ipcMain.removeHandler('runtime:getStatus')
+  ipcMain.removeHandler('runtime:notifierReady')
   ipcMain.removeHandler('runtime:call')
   ipcMain.removeHandler('runtime:subscribe')
   ipcMain.removeAllListeners('runtime:unsubscribe')
@@ -71,7 +75,10 @@ export function registerRuntimeHandlers(runtime: OrcaRuntimeService): void {
         throw new Error('Runtime graph sync requires a renderer generation')
       }
       const frame = event.senderFrame
-      const result = await runtime.syncWindowGraph(window.id, graph)
+      // Native desktop windows publish into one merged graph the runtime sees as a single window.
+      const result = desktopWindowId(event.sender)
+        ? await nativeDesktopWindowGraphs(runtime).sync(window.id, graph)
+        : await runtime.syncWindowGraph(window.id, graph)
       if (window.isDestroyed() || frame !== event.sender.mainFrame) {
         throw new Error('Runtime graph sender changed during publication')
       }
@@ -119,6 +126,18 @@ export function registerRuntimeHandlers(runtime: OrcaRuntimeService): void {
       ensureBundledMobileWebBundleCheckedAsync()
     ])
     return runtime.getStatus()
+  })
+
+  // Why: a native window multiplexes one runtime across many renderers; only an explicit ping
+  // proves this one's notifier listeners are mounted (did-finish-load can precede them).
+  ipcMain.handle('runtime:notifierReady', (event): void => {
+    if (event.senderFrame !== event.sender.mainFrame) {
+      return
+    }
+    const window = BrowserWindow.fromWebContents(event.sender)
+    if (window && desktopWindowId(event.sender)) {
+      markNativeDesktopNotifierReady(runtime, window.id)
+    }
   })
 
   // Registry build walks every method; do it once, not per IPC call.

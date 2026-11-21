@@ -12,6 +12,7 @@ import {
 } from '../../../shared/workspace-session/workspace-session-partition-owner'
 import { migrateWorkspaceSessionWorktreeIdentity } from './worktree-identity-session-migration'
 import { foldWorktreeSessionDestination } from './worktree-identity-session-merge'
+import { migrateDesktopWindowWorktreeIdentity } from '../../../shared/app-lifecycle/windows/desktop-window-worktree-identity'
 import { replaceWorkspaceSessionPartitions } from '../restoring-sessions/workspace-session-partition-replacement'
 import type { WorkspaceSessionState } from '../../../shared/workspace-session/workspace-session-state-types'
 
@@ -228,6 +229,22 @@ export function migrateWorktreeIdentity(
   for (const record of worktreeKeyedRecords(state)) {
     changed = moveKey(record) || changed
   }
+  // Each native desktop window keeps its own view of the session under the UI state.
+  changed =
+    migrateDesktopWindowWorktreeIdentity(
+      state.ui?.desktopWindows,
+      oldWorktreeId,
+      newWorktreeId,
+      (view) => {
+        // SAFETY: the session migration reads every field optionally, so a partial view is safe.
+        const session = view as WorkspaceSessionState
+        const next = migrateWorkspaceSessionWorktreeIdentity(session, oldWorktreeId, newWorktreeId)
+        if (next) {
+          Object.assign(view, next)
+        }
+        return next !== null
+      }
+    ) || changed
 
   return changed
 }

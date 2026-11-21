@@ -34,6 +34,10 @@ import {
   trackPageFocusLossForTerminalIme,
   trackWindowMoveTerminalFocusRelease
 } from './components/terminal-pane/input/focus/regular-terminal-focus-ownership'
+import {
+  activateLaunchWorktreeWhenReady,
+  consumeLaunchWorktreeTarget
+} from './web/pairing/web-launch-worktree-target'
 
 const disposeOsFileDropGuard = installOsFileDropCancellationGuard()
 import.meta.hot?.dispose(disposeOsFileDropGuard)
@@ -94,6 +98,10 @@ getOrCreateRendererRoot(rootElement, import.meta.hot?.data).render(
   </StrictMode>
 )
 recordRendererCrashBreadcrumb('renderer_bootstrap_rendered')
+const launchWorktreeId = consumeLaunchWorktreeTarget()
+if (launchWorktreeId) {
+  void activateLaunchWorktreeWhenReady(launchWorktreeId)
+}
 
 // Defer pane-webgl-renderer and the 243KB WebGL addon until after first render; keeps pane-manager off boot’s import graph (matches web/main.tsx).
 void import('./lib/pane-manager/terminal-rendering/pane-webgl-renderer')
