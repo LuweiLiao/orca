@@ -17979,7 +17979,8 @@
             "pullAutostashConflict": "Pulled. Your uncommitted changes didn't reapply cleanly; they're saved in the stash.",
             "compareUnavailableWith": "Can't compare with {{ref}}",
             "compareBaseNotFound": "{{ref}} was not found",
-            "compareUnbornHead": "This branch has no commits yet"
+            "compareUnbornHead": "This branch has no commits yet",
+            "pdfTag": "PDF"
           },
           "SourceControlAgentActionDialog": {
             "8e856842d1": "Could not start the selected agent.",
@@ -20578,7 +20579,11 @@
           "loadFailed": "Failed to load PDF preview",
           "decodeFailed": "Failed to decode PDF content",
           "synctexMissing": "No SyncTeX data for this PDF. Build it with -synctex=1.",
-          "synctexOutsideWorkspace": "The source is outside this workspace: {{path}}"
+          "synctexOutsideWorkspace": "The source is outside this workspace: {{path}}",
+          "annotate": "Mark a region to note",
+          "annotateHint": "Drag over the page to mark what the note is about",
+          "nextNote": "Next note",
+          "openNote": "Open note {{index}}"
         },
         "ReviewNotesSendMenuContent": {
           "a49800405b": "New agent",
@@ -32276,7 +32281,8 @@
   },
   "diffComments": {
     "lineRangeMeta": "lines {{start}}-{{end}}",
-    "lineMeta": "line {{line}}"
+    "lineMeta": "line {{line}}",
+    "pageMeta": "page {{page}}"
   },
   "agentSendTargets": {
     "disabledReason": {
