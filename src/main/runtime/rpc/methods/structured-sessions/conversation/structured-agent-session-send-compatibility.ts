@@ -16,6 +16,7 @@ import { isAgentSessionProviderSwitchReleased } from '../../../../../../shared/a
 import { readsQueuedImageCards } from '../attachments/structured-agent-session-queued-image-capability'
 import { recordMobileChatSend } from '../../../../../telemetry/mobile-client-telemetry'
 import { typedByOf } from '../../../callers/rpc-caller-typed-by'
+import { recordConversationReferenceLinks } from '../../../../../native-chat/agent-session-reference-links'
 
 /** Older clients wait past acceptance until handoff/rejection because they cannot show later failure.
  * Command-queued replies avoid request timeout; clients predating pending replies still wait for provider response. */
@@ -41,6 +42,13 @@ export async function sendStructuredAgentSessionForClient(
     userSend: true,
     queuedImageCards: readsQueuedImageCards(context)
   })
+  if (result.ok) {
+    await recordConversationReferenceLinks(host, {
+      sessionId: params.envelope.sessionId,
+      messageId: params.envelope.clientOperationId,
+      blocks: params.body.blocks
+    })
+  }
   recordMobileChatSend(context.clientKind, host.sessionAgent(params.envelope.sessionId), result)
   const capabilities = context.clientCapabilities ?? []
   if (
