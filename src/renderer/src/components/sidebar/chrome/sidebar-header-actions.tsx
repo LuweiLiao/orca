@@ -11,6 +11,7 @@ import type { AddRepoDialogEntryRequest } from '../project-admission/dialog/add-
 import { AddProjectMenu } from '../project-admission/menu/AddProjectMenu'
 import SidebarWorkspaceOptionsMenu from '../worktree-list/controls/SidebarWorkspaceOptionsMenu'
 import { SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS } from '../sidebar-header-reveal'
+import { SidebarCollapseAllButton } from './sidebar-collapse-all-button'
 
 function AddProjectButton({
   preserveWorkspaceBoardOpen,
@@ -128,6 +129,7 @@ export function SidebarHeaderActions({
 
   return (
     <div className="flex shrink-0 items-center gap-1" data-sidebar-header-actions="">
+      {agentsViewActive ? null : <SidebarCollapseAllButton preserveWorkspaceBoardOpen />}
       <div
         ref={activityOptionsTarget}
         // The inbox adds Mark all read beside its options, so its slot grows with them.
