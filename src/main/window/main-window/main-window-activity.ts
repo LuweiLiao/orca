@@ -20,7 +20,11 @@ export type ActivityWindow = {
   // Method syntax: BrowserWindow declares one overload per event, which only this form accepts.
   on(event: ActivityEvent, listener: () => void): unknown
   once?: (event: 'closed', listener: () => void) => unknown
-  webContents: { isDestroyed: () => boolean; send: (channel: string, value: boolean) => void }
+  webContents: {
+    id?: number
+    isDestroyed: () => boolean
+    send: (channel: string, value: boolean) => void
+  }
 }
 
 // Windows can report isVisible() === true before a background-launched window is ever shown.
@@ -55,16 +59,26 @@ function resolveSenderWindow(
   event: Electron.IpcMainInvokeEvent | undefined,
   fallback: ActivityWindow | null
 ): ActivityWindow | null {
-  if (event?.sender && typeof BrowserWindow?.fromWebContents === 'function') {
-    const owned = BrowserWindow.fromWebContents(event.sender)
-    if (owned) {
-      return owned
+  if (event?.sender) {
+    if (typeof event.sender.id === 'number') {
+      const ownedById = liveActivityWindowsById.get(event.sender.id)
+      if (ownedById) {
+        return ownedById
+      }
     }
+    if (typeof BrowserWindow?.fromWebContents === 'function') {
+      const owned = BrowserWindow.fromWebContents(event.sender)
+      if (owned) {
+        return owned
+      }
+    }
+    return null
   }
   return fallback
 }
 
 const liveActivityWindows = new Set<ActivityWindow>()
+const liveActivityWindowsById = new Map<number, ActivityWindow>()
 let fallbackActivityWindow: ActivityWindow | null = null
 let ipcHandlersInstalled = false
 
@@ -97,11 +111,15 @@ function ensureWindowActivityIpcHandlers(window: ActivityWindow): void {
 }
 
 /** Relays native active and shown/minimized transitions to one BrowserWindow's own renderer. */
-export function attachWindowActivityRelay(window: ActivityWindow, initiallyShown: boolean): void {
+export function attachWindowActivityRelay(window: ActivityWindow, initiallyShown = true): void {
   if (liveActivityWindows.has(window)) {
     return
   }
+  const rendererId = window.webContents.id
   liveActivityWindows.add(window)
+  if (typeof rendererId === 'number') {
+    liveActivityWindowsById.set(rendererId, window)
+  }
   windowEverShown.set(window, initiallyShown)
   ensureWindowActivityIpcHandlers(window)
   let lastActive: boolean | null = null
@@ -127,6 +145,9 @@ export function attachWindowActivityRelay(window: ActivityWindow, initiallyShown
   }
   const onClosed = (): void => {
     liveActivityWindows.delete(window)
+    if (typeof rendererId === 'number' && liveActivityWindowsById.get(rendererId) === window) {
+      liveActivityWindowsById.delete(rendererId)
+    }
     if (fallbackActivityWindow === window) {
       fallbackActivityWindow = liveActivityWindows.values().next().value ?? null
     }
@@ -149,12 +170,16 @@ export function attachWindowActivityRelay(window: ActivityWindow, initiallyShown
  *  renderer's `visibilityState` can stay 'visible' while minimized or stay 'hidden' after macOS sleep. */
 export function installMainWindowActivityRelay(
   window: ActivityWindow,
-  initiallyShown: boolean
+  initiallyShown = true
 ): { dispose: () => void } {
+  const rendererId = window.webContents.id
   attachWindowActivityRelay(window, initiallyShown)
   return {
     dispose: () => {
       liveActivityWindows.delete(window)
+      if (typeof rendererId === 'number' && liveActivityWindowsById.get(rendererId) === window) {
+        liveActivityWindowsById.delete(rendererId)
+      }
       if (fallbackActivityWindow === window) {
         fallbackActivityWindow = liveActivityWindows.values().next().value ?? null
       }
