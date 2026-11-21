@@ -28654,7 +28654,8 @@
       "botItemBack": "Back to items",
       "botItemPrevious": "Previous item",
       "botItemNext": "Next item",
-      "pageSearch": "Search this page"
+      "pageSearch": "Search this page",
+      "windowNew": "New window"
     },
     "group": {
       "global": "Global",
@@ -33970,5 +33971,11 @@
       "speed": "Replay speed",
       "toggle": "Replay"
     }
+  },
+  "multiWindow": {
+    "newWindow": "New Window",
+    "openInNewWindow": "Open in New Window",
+    "openFailed": "Could not open a new window",
+    "openFailedDetail": "Reason: {{reason}}"
   }
 }

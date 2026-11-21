@@ -27393,7 +27393,8 @@
       "botItemBack": "Volver a los elementos",
       "botItemPrevious": "Elemento anterior",
       "botItemNext": "Elemento siguiente",
-      "pageSearch": "Buscar en esta página"
+      "pageSearch": "Buscar en esta página",
+      "windowNew": "Nueva ventana"
     },
     "group": {
       "global": "Global",
@@ -31963,5 +31964,11 @@
       "gitUnconfirmed": "No se pudo verificar con Git, así que la limpieza quedó sin terminar",
       "replacementCheckoutKept": "Se conservó esta carpeta porque ahora la usa un nuevo checkout"
     }
+  },
+  "multiWindow": {
+    "newWindow": "Nueva ventana",
+    "openInNewWindow": "Abrir en una ventana nueva",
+    "openFailed": "No se pudo abrir una ventana nueva",
+    "openFailedDetail": "Motivo: {{reason}}"
   }
 }

@@ -8,8 +8,8 @@ import { disposeGrabModeStateForPage } from '../../../element-grab/browser-grab-
 import { webContents } from 'electron'
 import { browserDownloadDestinationReservations } from '../../../downloads/browser-download-destination'
 import { isWorkspaceDocPageId } from '../../../document-preview/doc-preview-guest-policy'
-import { BrowserManagerGuestPolicy } from './browser-manager-guest-policy'
 import { clearBrowserGuestUserAgentDemand } from '../../../identity/requests/browser-session-ua-demand'
+import { BrowserManagerNativeGuests } from '../browser-manager-native-guests'
 import {
   cancelBrowserPagePrompts,
   showBrowserPagePromptsAwaitingRegistration
@@ -29,7 +29,7 @@ export type BrowserGuestRegistration = {
   rendererWebContentsId: number
 }
 
-export abstract class BrowserManagerRegistration extends BrowserManagerGuestPolicy {
+export abstract class BrowserManagerRegistration extends BrowserManagerNativeGuests {
   registerGuest(
     {
       browserPageId,
@@ -51,15 +51,6 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
     ) {
       return false
     }
-    // Cancel grabs bound to the previous surface before replacing its guest.
-    this.cancelGrabOp(browserTabId, 'evicted')
-
-    const previousCleanup = this.contextMenuCleanupByTabId.get(browserTabId)
-    if (previousCleanup) {
-      previousCleanup()
-      this.contextMenuCleanupByTabId.delete(browserTabId)
-    }
-
     const guest = webContents.fromId(webContentsId)
     if (!guest || guest.isDestroyed()) {
       return false
@@ -73,6 +64,23 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
       // Trust only webviews that passed attach-time policy installation.
       return false
     }
+    // Another native window's guest of this page stays live beside this one.
+    const preservePeer = this.rememberNativeGuest(
+      browserTabId,
+      {
+        browserPageId: browserTabId,
+        workspaceId,
+        worktreeId,
+        sessionProfileId,
+        webContentsId,
+        rendererWebContentsId
+      },
+      options
+    )
+    // Cancel grabs bound to the previous surface before replacing its guest.
+    this.cancelGrabOp(browserTabId, 'evicted')
+    this.contextMenuCleanupByTabId.get(browserTabId)?.()
+    this.contextMenuCleanupByTabId.delete(browserTabId)
 
     // Why: dispose before updating the renderer map so an active swipe clears on the previous renderer.
     const previousShortcutCleanup = this.shortcutForwardingCleanupByTabId.get(browserTabId)
@@ -83,14 +91,12 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
 
     const previousWebContentsId = this.webContentsIdByTabId.get(browserTabId)
     if (previousWebContentsId !== undefined && previousWebContentsId !== webContentsId) {
-      if (options?.retainPreviousGuestPolicies) {
+      if (!preservePeer && options?.retainPreviousGuestPolicies) {
         // A staged swap must be able to restore this still-live guest on failure.
         this.tabIdByWebContentsId.delete(previousWebContentsId)
-      } else {
+      } else if (!preservePeer) {
         this.cleanupGuestPolicyAttachment(previousWebContentsId)
       }
-      this.viewportPresetByTabId.delete(browserTabId)
-      this.viewportScrollStateByTabId.delete(browserTabId)
     }
     this.webContentsIdByTabId.set(browserTabId, webContentsId)
     this.tabIdByWebContentsId.set(webContentsId, browserTabId)
@@ -127,6 +133,7 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
     syncBrowserPasskeyRequestForGuest(webContentsId, rendererContext)
     // Events before registration named no page; the row reads the page whole now.
     this.windowPageRows.changed(worktreeId)
+    this.saveNativeGuestState(browserTabId)
     return true
   }
 
@@ -150,6 +157,13 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
         : undefined
     const closedTabId =
       reason === 'page-closed' ? this.workspaceIdByPageId.get(browserTabId) : undefined
+    const nativeRenderer = wcId === undefined ? undefined : this.nativeRendererByGuestId.get(wcId)
+    if (wcId !== undefined) {
+      this.annotationViewportBridgeOpsByTabId.delete(
+        this.annotationViewportBridgeKey(browserTabId, wcId)
+      )
+    }
+    this.forgetNativeGuest(browserTabId)
     const disposers = [
       this.contextMenuCleanupByTabId,
       this.grabShortcutCleanupByTabId,
@@ -159,7 +173,11 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
     ].map((owners) => ({ owners, dispose: owners.get(browserTabId) }))
     const downloads: string[] = []
     for (const [downloadId, download] of this.downloadsById) {
-      if (download.browserTabId === browserTabId && !download.terminalEvent) {
+      if (
+        download.browserTabId === browserTabId &&
+        !download.terminalEvent &&
+        (nativeRenderer === undefined || download.rendererWebContentsId === nativeRenderer)
+      ) {
         downloads.push(downloadId)
       }
     }
@@ -169,7 +187,9 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
         // Streamed pages never pass the renderer's close IPC, so the mode owner retires here too.
         disposeGrabModeStateForPage(browserTabId)
       })
-      this.completeGuestCleanup('prompts', () => cancelBrowserPagePrompts(browserTabId))
+      this.completeGuestCleanup('prompts', () =>
+        cancelBrowserPagePrompts(browserTabId, nativeRenderer === undefined ? undefined : wcId)
+      )
       this.completeGuestCleanup('passkeys', () => clearBrowserPasskeyRequestForPage(browserTabId))
       this.completeGuestCleanup('audio', () => this.notifyAudioStateChanged(browserTabId, false))
       this.completeGuestCleanup('agent activity', () => this.agentActivity.end(browserTabId))
@@ -203,14 +223,12 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
         this.workspaceIdByPageId.delete(browserTabId)
         this.sessionProfileIdByPageId.delete(browserTabId)
         this.worktreeIdByTabId.delete(browserTabId)
-        this.viewportOpsByTabId.delete(browserTabId)
-        this.viewportPresetByTabId.delete(browserTabId)
-        this.viewportScrollStateByTabId.delete(browserTabId)
         this.annotationViewportBridgeOpsByTabId.delete(browserTabId)
       }
       if (wcId !== undefined) {
         this.pendingNavigationByGuestId.delete(wcId)
       }
+      this.restoreNativePeer(browserTabId)
       // A closed tab's mute goes with it; a tab whose other pages stay keeps it.
       if (closedTabId && ![...this.workspaceIdByPageId.values()].includes(closedTabId)) {
         this.windowPageRows.forgetTab(closedTabId)
@@ -244,8 +262,6 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
     const previousWebContentsId = this.webContentsIdByTabId.get(browserPageId)
     if (previousWebContentsId !== undefined && previousWebContentsId !== webContentsId) {
       this.cleanupGuestPolicyAttachment(previousWebContentsId)
-      this.viewportPresetByTabId.delete(browserPageId)
-      this.viewportScrollStateByTabId.delete(browserPageId)
     }
     this.webContentsIdByTabId.set(browserPageId, webContentsId)
     this.tabIdByWebContentsId.set(webContentsId, browserPageId)
@@ -270,8 +286,17 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
     browserDownloadDestinationReservations.clear()
     // Before the pages go: each one's refresh then reads its tab unmuted, as the window's next start shows it.
     this.windowPageRows.clearTabMutes()
+    this.unregisterAllNativeGuests()
     for (const browserTabId of this.webContentsIdByTabId.keys()) {
-      this.unregisterGuest(browserTabId)
+      // Each pass may select a peer window's guest of the page; stop if a pass frees nothing.
+      let previous: number | undefined
+      while (
+        this.webContentsIdByTabId.has(browserTabId) &&
+        this.webContentsIdByTabId.get(browserTabId) !== previous
+      ) {
+        previous = this.webContentsIdByTabId.get(browserTabId)
+        this.unregisterGuest(browserTabId)
+      }
     }
     this.policyAttachedGuestIds.clear()
     this.agentLedGuestIds.clear()
@@ -287,8 +312,9 @@ export abstract class BrowserManagerRegistration extends BrowserManagerGuestPoli
     this.pageInitiatedTabBudgetByRootGuestId.clear()
     this.worktreeIdByTabId.clear()
     this.sessionProfileIdByPageId.clear()
-    this.viewportPresetByTabId.clear()
-    this.viewportScrollStateByTabId.clear()
+    this.viewportPresetsByGuestId.clear()
+    this.viewportScrollStatesByGuestId.clear()
+    this.viewportOpsByGuestId.clear()
     this.cdpUserAgentOverrideStateByGuestId.clear()
     this.pendingNavigationByGuestId.clear()
     this.pendingLoadFailuresByGuestId.clear()

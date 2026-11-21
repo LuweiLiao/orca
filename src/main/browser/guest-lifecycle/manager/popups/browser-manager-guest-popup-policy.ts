@@ -174,7 +174,8 @@ export abstract class BrowserManagerGuestPopupPolicy extends BrowserManagerNavig
           ownerContext.browserTabId,
           url,
           request.disposition !== 'background-tab',
-          agentOpened
+          agentOpened,
+          ownerContext.rootGuestWebContentsId
         )
       ) {
         this.forwardOrQueuePopupEvent(guest.id, {
