@@ -22,7 +22,7 @@ export const MobileDiffReviewSchema = lazyZodSchema(() =>
   })
 )
 
-const PdfNoteRegionSchema = lazyZodSchema(() =>
+export const PdfNoteRegionSchema = lazyZodSchema(() =>
   z.object({
     page: z.number().int().positive(),
     left: z.number().finite(),
@@ -32,7 +32,7 @@ const PdfNoteRegionSchema = lazyZodSchema(() =>
   })
 )
 
-const PdfNoteTexSourceSchema = lazyZodSchema(() =>
+export const PdfNoteTexSourceSchema = lazyZodSchema(() =>
   z.object({
     filePath: z.string().min(1),
     startLine: z.number().int().positive(),
