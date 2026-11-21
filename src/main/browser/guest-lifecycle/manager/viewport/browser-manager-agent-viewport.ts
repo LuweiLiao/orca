@@ -14,6 +14,8 @@ export type BrowserViewportOverrideOptions = {
   errors?: string[]
   /** With source 'agent': keep the page's user agent, as `set device` sets its own. */
   keepUserAgent?: boolean
+  /** When called by a desktop renderer, pin the write to that renderer's own guest. */
+  rendererWebContentsId?: number
 }
 
 export abstract class BrowserManagerAgentViewport extends BrowserManagerDevTools {
@@ -23,7 +25,7 @@ export abstract class BrowserManagerAgentViewport extends BrowserManagerDevTools
   )
 
   protected abstract enqueueViewportOp(
-    browserTabId: string,
+    guestWebContentsId: number,
     task: () => Promise<boolean>
   ): Promise<boolean>
 
@@ -33,29 +35,33 @@ export abstract class BrowserManagerAgentViewport extends BrowserManagerDevTools
     requestedOverride: BrowserViewportOverride | null,
     options?: BrowserViewportOverrideOptions
   ): Promise<boolean> {
+    const expectedWebContentsId =
+      options?.rendererWebContentsId === undefined
+        ? this.webContentsIdByTabId.get(browserTabId)
+        : this.guestIdForRenderer(browserTabId, options.rendererWebContentsId)
+    if (expectedWebContentsId === undefined) {
+      return false
+    }
     const override = this.noteViewportRequest(
       browserTabId,
       requestedOverride,
       options?.source ?? 'user'
     )
-    const expectedWebContentsId = this.webContentsIdByTabId.get(browserTabId)
-    const previous = this.viewportPresetByTabId.get(browserTabId)
-    if (expectedWebContentsId !== undefined) {
-      // Record intent now for panning; update applied metrics only after CDP accepts them.
-      this.viewportPresetByTabId.set(browserTabId, {
-        guestWebContentsId: expectedWebContentsId,
-        requested: override,
-        applied: previous?.guestWebContentsId === expectedWebContentsId ? previous.applied : null
-      })
-    }
+    const previous = this.viewportPresetsByGuestId.get(expectedWebContentsId)
+    // Record intent now for panning; update applied metrics only after CDP accepts them.
+    this.viewportPresetsByGuestId.set(expectedWebContentsId, {
+      guestWebContentsId: expectedWebContentsId,
+      requested: override,
+      applied: previous?.guestWebContentsId === expectedWebContentsId ? previous.applied : null
+    })
     // Discard stale wheel bounds until the renderer re-reports them; a same-size request never would.
     if (
       previous?.requested?.width !== override?.width ||
       previous?.requested?.height !== override?.height
     ) {
-      this.viewportScrollStateByTabId.delete(browserTabId)
+      this.viewportScrollStatesByGuestId.delete(expectedWebContentsId)
     }
-    return this.enqueueViewportOp(browserTabId, () =>
+    return this.enqueueViewportOp(expectedWebContentsId, () =>
       this.runViewportRequest(browserTabId, requestedOverride, expectedWebContentsId, options)
     )
   }
@@ -120,11 +126,14 @@ export abstract class BrowserManagerAgentViewport extends BrowserManagerDevTools
       expectedWebContentsId,
       { errors: options.errors, keepUserAgent }
     )
-    const current = this.viewportPresetByTabId.get(browserTabId)
-    if (current && current.guestWebContentsId === expectedWebContentsId) {
+    const current =
+      expectedWebContentsId === undefined
+        ? undefined
+        : this.viewportPresetsByGuestId.get(expectedWebContentsId)
+    if (current && expectedWebContentsId !== undefined) {
       const kept = this.agentViewportByTabId.get(browserTabId)?.override ?? null
       const fallback = kept ?? this.paneViewportByTabId.get(browserTabId) ?? null
-      this.viewportPresetByTabId.set(browserTabId, {
+      this.viewportPresetsByGuestId.set(expectedWebContentsId, {
         ...current,
         requested: applied ? effective : fallback
       })
@@ -151,8 +160,8 @@ export abstract class BrowserManagerAgentViewport extends BrowserManagerDevTools
     if (!browserTabId) {
       return
     }
-    const previous = this.viewportPresetByTabId.get(browserTabId)
-    this.viewportPresetByTabId.set(browserTabId, {
+    const previous = this.viewportPresetsByGuestId.get(guestWebContentsId)
+    this.viewportPresetsByGuestId.set(guestWebContentsId, {
       guestWebContentsId,
       requested: override,
       applied: previous?.guestWebContentsId === guestWebContentsId ? previous.applied : null

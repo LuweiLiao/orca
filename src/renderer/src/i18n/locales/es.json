@@ -29521,7 +29521,8 @@
       "pageSearch": "Buscar en esta página",
       "editorNavigateBack": "Navegar hacia atrás",
       "editorNavigateForward": "Navegar hacia adelante",
-      "editorGoToSymbolInWorkspace": "Ir al símbolo en el espacio de trabajo"
+      "editorGoToSymbolInWorkspace": "Ir al símbolo en el espacio de trabajo",
+      "windowNew": "Nueva ventana"
     },
     "group": {
       "global": "Global",
@@ -35714,5 +35715,11 @@
     "claudeUnrenderableContent": "Claude envió contenido que Orca aún no puede mostrar",
     "commandNotStarted": "El comando aún no se ha iniciado.",
     "piDialogTooLarge": "Pi solicitó un cuadro de diálogo demasiado grande o que superó el límite de cuadros de diálogo abiertos, por lo que Orca lo canceló."
+  },
+  "multiWindow": {
+    "newWindow": "Nueva ventana",
+    "openInNewWindow": "Abrir en una ventana nueva",
+    "openFailed": "No se pudo abrir una ventana nueva",
+    "openFailedDetail": "Motivo: {{reason}}"
   }
 }

@@ -29485,7 +29485,8 @@
       "pageSearch": "Search this page",
       "editorNavigateBack": "Navigate back",
       "editorNavigateForward": "Navigate forward",
-      "editorGoToSymbolInWorkspace": "Go to symbol in workspace"
+      "editorGoToSymbolInWorkspace": "Go to symbol in workspace",
+      "windowNew": "New window"
     },
     "group": {
       "global": "Global",
@@ -35523,5 +35524,11 @@
       "speed": "Replay speed",
       "toggle": "Replay"
     }
+  },
+  "multiWindow": {
+    "newWindow": "New Window",
+    "openInNewWindow": "Open in New Window",
+    "openFailed": "Could not open a new window",
+    "openFailedDetail": "Reason: {{reason}}"
   }
 }

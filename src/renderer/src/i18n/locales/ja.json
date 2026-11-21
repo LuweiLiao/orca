@@ -28989,7 +28989,8 @@
       "pageSearch": "このページを検索",
       "editorNavigateBack": "戻る",
       "editorNavigateForward": "進む",
-      "editorGoToSymbolInWorkspace": "ワークスペース内のシンボルへ移動"
+      "editorGoToSymbolInWorkspace": "ワークスペース内のシンボルへ移動",
+      "windowNew": "新しいウィンドウ"
     },
     "group": {
       "global": "グローバル",
@@ -35104,5 +35105,11 @@
     "claudeUnrenderableContent": "Claude が Orca でまだ表示できないコンテンツを送信しました",
     "commandNotStarted": "コマンドはまだ開始されていません。",
     "piDialogTooLarge": "Pi が大きすぎるダイアログ、または同時に開けるダイアログの上限を超えるダイアログを要求したため、Orca がキャンセルしました。"
+  },
+  "multiWindow": {
+    "newWindow": "新しいウィンドウ",
+    "openInNewWindow": "新しいウィンドウで開く",
+    "openFailed": "新しいウィンドウを開けませんでした",
+    "openFailedDetail": "理由: {{reason}}"
   }
 }
