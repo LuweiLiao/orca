@@ -2,6 +2,7 @@ import { useCallback, useRef, type RefObject } from 'react'
 import { detectLanguage } from '../../../../../../shared/editor-language/editor-language-detect'
 import { getDiffCommentSource } from '@/lib/source-control/review/comments/diff-comment-compat'
 import { joinHostRelativeFilePath } from '@/lib/path'
+import { requestPdfReveal } from '../../../editor/pdf/pdf-reveal-request'
 import { useAppStore } from '@/store'
 import { listedPathSpelling } from '../../../../../../shared/git/status/git-path-decoration'
 import { worktreeHostFoldsUnicodeSpellings } from '@/runtime/hosts/platform/worktree-host-folds-unicode-spellings'
@@ -87,6 +88,23 @@ export function useSourceControlNoteOpening({
       const noteOpenToken = ++noteOpenTokenRef.current
       cancelSourceControlEditorRevealFrames(pendingCommentEditorRevealFrameIdsRef)
       useAppStore.getState().setScrollToDiffCommentId(null)
+      if (getDiffCommentSource(comment) === 'pdf') {
+        const fileId = useAppStore.getState().openFile(
+          {
+            filePath: joinHostRelativeFilePath(worktreePath, filePath),
+            relativePath: filePath,
+            worktreeId: activeWorktreeId,
+            language: detectLanguage(filePath),
+            mode: 'edit',
+            ...scopedRuntime
+          },
+          placement
+        )
+        if (comment.pdfRegion) {
+          requestPdfReveal(fileId, comment.pdfRegion)
+        }
+        return
+      }
       if (getDiffCommentSource(comment) === 'markdown') {
         const absPath = joinHostRelativeFilePath(worktreePath, filePath)
         const language = detectLanguage(filePath)
