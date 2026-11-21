@@ -10,6 +10,7 @@ import { Bell, BellOff, Pencil, Pin, PinOff, Unlink } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { WorktreeRowOpenInSubMenu } from '../open/WorktreeRowOpenInSubMenu'
 import { WorktreeDeveloperMenu } from '../open/WorktreeDeveloperMenu'
+import { WorktreeOpenInNewWindowMenuItem } from './WorktreeOpenInNewWindowMenuItem'
 import { WorkspaceSleepMenuItems } from '../sleep/WorkspaceSleepMenuItems'
 import { WorkspaceVmLifecycleMenuItems } from '../sleep/WorkspaceVmLifecycleMenuItems'
 import { useTranslate } from '@/i18n/use-translate'
@@ -204,6 +205,7 @@ export function WorktreeContextMenuPopup({
                 connectionId={repo?.connectionId ?? null}
                 disabled={isDeleting}
               />
+              <WorktreeOpenInNewWindowMenuItem worktreeId={worktree.id} disabled={isDeleting} />
               <WorktreeCopySubMenu model={model} />
               <WorktreeLineageSubMenu model={model} />
               <WorktreeProjectGroupSubMenu model={model} />
