@@ -27321,7 +27321,8 @@
       "botItemPrevious": "Item anterior",
       "botItemNext": "Próximo item",
       "pageSearch": "Buscar nesta página",
-      "botItemBack": "Voltar aos itens"
+      "botItemBack": "Voltar aos itens",
+      "windowNew": "Nova janela"
     },
     "group": {
       "global": "Global",
@@ -32279,5 +32280,11 @@
     "stopping": "Aguarde o agente parar para enviar as mensagens da fila.",
     "unavailable": "Aguarde a conversa ficar pronta para enviar as mensagens da fila.",
     "working": "Aguarde o agente terminar para enviar as mensagens da fila."
+  },
+  "multiWindow": {
+    "newWindow": "Nova janela",
+    "openInNewWindow": "Abrir em uma nova janela",
+    "openFailed": "Não foi possível abrir uma nova janela",
+    "openFailedDetail": "Motivo: {{reason}}"
   }
 }
