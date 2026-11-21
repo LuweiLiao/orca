@@ -18,6 +18,7 @@ import SidebarWorkspaceOptionsMenu from '../worktree-list/controls/SidebarWorksp
 import { UnifiedNewButton } from './UnifiedNewButton'
 import { SIDEBAR_HEADER_REVEAL_ON_HOVER_CLASS } from '../sidebar-header-reveal'
 import { appStoreActions } from '@/store/actions'
+import { SidebarCollapseAllButton } from './sidebar-collapse-all-button'
 
 function AddProjectButton({
   preserveWorkspaceBoardOpen,
@@ -186,6 +187,7 @@ export function SidebarHeaderActions({
           />
         </div>
       ) : null}
+      {agentsViewActive ? null : <SidebarCollapseAllButton preserveWorkspaceBoardOpen />}
       <div
         ref={activityOptionsTarget}
         // The inbox adds Mark all read beside its options, so its slot grows with them.
