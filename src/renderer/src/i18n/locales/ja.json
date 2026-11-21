@@ -26546,7 +26546,8 @@
       "botItemBack": "アイテムに戻る",
       "botItemPrevious": "前の項目",
       "botItemNext": "次の項目",
-      "pageSearch": "このページを検索"
+      "pageSearch": "このページを検索",
+      "windowNew": "新しいウィンドウ"
     },
     "group": {
       "global": "グローバル",
@@ -31016,5 +31017,11 @@
       "gitUnconfirmed": "Git で確認できなかったため、クリーンアップは完了しませんでした",
       "replacementCheckoutKept": "新しいチェックアウトがこのフォルダーを使用しているため、フォルダーを残しました"
     }
+  },
+  "multiWindow": {
+    "newWindow": "新しいウィンドウ",
+    "openInNewWindow": "新しいウィンドウで開く",
+    "openFailed": "新しいウィンドウを開けませんでした",
+    "openFailedDetail": "理由: {{reason}}"
   }
 }

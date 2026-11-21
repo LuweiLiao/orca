@@ -1,9 +1,17 @@
-import type { BrowserWindow } from 'electron'
+import { BrowserWindow } from 'electron'
 import {
   accountUsageUpdateKey,
   setAccountUsageUpdate,
   type AccountUsageUpdate
 } from '../../../shared/agent-usage/rate-limits/rate-limit-usage-updates'
+import {
+  broadcastDesktopRendererEvent,
+  listDesktopRenderers
+} from '../../window/native-windows/desktop-renderer-registry'
+
+function isVisibleWindow(window: BrowserWindow | null): boolean {
+  return Boolean(window && !window.isDestroyed() && window.isVisible() && !window.isMinimized())
+}
 
 type Listener = (
   updates: AccountUsageUpdate[],
@@ -78,7 +86,7 @@ export class AccountUsagePublication {
         // One failing listener must not interrupt delivery.
       }
     }
-    if (window && !window.isDestroyed()) {
+    if ((window && !window.isDestroyed()) || listDesktopRenderers().length > 0) {
       for (const update of updates) {
         setAccountUsageUpdate(this.desktop, update)
       }
@@ -89,14 +97,20 @@ export class AccountUsagePublication {
   flushDesktop(window: BrowserWindow | null): void {
     if (
       this.desktop.size &&
-      window &&
-      !window.isDestroyed() &&
-      window.isVisible() &&
-      !window.isMinimized()
+      (isVisibleWindow(window) ||
+        listDesktopRenderers().some((renderer) =>
+          isVisibleWindow(BrowserWindow.fromWebContents(renderer))
+        ))
     ) {
       const updates = [...this.desktop.values()]
       this.clearDesktop()
-      window.webContents.send('rateLimits:usageUpdate', updates)
+      if (
+        broadcastDesktopRendererEvent('rateLimits:usageUpdate', updates) === 0 &&
+        window &&
+        !window.isDestroyed()
+      ) {
+        window.webContents.send('rateLimits:usageUpdate', updates)
+      }
     }
   }
 }

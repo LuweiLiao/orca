@@ -21,10 +21,17 @@ export const BROWSER_PAGE_PROMPT_TIMEOUT_MS = 120_000
 
 // New tabs may prompt before registration; a null target means no local window.
 export type BrowserPagePromptTarget =
-  | { browserPageId: string; renderer: Electron.WebContents; standaloneWindow?: boolean }
+  | {
+      browserPageId: string
+      renderer: Electron.WebContents
+      standaloneWindow?: boolean
+      rootGuestWebContentsId?: number
+    }
   | 'awaiting-registration'
   /** A server page with no window: the devices streaming it ask on their own screens. */
   | 'stream-viewers'
+
+type BrowserPageWindowTarget = Extract<BrowserPagePromptTarget, { browserPageId: string }>
 
 type SettlePrompt<A> = (answer: A | null) => void | 'failed' | Promise<void | 'failed'>
 
@@ -39,6 +46,8 @@ type PendingPrompt = {
   renderer: Electron.WebContents | null
   /** Asked on the devices streaming the requester instead of a window. */
   streamed: boolean
+  /** The guest whose native window asked; another window's guest of the page has its own prompts. */
+  rootGuestWebContentsId?: number
   details: () => unknown
   parseAnswer: (value: unknown) => unknown
   settles: ((value: unknown) => ReturnType<SettlePrompt<unknown>>)[]
@@ -148,11 +157,12 @@ function closeWhenGone(
 function showPrompt(
   requestId: string,
   pending: PendingPrompt,
-  context: { browserPageId: string; renderer: Electron.WebContents; standaloneWindow?: boolean }
+  context: BrowserPageWindowTarget
 ): boolean {
   pending.browserPageId = context.browserPageId
   pending.standaloneWindow = context.standaloneWindow === true
   pending.renderer = context.renderer
+  pending.rootGuestWebContentsId = context.rootGuestWebContentsId
   pending.unwatch.push(closeWhenGone(requestId, context.renderer, { orNavigates: false }))
   try {
     context.renderer.send('browser:page-prompt-requested', {
@@ -199,7 +209,8 @@ export function openBrowserPagePrompt<K extends BrowserPagePromptKind>(args: {
         (!pending.standaloneWindow &&
           context !== null &&
           !context.standaloneWindow &&
-          pending.browserPageId === context.browserPageId)
+          pending.browserPageId === context.browserPageId &&
+          pending.rootGuestWebContentsId === context.rootGuestWebContentsId)
       if (!samePage) {
         continue
       }
@@ -250,7 +261,7 @@ export function openBrowserPagePrompt<K extends BrowserPagePromptKind>(args: {
 
 export function showBrowserPagePromptsAwaitingRegistration(
   guestWebContentsId: number,
-  context: { browserPageId: string; renderer: Electron.WebContents } | null
+  context: BrowserPageWindowTarget | null
 ): void {
   for (const [requestId, pending] of pendingPrompts) {
     if (pending.renderer || pending.streamed || pending.requester.id !== guestWebContentsId) {
@@ -315,9 +326,16 @@ export function closeBrowserPagePrompts(
   }
 }
 
-export function cancelBrowserPagePrompts(browserPageId: string): void {
+export function cancelBrowserPagePrompts(
+  browserPageId: string,
+  rootGuestWebContentsId?: number
+): void {
   for (const [requestId, pending] of pendingPrompts) {
-    if (pending.browserPageId === browserPageId) {
+    if (
+      pending.browserPageId === browserPageId &&
+      (rootGuestWebContentsId === undefined ||
+        (pending.rootGuestWebContentsId ?? pending.requester.id) === rootGuestWebContentsId)
+    ) {
       closePrompt(requestId, false)
     }
   }

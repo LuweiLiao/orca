@@ -9,7 +9,8 @@ import { MutableWorkspaceLayoutCache } from '@/store/workspace-layout/workspace-
 import { terminalLayoutsPatch } from '@/store/workspace-layout/frames/workspace-layout-frame-store-patch'
 import {
   layoutHoldsBoundPane,
-  onWorkspaceStartsDrawing
+  onWorkspaceStartsDrawing,
+  type HeldWorkspacesStore
 } from './workspace-layout-frame-drawn-workspaces'
 import type { WorkspaceLayoutChangeFrame } from '../../../../../shared/workspace-layout/published-layout/workspace-layout-stream-frames'
 import { terminalLayoutsWithFramePaneTrees } from './workspace-layout-frame-pane-trees'
@@ -51,11 +52,10 @@ import {
   openLayoutFrameStream,
   type LayoutFrameSource
 } from './layout-frame-stream'
+import { nativeDesktopFrameEdits } from './native-desktop-frame-edits'
 
-type FrameSyncStore = {
-  getState: () => AppState
+type FrameSyncStore = HeldWorkspacesStore & {
   setState: (patch: Partial<AppState>) => void
-  subscribe: (listener: (state: AppState) => void) => () => void
 }
 
 export type WorkspaceLayoutFrameSync = LayoutFrameTerminalQueries & {
@@ -79,6 +79,7 @@ export function openWorkspaceLayoutFrameSync(
     import.meta.env.MODE === 'e2e' || import.meta.env.MODE === 'test'
       ? createRendererLayoutCacheOracle()
       : null
+  const localEdits = nativeDesktopFrameEdits(store.getState(), source.target)
   /** Workspaces the store shows from frames; any other the frames draw takes a full build. */
   const shown = new Set<string>()
   /** Workspaces present in `cache` that are not yet in `shown`, avoiding full-cache scans per flush. */
@@ -128,7 +129,7 @@ export function openWorkspaceLayoutFrameSync(
     const state = store.getState()
     const drawn = source.draws(state)
     const rowFieldsTaken = new Map<string, Partial<TerminalTab>>()
-    const holds = layoutFrameSourceHolds(source, rowFieldsTaken)
+    const holds = { ...layoutFrameSourceHolds(source, rowFieldsTaken), localEdits }
     const { changed, fullBuilt, workspaceBuilt, rebound, titleUpdates } = classifyFlushWorkspaces(
       cache,
       shown,

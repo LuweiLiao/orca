@@ -1,4 +1,4 @@
-import { app, ipcMain, type BrowserWindow } from 'electron'
+import { app, ipcMain, type BrowserWindow, type WebContents } from 'electron'
 import type {
   PrepareDroppedPathsRequest,
   PreparedDroppedPaths
@@ -8,6 +8,13 @@ import type { DroppedPathPreparationDeps } from './dropped-path-preparation'
 type DroppedPathPreparer = (
   request: PrepareDroppedPathsRequest
 ) => PreparedDroppedPaths | Promise<PreparedDroppedPaths>
+
+type WindowPreparation = {
+  getPreparer: () => Promise<DroppedPathPreparer>
+  isGone: () => boolean
+}
+
+const preparations = new Map<WebContents, WindowPreparation>()
 
 export function registerDroppedPathPreparation(
   mainWindow: BrowserWindow,
@@ -49,11 +56,14 @@ export function registerDroppedPathPreparation(
     }
     return preparePromise
   }
+  const entry: WindowPreparation = { getPreparer, isGone: isWindowGone }
+  preparations.set(mainWebContents, entry)
   const prepareHandler = async (
     event: Electron.IpcMainInvokeEvent,
     args: unknown
   ): Promise<PreparedDroppedPaths> => {
-    if (isWindowGone() || event.sender !== mainWebContents) {
+    const owner = preparations.get(event.sender)
+    if (!owner || owner.isGone()) {
       throw new Error('Dropped paths must come from the owning window')
     }
     if (!isPrepareDroppedPathsRequest(args)) {
@@ -71,21 +81,20 @@ export function registerDroppedPathPreparation(
     const { approveUncPathsForSession } =
       await import('../../ipc/filesystem/access/unc-host-approval')
     approveUncPathsForSession(args.paths)
-    const prepare = await getPreparer()
+    const prepare = await owner.getPreparer()
     return prepare(args)
   }
   ipcMain.handle(prepareChannel, prepareHandler)
-  activePrepareHandler = prepareHandler
   mainWindow.on('closed', () => {
-    // Late old-window close must not remove the replacement handler.
-    if (activePrepareHandler === prepareHandler) {
+    // Why: an old window closing late must not remove the replacement window's handler.
+    if (preparations.get(mainWebContents) === entry) {
+      preparations.delete(mainWebContents)
+    }
+    if (preparations.size === 0) {
       ipcMain.removeHandler(prepareChannel)
-      activePrepareHandler = undefined
     }
   })
 }
-
-let activePrepareHandler: unknown
 
 function isPrepareDroppedPathsRequest(value: unknown): value is PrepareDroppedPathsRequest {
   return (
