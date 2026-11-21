@@ -1,4 +1,4 @@
-import { BrowserWindow, ipcMain } from 'electron'
+import { ipcMain } from 'electron'
 
 const ACTIVE_CHANGED_CHANNEL = 'window:active-changed'
 const IS_ACTIVE_CHANNEL = 'window:isActive'
@@ -16,7 +16,7 @@ export type ActivityWindow = {
   // Method syntax: BrowserWindow declares one overload per event, which only this form accepts.
   on(event: ActivityEvent, listener: () => void): unknown
   once?: (event: 'closed', listener: () => void) => unknown
-  webContents: { isDestroyed: () => boolean; send: (channel: string, value: boolean) => void }
+  webContents: { id: number; isDestroyed: () => boolean; send: (channel: string, value: boolean) => void }
 }
 
 /** Focused, shown and not minimized: the window the user is looking at and working in. */
@@ -33,16 +33,10 @@ function resolveSenderWindow(
   event: Electron.IpcMainInvokeEvent | undefined,
   fallback: ActivityWindow | null
 ): ActivityWindow | null {
-  if (event?.sender && typeof BrowserWindow?.fromWebContents === 'function') {
-    const owned = BrowserWindow.fromWebContents(event.sender)
-    if (owned) {
-      return owned
-    }
-  }
-  return fallback
+  return event?.sender ? liveActivityWindows.get(event.sender.id) ?? null : fallback
 }
 
-const liveActivityWindows = new Set<ActivityWindow>()
+const liveActivityWindows = new Map<number, ActivityWindow>()
 let fallbackActivityWindow: ActivityWindow | null = null
 let ipcHandlersInstalled = false
 
@@ -76,10 +70,11 @@ function ensureWindowActivityIpcHandlers(window: ActivityWindow): void {
 
 /** Relays native active and shown/minimized transitions to one BrowserWindow's own renderer. */
 export function attachWindowActivityRelay(window: ActivityWindow): void {
-  if (liveActivityWindows.has(window)) {
+  const rendererId = window.webContents.id
+  if (liveActivityWindows.has(rendererId)) {
     return
   }
-  liveActivityWindows.add(window)
+  liveActivityWindows.set(rendererId, window)
   ensureWindowActivityIpcHandlers(window)
   let lastActive: boolean | null = null
   let lastShown: boolean | null = null
@@ -99,7 +94,7 @@ export function attachWindowActivityRelay(window: ActivityWindow): void {
     }
   }
   const onClosed = (): void => {
-    liveActivityWindows.delete(window)
+    liveActivityWindows.delete(rendererId)
     if (fallbackActivityWindow === window) {
       fallbackActivityWindow = liveActivityWindows.values().next().value ?? null
     }
@@ -121,10 +116,11 @@ export function attachWindowActivityRelay(window: ActivityWindow): void {
 /** Tells the renderer when its owning window becomes active or shown/minimized. Why from main: the
  *  renderer's `visibilityState` can stay 'visible' while minimized or stay 'hidden' after macOS sleep. */
 export function installMainWindowActivityRelay(window: ActivityWindow): { dispose: () => void } {
+  const rendererId = window.webContents.id
   attachWindowActivityRelay(window)
   return {
     dispose: () => {
-      liveActivityWindows.delete(window)
+      liveActivityWindows.delete(rendererId)
       if (fallbackActivityWindow === window) {
         fallbackActivityWindow = liveActivityWindows.values().next().value ?? null
       }
