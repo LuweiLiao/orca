@@ -27261,7 +27261,8 @@
       "botItemPrevious": "Item anterior",
       "botItemNext": "Próximo item",
       "pageSearch": "Buscar nesta página",
-      "botItemBack": "Voltar aos itens"
+      "botItemBack": "Voltar aos itens",
+      "windowNew": "Nova janela"
     },
     "group": {
       "global": "Global",
@@ -32205,5 +32206,11 @@
     "rowCount_one": "{{count}} item",
     "rowCount_many": "{{count}} itens",
     "rowCount_other": "{{count}} itens"
+  },
+  "multiWindow": {
+    "newWindow": "Nova janela",
+    "openInNewWindow": "Abrir em uma nova janela",
+    "openFailed": "Não foi possível abrir uma nova janela",
+    "openFailedDetail": "Motivo: {{reason}}"
   }
 }
