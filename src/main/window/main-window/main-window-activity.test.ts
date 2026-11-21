@@ -10,6 +10,9 @@ vi.mock('electron', () => ({
   },
   ipcMain: {
     handle: (channel: string, handler: (event?: unknown) => unknown) => {
+      if (handlers.has(channel)) {
+        throw new Error(`Attempted to register a second handler for '${channel}'`)
+      }
       handlers.set(channel, handler)
     },
     removeHandler: (channel: string) => {
@@ -158,5 +161,30 @@ describe('main-window-activity per-window first-show tracking', () => {
 
     primaryRelay.dispose()
     secondary.emit('closed')
+  })
+
+  it('answers each native window about itself and keeps the channel until the last closes', async () => {
+    const { installMainWindowActivityRelay } = await import('./main-window-activity')
+    const firstWin = {
+      ...createFakeActivityWindow({ visible: true, focused: false }),
+      webContents: { id: 1, isDestroyed: () => false, send: () => undefined }
+    }
+    const secondWin = {
+      ...createFakeActivityWindow({ visible: true, focused: true }),
+      webContents: { id: 2, isDestroyed: () => false, send: () => undefined }
+    }
+    const first = installMainWindowActivityRelay(firstWin)
+    const second = installMainWindowActivityRelay(secondWin)
+    const isActive = (id: number) => handlers.get('window:isActive')?.({ sender: { id } })
+
+    expect(isActive(1)).toBe(false)
+    expect(isActive(2)).toBe(true)
+
+    first.dispose()
+    expect(isActive(1)).toBe(false)
+    expect(isActive(2)).toBe(true)
+
+    second.dispose()
+    expect(handlers.has('window:isActive')).toBe(false)
   })
 })
