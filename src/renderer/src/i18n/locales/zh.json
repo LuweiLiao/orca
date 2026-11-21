@@ -14951,7 +14951,8 @@
             "operationAbortConfirm": "再次选择以中止",
             "operationRunChangedTitle": "没有中止任何操作",
             "operationRunChangedDescription": "选择中止后，操作已更改。请检查当前状态后重试。",
-            "operationRunUnknown": "无法判断哪一次运行已暂停，因此这里无法中止。请刷新源代码管理，或在终端中中止。"
+            "operationRunUnknown": "无法判断哪一次运行已暂停，因此这里无法中止。请刷新源代码管理，或在终端中中止。",
+            "pdfTag": "PDF"
           },
           "SourceControlAgentActionDialog": {
             "8e856842d1": "无法启动选定的代理",
@@ -17420,7 +17421,11 @@
           "loadFailed": "无法加载 PDF 预览",
           "decodeFailed": "无法解码 PDF 内容",
           "synctexMissing": "这个 PDF 没有 SyncTeX 数据。编译时加上 -synctex=1。",
-          "synctexOutsideWorkspace": "源文件不在这个工作区里：{{path}}"
+          "synctexOutsideWorkspace": "源文件不在这个工作区里：{{path}}",
+          "annotate": "框选区域添加批注",
+          "annotateHint": "在页面上拖动，框出要批注的内容",
+          "nextNote": "下一条批注",
+          "openNote": "打开第 {{index}} 条批注"
         },
         "ReviewNotesSendMenuContent": {
           "a49800405b": "新代理",
@@ -27883,7 +27888,8 @@
   },
   "diffComments": {
     "lineRangeMeta": "第 {{start}}-{{end}} 行",
-    "lineMeta": "第 {{line}} 行"
+    "lineMeta": "第 {{line}} 行",
+    "pageMeta": "第 {{page}} 页"
   },
   "agentSendTargets": {
     "disabledReason": {
