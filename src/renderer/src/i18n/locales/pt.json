@@ -27386,7 +27386,8 @@
       "botItemPrevious": "Item anterior",
       "botItemNext": "Próximo item",
       "pageSearch": "Buscar nesta página",
-      "botItemBack": "Voltar aos itens"
+      "botItemBack": "Voltar aos itens",
+      "windowNew": "Nova janela"
     },
     "group": {
       "global": "Global",
@@ -32363,5 +32364,11 @@
     "removal": {
       "replacementCheckoutKept": "Esta pasta foi mantida porque um novo checkout passou a usá-la"
     }
+  },
+  "multiWindow": {
+    "newWindow": "Nova janela",
+    "openInNewWindow": "Abrir em uma nova janela",
+    "openFailed": "Não foi possível abrir uma nova janela",
+    "openFailedDetail": "Motivo: {{reason}}"
   }
 }
