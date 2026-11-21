@@ -38,6 +38,7 @@ import {
   structuredAgentSessionClosedBeforeCreate,
   structuredAgentSessionClosedBeforeCreateRefusal
 } from './structured-agent-session-close-before-create'
+import { recordFirstMessageReferenceLinks } from '../../../../../native-chat/agent-session-reference-links'
 
 /** Attach-shaped requests bypass workspace create-support; ask the execution host directly so client-supplied locations cannot forge support. */
 async function resolveClientSuppliedAttach(params: z.infer<typeof AttachParams>, ctx: RpcContext) {
@@ -178,6 +179,11 @@ async function resolveAndCommitStructuredAgentSessionCreate(
     if (!selects && created.ok && workspaceId && ctx.pairedDeviceId) {
       await pickForCaller(ctx, workspaceId, created.value.sessionId)
     }
+    await recordFirstMessageReferenceLinks(
+      prepared.host,
+      created.ok ? created.value.sessionId : null,
+      prepared.atRest?.firstMessage
+    )
     return projectReceiptDeviceAttach(created, ctx)
   } finally {
     await prepared.attachParams.fork?.prepared.close()
