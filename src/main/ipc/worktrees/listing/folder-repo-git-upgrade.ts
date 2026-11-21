@@ -240,6 +240,11 @@ export function startFolderRepoGitUpgradeWatch(
     activeWatch.headless ||= headless
     // A headless start must not drop the window a desktop activation attached.
     activeWatch.mainWindow = mainWindow ?? activeWatch.mainWindow
+    if (activeWatch.parkedWhileHidden && activeWatch.visibility.isWindowVisible()) {
+      activeWatch.parkedWhileHidden = false
+      void runTick(activeWatch)
+      return
+    }
     wakeWatch(activeWatch)
     return
   }

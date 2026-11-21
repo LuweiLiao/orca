@@ -29190,7 +29190,8 @@
       "pageSearch": "在此页面中搜索",
       "editorNavigateBack": "后退导航",
       "editorNavigateForward": "前进导航",
-      "editorGoToSymbolInWorkspace": "转到工作区中的符号"
+      "editorGoToSymbolInWorkspace": "转到工作区中的符号",
+      "windowNew": "新建窗口"
     },
     "group": {
       "global": "全局",
@@ -35490,5 +35491,11 @@
       "slider": "回放时刻",
       "speed": "回放速度"
     }
+  },
+  "multiWindow": {
+    "newWindow": "新建窗口",
+    "openInNewWindow": "在新窗口打开",
+    "openFailed": "无法打开新窗口",
+    "openFailedDetail": "原因：{{reason}}"
   }
 }

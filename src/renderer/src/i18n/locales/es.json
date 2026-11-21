@@ -29523,7 +29523,8 @@
       "pageSearch": "Buscar en esta página",
       "editorNavigateBack": "Navegar hacia atrás",
       "editorNavigateForward": "Navegar hacia adelante",
-      "editorGoToSymbolInWorkspace": "Ir al símbolo en el espacio de trabajo"
+      "editorGoToSymbolInWorkspace": "Ir al símbolo en el espacio de trabajo",
+      "windowNew": "Nueva ventana"
     },
     "group": {
       "global": "Global",
@@ -35735,5 +35736,11 @@
       "hostAsleep": "{{host}} está en reposo. Estos reenvíos volverán a funcionar cuando se reactive: abre una terminal en él para reactivarlo.",
       "hostNeedsUpdate": "{{host}} necesita una actualización en {{machine}} antes de que estos reenvíos funcionen."
     }
+  },
+  "multiWindow": {
+    "newWindow": "Nueva ventana",
+    "openInNewWindow": "Abrir en una ventana nueva",
+    "openFailed": "No se pudo abrir una ventana nueva",
+    "openFailedDetail": "Motivo: {{reason}}"
   }
 }

@@ -28991,7 +28991,8 @@
       "pageSearch": "このページを検索",
       "editorNavigateBack": "戻る",
       "editorNavigateForward": "進む",
-      "editorGoToSymbolInWorkspace": "ワークスペース内のシンボルへ移動"
+      "editorGoToSymbolInWorkspace": "ワークスペース内のシンボルへ移動",
+      "windowNew": "新しいウィンドウ"
     },
     "group": {
       "global": "グローバル",
@@ -35124,5 +35125,11 @@
       "hostAsleep": "{{host}} はスリープ中です。スリープを解除すると、これらの転送は再び機能します。解除するには、そのホストでターミナルを開いてください。",
       "hostNeedsUpdate": "これらの転送を機能させるには、{{machine}} で {{host}} を更新する必要があります。"
     }
+  },
+  "multiWindow": {
+    "newWindow": "新しいウィンドウ",
+    "openInNewWindow": "新しいウィンドウで開く",
+    "openFailed": "新しいウィンドウを開けませんでした",
+    "openFailedDetail": "理由: {{reason}}"
   }
 }

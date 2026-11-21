@@ -28,6 +28,7 @@ export function getNextDefaultOnAppearanceSettingValue(current: boolean | undefi
 type RegisterAppMenuOptions = AppMenuQuitHandlers & {
   onOpenSettings: () => void
   onOpenWorktreePalette: (window?: Electron.BaseWindow | null) => void
+  onNewWindow: () => void
   onOpenSetupGuide: (window?: Electron.BaseWindow | null) => void
   onOpenFeatureTour: (window?: Electron.BaseWindow | null) => void
   onOpenCrashReport: (window?: Electron.BaseWindow | null) => void
@@ -102,6 +103,10 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     ...shortcutHint(translateMain('menu.settings', 'Settings'), 'app.settings'),
     click: () => onOpenSettings()
   }
+  const newWindowItem: Electron.MenuItemConstructorOptions = {
+    ...shortcutHint(translateMain('multiWindow.newWindow', 'New Window'), 'window.new'),
+    click: () => options.onNewWindow()
+  }
 
   const featureTourItem: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.exploreOrca', 'Explore Orca'),
@@ -137,7 +142,13 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
 
   const fileMenu: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.file', 'File'),
-    submenu: [settingsItem, { type: 'separator' }, ...createAppMenuQuitItems(options)]
+    submenu: [
+      newWindowItem,
+      { type: 'separator' },
+      settingsItem,
+      { type: 'separator' },
+      ...createAppMenuQuitItems(options)
+    ]
   }
 
   // Keep menu hints while non-macOS Ctrl+Z/Ctrl+Y reach focused terminal or DOM controls.
@@ -276,7 +287,12 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     ]
   }
 
-  const windowMenu = createAppWindowMenu(translateMain('menu.window', 'Window'), isMac)
+  // Why: macOS has no File menu here, so New Window leads its Window menu instead.
+  const windowMenu = createAppWindowMenu(
+    translateMain('menu.window', 'Window'),
+    isMac,
+    isMac ? [newWindowItem, { type: 'separator' }] : []
+  )
 
   const helpMenu: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.help', 'Help'),

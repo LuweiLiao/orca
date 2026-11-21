@@ -1,5 +1,4 @@
 import { isTrustedBrowserRenderer } from '../../../ipc/browser/browser-renderer-trust'
-import { resolveRendererWebContents } from '../browser-guest-renderer-target'
 // oxlint-disable-next-line import/no-cycle -- browser subsystem singleton hub (browserManager); breaking it needs DI and test-mock updates, left for a human
 import { setupGuestContextMenu } from '../input/browser-guest-context-menu'
 import { setupGrabShortcutForwarding } from '../input/shortcuts/browser-guest-grab-shortcuts'
@@ -21,7 +20,7 @@ export abstract class BrowserManagerBindings extends BrowserManagerGrab {
       setupGuestContextMenu({
         browserTabId,
         guest,
-        resolveRenderer: (tabId) => this.resolveRendererForBrowserTab(tabId)
+        resolveRenderer: () => this.getRendererContextForGuest(guest.id)?.renderer ?? null
       })
     )
   }
@@ -38,8 +37,7 @@ export abstract class BrowserManagerBindings extends BrowserManagerGrab {
       setupGrabShortcutForwarding({
         browserTabId,
         guest,
-        resolveRenderer: (tabId) =>
-          resolveRendererWebContents(this.rendererWebContentsIdByTabId, tabId),
+        resolveRenderer: () => this.getRendererContextForGuest(guest.id)?.renderer ?? null,
         hasActiveGrabOp: (tabId) => this.hasActiveGrabOp(tabId),
         getKeybindings: () => this.settingsResolver?.().keybindings,
         isCurrentGuest: () =>
@@ -58,8 +56,8 @@ export abstract class BrowserManagerBindings extends BrowserManagerGrab {
       this.shortcutForwardingCleanupByTabId.delete(browserTabId)
     }
 
-    const resolveRenderer = (tabId: string): Electron.WebContents | null =>
-      resolveRendererWebContents(this.rendererWebContentsIdByTabId, tabId)
+    const resolveRenderer = (): Electron.WebContents | null =>
+      this.getRendererContextForGuest(guest.id)?.renderer ?? null
     const cleanupShortcuts = setupGuestShortcutForwarding({
       browserTabId,
       guest,
@@ -77,12 +75,12 @@ export abstract class BrowserManagerBindings extends BrowserManagerGrab {
       isSuppressed: () =>
         isAgentInjectingInput(guest) || this.isViewportPresetActive(browserTabId, guest.id),
       canNavigate: (direction) =>
-        canHistorySwipeNavigate(resolveRenderer(browserTabId), direction, {
+        canHistorySwipeNavigate(resolveRenderer(), direction, {
           guest,
           browserPageId: browserTabId
         }),
       onUpdate: (update) =>
-        routeHistorySwipe(resolveRenderer(browserTabId), update, {
+        routeHistorySwipe(resolveRenderer(), update, {
           guest,
           browserPageId: browserTabId
         })
@@ -105,12 +103,11 @@ export abstract class BrowserManagerBindings extends BrowserManagerGrab {
       setupGuestMouseWheelZoomForwarding({
         browserTabId,
         guest,
-        resolveRenderer: (tabId) =>
-          resolveRendererWebContents(this.rendererWebContentsIdByTabId, tabId),
+        resolveRenderer: () => this.getRendererContextForGuest(guest.id)?.renderer ?? null,
         isViewportPresetActive: () => this.isViewportPresetActive(browserTabId, guest.id),
-        canViewportScroll: (mouse) => this.canViewportScroll(browserTabId, mouse),
+        canViewportScroll: (mouse) => this.canViewportScroll(guest.id, mouse),
         onViewportWheelConsumed: (deltaX, deltaY) =>
-          this.recordViewportScrollDelta(browserTabId, deltaX, deltaY)
+          this.recordViewportScrollDelta(guest.id, deltaX, deltaY)
       })
     )
   }
@@ -122,7 +119,7 @@ export abstract class BrowserManagerBindings extends BrowserManagerGrab {
       setupGuestTargetUrlForwarding({
         browserTabId,
         guest,
-        resolveRenderer: (tabId) => this.resolveRendererForBrowserTab(tabId)
+        resolveRenderer: () => this.getRendererContextForGuest(guest.id)?.renderer ?? null
       })
     )
   }

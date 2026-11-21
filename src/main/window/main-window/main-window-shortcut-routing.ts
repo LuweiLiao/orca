@@ -104,7 +104,9 @@ export function installMainWindowShortcutRouting(args: {
     }
 
     if (
-      (action.type === 'toggleQuickCommandsMenu' || action.type === 'toggleQuickOpen') &&
+      (action.type === 'toggleQuickCommandsMenu' ||
+        action.type === 'toggleQuickOpen' ||
+        action.type === 'newWindow') &&
       isAutoRepeat
     ) {
       event.preventDefault()

@@ -29523,7 +29523,8 @@
       "pageSearch": "Rechercher dans cette page",
       "editorNavigateBack": "Naviguer en arrière",
       "editorNavigateForward": "Naviguer en avant",
-      "editorGoToSymbolInWorkspace": "Atteindre le symbole dans l’espace de travail"
+      "editorGoToSymbolInWorkspace": "Atteindre le symbole dans l’espace de travail",
+      "windowNew": "Nouvelle fenêtre"
     },
     "group": {
       "global": "Global",
@@ -35735,5 +35736,11 @@
       "hostAsleep": "{{host}} est en veille. Ces redirections fonctionneront à nouveau dès son réveil : ouvrez un terminal dessus pour le réveiller.",
       "hostNeedsUpdate": "{{host}} doit être mis à jour sur {{machine}} pour que ces redirections fonctionnent."
     }
+  },
+  "multiWindow": {
+    "newWindow": "Nouvelle fenêtre",
+    "openInNewWindow": "Ouvrir dans une nouvelle fenêtre",
+    "openFailed": "Impossible d’ouvrir une nouvelle fenêtre",
+    "openFailedDetail": "Raison : {{reason}}"
   }
 }

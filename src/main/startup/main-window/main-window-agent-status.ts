@@ -12,19 +12,26 @@ import {
   ownerWindowHearsMigrationNotice,
   ownerWindowShowsAgentPane
 } from '../../agent-hooks/window/owner-window-agent-status'
+import { broadcastDesktopRendererEvent } from '../../window/native-windows/desktop-renderer-registry'
 
 export type MainWindowAgentStatusOptions = {
   window: BrowserWindow
   onRecordAgentState: (agentType: string, status: string) => void
 }
 
-/** Through the window guard's surface; each pane is classified above, at this one source. */
+/** Every native desktop window shows agent status, through the window guard's surface. */
 function sendAgentStatus(channel: string, payload: unknown, options?: { popout: true }): void {
   const desktop = getRuntimeDesktopSurface()
-  for (const window of [state.mainWindow, options?.popout ? getDashboardPopoutWindow() : null]) {
-    if (window && !window.isDestroyed()) {
-      desktop.sendToWindow(window.id, channel, payload)
-    }
+  if (
+    broadcastDesktopRendererEvent(channel, payload) === 0 &&
+    state.mainWindow &&
+    !state.mainWindow.isDestroyed()
+  ) {
+    desktop.sendToWindow(state.mainWindow.id, channel, payload)
+  }
+  const popout = options?.popout ? getDashboardPopoutWindow() : null
+  if (popout && !popout.isDestroyed()) {
+    desktop.sendToWindow(popout.id, channel, payload)
   }
 }
 

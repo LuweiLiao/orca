@@ -28,6 +28,7 @@ import { mainProcessState as state } from '../main-process-state'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import { scheduleAgentLaunchRecordWarmup } from '../agent-accounts/agent-launch-record-warmup'
 import { beginChatJournalStartup, chatJournalHostServing } from './chat-journal-startup'
+import { restoreNativeDesktopWindows } from '../../window/native-windows/native-desktop-windows'
 
 type RuntimeService = NonNullable<typeof state.core.runtime>
 
@@ -190,6 +191,9 @@ async function launchDesktopMode(
         await import('../../host/electron-runtime-rpc-startup-failure-dialog')
       showRuntimeRpcStartupFailureDialog(win, runtimeRpcStartResult.error)
     })
+  } else {
+    // Why after both: restored windows need the live listener, and they close with the main window.
+    restoreNativeDesktopWindows()
   }
   // Register before proxy await so concurrent token mints wait rather than fail provider_missing; installer requests are already guarded.
   startMainProcessRelayService(runtimeRpc)

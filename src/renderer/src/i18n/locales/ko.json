@@ -28991,7 +28991,8 @@
       "pageSearch": "이 페이지 검색",
       "editorNavigateBack": "뒤로 이동",
       "editorNavigateForward": "앞으로 이동",
-      "editorGoToSymbolInWorkspace": "워크스페이스에서 기호로 이동"
+      "editorGoToSymbolInWorkspace": "워크스페이스에서 기호로 이동",
+      "windowNew": "새 창"
     },
     "group": {
       "global": "글로벌",
@@ -35124,5 +35125,11 @@
       "hostAsleep": "{{host}}이(가) 절전 상태입니다. 깨우면 이 포워딩이 다시 작동합니다. 깨우려면 해당 호스트에서 터미널을 여세요.",
       "hostNeedsUpdate": "이 포워딩이 작동하려면 {{machine}}에서 {{host}}을(를) 업데이트해야 합니다."
     }
+  },
+  "multiWindow": {
+    "newWindow": "새 창",
+    "openInNewWindow": "새 창에서 열기",
+    "openFailed": "새 창을 열 수 없습니다",
+    "openFailedDetail": "이유: {{reason}}"
   }
 }

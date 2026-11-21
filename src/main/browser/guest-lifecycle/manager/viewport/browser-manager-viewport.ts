@@ -43,17 +43,17 @@ export abstract class BrowserManagerViewport extends BrowserManagerAgentViewport
         }
       }
       if (options?.restorePreset) {
-        await this.enqueueViewportOp(browserPageId, () => {
+        await this.enqueueViewportOp(guestWebContentsId, () => {
           // Check ownership at execution time so a replacement stream cannot be clobbered by a queued restore.
           if ((this.screencastHostViewportGenByTabId.get(browserPageId) ?? 0) !== restoreGen) {
             return Promise.resolve(false)
           }
           this.screencastHostViewportGenByTabId.delete(browserPageId)
-          const preset = this.viewportPresetByTabId.get(browserPageId)
+          const preset = this.viewportPresetsByGuestId.get(guestWebContentsId)
           if (preset?.guestWebContentsId !== guestWebContentsId || preset.requested === null) {
             return Promise.resolve(false)
           }
-          this.viewportScrollStateByTabId.delete(browserPageId)
+          this.viewportScrollStatesByGuestId.delete(guestWebContentsId)
           return this.doSetViewportOverrideImpl(
             browserPageId,
             preset.requested,
@@ -124,18 +124,18 @@ export abstract class BrowserManagerViewport extends BrowserManagerAgentViewport
   }
 
   protected override async enqueueViewportOp(
-    browserTabId: string,
+    guestWebContentsId: number,
     task: () => Promise<boolean>
   ): Promise<boolean> {
-    const prev = this.viewportOpsByTabId.get(browserTabId) ?? Promise.resolve()
+    const prev = this.viewportOpsByGuestId.get(guestWebContentsId) ?? Promise.resolve()
     const next = prev.catch(() => {}).then(task)
-    this.viewportOpsByTabId.set(browserTabId, next)
+    this.viewportOpsByGuestId.set(guestWebContentsId, next)
     try {
       return await next
     } finally {
       // A later request may own the tail; deleting it would break serialization.
-      if (this.viewportOpsByTabId.get(browserTabId) === next) {
-        this.viewportOpsByTabId.delete(browserTabId)
+      if (this.viewportOpsByGuestId.get(guestWebContentsId) === next) {
+        this.viewportOpsByGuestId.delete(guestWebContentsId)
       }
     }
   }
@@ -145,22 +145,27 @@ export abstract class BrowserManagerViewport extends BrowserManagerAgentViewport
     options: BrowserAnnotationViewportBridgeOptions,
     resolveGuest: () => Electron.WebContents | null
   ): Promise<boolean> {
-    const prev = this.annotationViewportBridgeOpsByTabId.get(browserTabId) ?? Promise.resolve()
+    const guest = resolveGuest()
+    if (!guest) {
+      return false
+    }
+    const key = this.annotationViewportBridgeKey(browserTabId, guest.id)
+    const prev = this.annotationViewportBridgeOpsByTabId.get(key) ?? Promise.resolve()
     const next = prev
       .catch(() => {})
       .then(() => {
         // Document invalidation retires queued geometry.
-        if (this.annotationViewportBridgeOpsByTabId.get(browserTabId) !== next) {
+        if (this.annotationViewportBridgeOpsByTabId.get(key) !== next) {
           return false
         }
         return this.doSetAnnotationViewportBridgeImpl(options, resolveGuest)
       })
-    this.annotationViewportBridgeOpsByTabId.set(browserTabId, next)
+    this.annotationViewportBridgeOpsByTabId.set(key, next)
     try {
       return await next
     } finally {
-      if (this.annotationViewportBridgeOpsByTabId.get(browserTabId) === next) {
-        this.annotationViewportBridgeOpsByTabId.delete(browserTabId)
+      if (this.annotationViewportBridgeOpsByTabId.get(key) === next) {
+        this.annotationViewportBridgeOpsByTabId.delete(key)
       }
     }
   }
@@ -195,13 +200,17 @@ export abstract class BrowserManagerViewport extends BrowserManagerAgentViewport
     expectedWebContentsId: number | undefined,
     { errors, keepUserAgent }: { errors?: string[]; keepUserAgent?: boolean } = {}
   ): Promise<boolean> {
-    const webContentsId = this.webContentsIdByTabId.get(browserTabId)
-    if (!webContentsId || webContentsId !== expectedWebContentsId) {
+    if (
+      expectedWebContentsId === undefined ||
+      !this.isRegisteredPageGuest(browserTabId, expectedWebContentsId)
+    ) {
       errors?.push('The page was replaced or closed')
       return false
     }
+    const webContentsId = expectedWebContentsId
     const guest = webContents.fromId(webContentsId)
     if (!guest || guest.isDestroyed()) {
+      this.selectGuestForEvent(webContentsId)
       this.unregisterGuest(browserTabId)
       errors?.push('The page was closed')
       return false
@@ -249,6 +258,9 @@ export abstract class BrowserManagerViewport extends BrowserManagerAgentViewport
     )
     // Record before awaiting again so a later detach cannot be overwritten by stale applied metrics.
     // A kept device user agent stays the page's identity, so Orca's mobile one must not follow.
+    if (!this.isRegisteredPageGuest(browserTabId, webContentsId)) {
+      return false
+    }
     if (metricsApplied) {
       this.recordAppliedViewportOverride(
         browserTabId,
@@ -262,7 +274,7 @@ export abstract class BrowserManagerViewport extends BrowserManagerAgentViewport
         touchEmulationParams(override?.mobile === true)
       )
     )
-    if (this.webContentsIdByTabId.get(browserTabId) !== webContentsId) {
+    if (!this.isRegisteredPageGuest(browserTabId, webContentsId)) {
       return false
     }
     // Match identity to accepted device metrics even when the requested preset fails.
@@ -275,7 +287,7 @@ export abstract class BrowserManagerViewport extends BrowserManagerAgentViewport
       metricsApplied &&
       touchApplied &&
       identityApplied &&
-      this.webContentsIdByTabId.get(browserTabId) === webContentsId
+      this.isRegisteredPageGuest(browserTabId, webContentsId)
     )
   }
 
