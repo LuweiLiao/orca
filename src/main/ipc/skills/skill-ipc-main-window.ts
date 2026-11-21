@@ -1,6 +1,6 @@
 import { ipcMain, type IpcMainInvokeEvent } from 'electron'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
-import { getTrustedUIRendererWebContents } from '../ui'
+import { isRegisteredDesktopRenderer } from '../../window/native-windows/desktop-renderer-registry'
 
 let activeRegistrar: IpcHandleRegistrar = ipcMain
 
@@ -19,7 +19,7 @@ export function handleMainWindowSkillIpc<Args extends unknown[], Result>(
   listener: (event: IpcMainInvokeEvent, ...args: Args) => Result
 ): void {
   activeRegistrar.handle(channel, (event, ...args) => {
-    if (getTrustedUIRendererWebContents() !== event.sender) {
+    if (!isRegisteredDesktopRenderer(event.sender)) {
       throw new Error('Unauthorized skill IPC sender')
     }
     return listener(event, ...(args as Args))
