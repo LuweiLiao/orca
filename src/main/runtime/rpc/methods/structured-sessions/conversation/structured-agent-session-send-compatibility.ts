@@ -20,6 +20,7 @@ import {
   desktopBrowserBridgeRequesterPeerKey,
   noteDesktopBrowserBridgeInputRequester
 } from '../../../../desktop-browser-bridge/desktop-browser-bridge-requester'
+import { recordConversationReferenceLinks } from '../../../../../native-chat/agent-session-reference-links'
 
 /** Older clients wait past acceptance until handoff/rejection because they cannot show later failure.
  * Command-queued replies avoid request timeout; clients predating pending replies still wait for provider response. */
@@ -45,6 +46,13 @@ export async function sendStructuredAgentSessionForClient(
     userSend: true,
     queuedImageCards: readsQueuedImageCards(context)
   })
+  if (result.ok) {
+    await recordConversationReferenceLinks(host, {
+      sessionId: params.envelope.sessionId,
+      messageId: params.envelope.clientOperationId,
+      blocks: params.body.blocks
+    })
+  }
   recordMobileChatSend(context.clientKind, host.sessionAgent(params.envelope.sessionId), result)
   if (result.ok && !result.replayed) {
     noteDesktopBrowserBridgeInputRequester(
