@@ -106,7 +106,7 @@ export abstract class BrowserManagerGuestNavigationPolicy extends BrowserManager
       }
       const browserPageId = this.tabIdByWebContentsId.get(guest.id)
       const certificateFailure = browserPageId
-        ? this.certificateTrustController?.getFailure(browserPageId)
+        ? this.certificateTrustController?.getFailure(browserPageId, guest.id)
         : null
       if (
         certificateFailure &&
@@ -272,6 +272,7 @@ export abstract class BrowserManagerGuestNavigationPolicy extends BrowserManager
     })
     guest.on('will-prevent-unload', allowPageUnload)
     const handleDestroyed = (): void => {
+      this.selectGuestForEvent(guest.id)
       const browserTabId = this.tabIdByWebContentsId.get(guest.id)
       // Primary guests also own per-page callbacks that capture their WebContents.
       if (browserTabId && this.webContentsIdByTabId.get(browserTabId) === guest.id) {

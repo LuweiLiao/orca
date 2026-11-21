@@ -26,6 +26,7 @@ import { registerLazyAiVaultHandlers } from '../ai-vault/lazy-ai-vault-handlers'
 import { folderWorkspacePathsFromList } from '../../ai-vault/discovery/ai-vault-session-sources-registry'
 import { registerLazyNativeChatHandlers } from '../lazy-native-chat-handlers'
 import { registerNotificationHandlers } from '../notifications/notifications'
+import { registerRuntimeClientWindowHandlers } from '../runtime-client-window'
 import { setAgentBrowserBridgeRef, registerBrowserHandlers } from '../browser/browser'
 import { setTrustedBrowserRendererWebContentsId } from '../browser/browser-renderer-trust'
 import { registerSessionHandlers } from '../session'
@@ -129,6 +130,7 @@ export async function registerCoreHandlers(
     }
     registerStatsHandlers(stats)
     registerNotificationHandlers(store, runtime)
+    registerRuntimeClientWindowHandlers()
     registerSettingsHandlers(store, agentAwakeService)
     registerLazySkillsHandlers(store, runtime)
     registerLazySkillDeleteIpcHandlers(store, runtime)

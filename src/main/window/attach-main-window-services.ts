@@ -1,6 +1,5 @@
-import { ipcMain, nativeTheme, type BrowserWindow, type IpcMainInvokeEvent } from 'electron'
+import { ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'electron'
 
-// oxlint-disable-next-line no-restricted-imports -- application handlers installed here move with the IPC registry, not the native window
 import type { Store } from '../persistence/loading-store/store'
 import type { NativeSettingsProjection } from '../core-desktop/native-settings-projection'
 import {
@@ -9,41 +8,24 @@ import {
   dismissTccPromptNotice,
   releasePendingTccPromptNotice
 } from '../macos-permissions/macos-tcc-prompt-notice'
-import { registerRepoHandlers } from '../ipc/repos'
-import { setRepoRemoteClientNotifier } from '../ipc/repos/repos-changed-notification'
-import { setWorktreeCatalogRemoteClientNotifier } from '../ipc/worktrees/listing/watched-worktree-catalog-notification'
-import { registerWorktreeHandlers } from '../ipc/worktrees'
-import { registerWorkspaceCleanupHandlers } from '../ipc/workspace-cleanup/workspace-cleanup'
-import { registerPtyHandlers } from '../ipc/pty/register-handlers'
-import type {
-  CodexHomePtySpawnedLifecycleArgs,
-  GetSelectedCodexHomePath,
-  PrepareCodexSessionResume
-} from '../ipc/pty/host-env/types'
-import { registerLazyDaemonManagementHandlers } from '../ipc/pty/ipc/lazy-pty-management-ipc'
-import { registerSshHandlers } from '../ipc/ssh/ssh'
 import { browserManager } from '../browser/guest-lifecycle/manager/browser-manager'
 import {
   hasSystemMediaAccess,
   requestSystemMediaAccess
 } from '../browser/site-settings/permissions/browser-media-access'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { hasWorkingUpdateAgents } from '../updater/lifecycle/update-agent-activity'
-import type { RuntimeWorktreeLifecycleEvent } from '../runtime/workspaces/lifecycle/worktree-lifecycle-event'
-import type {
-  PreQuitCleanupFailureMode,
-  UpdateInstallMode
-} from '../updater/lifecycle/updater-state'
-import { listLiveDaemonPtyIds } from '../daemon/providers/lifecycle/daemon-provider-state'
 import type { ClaudeRuntimeAuthPreparation } from '../claude-accounts/runtime-auth/runtime-auth-types'
 import type { ClaudeAccountSelectionTarget } from '../claude-accounts/selection/runtime-selection'
-import {
-  scheduleWorktreeBaseDirectoryWatcherSync,
-  setWorktreeBaseDirectoryWatcherSyncContext
-} from '../ipc/worktrees/creation/worktree-base-directory-watcher'
-import { startLazyFolderRepoGitUpgradeWatch } from '../ipc/worktrees/listing/lazy-folder-repo-git-upgrade'
-import { scheduleMainWindowAutoUpdaterSetup } from '../updater/lifecycle/main-window-updater'
+import type { GetSelectedCodexHomePath } from '../ipc/pty/host-env/types'
 import { registerRuntimeWindowLifecycle } from './runtime-window-lifecycle'
+import {
+  attachRuntimeServicesOnce,
+  type MainWindowServiceOptions
+} from '../startup/main-window/main-window-runtime-services'
+import { attachMainWindowWorktreeWatchers } from '../ipc/worktrees/main-window-worktree-watchers'
+import { desktopWindowId, listDesktopRenderers } from './native-windows/desktop-renderer-registry'
+import { registerNativeWindowServiceHandlers } from './native-windows/native-window-service-handlers'
+import { NativeDesktopPtyDelivery } from '../ipc/pty/delivery/native-desktop-delivery'
 import { registerDroppedPathPreparation } from './file-drop/dropped-path-preparation-ipc'
 import { isPluginFramePermissionRequest } from './security/host-frame-permission-policy'
 import { installPluginDesktopFrameServices } from '../plugins/panels/desktop-actions/plugin-frame-desktop-services'
@@ -52,6 +34,9 @@ let appReloadHandlerTokenCounter = 0
 let activeAppReloadHandlerToken: number | null = null
 let tccPromptHandlerTokenCounter = 0
 let activeTccPromptHandlerToken: number | null = null
+// Native desktop windows share one runtime: its handlers and PTY source attach once.
+const attachedNativeRuntimes = new WeakSet<OrcaRuntimeService>()
+const nativeDeliveries = new WeakMap<OrcaRuntimeService, NativeDesktopPtyDelivery>()
 
 export async function attachMainWindowServices(
   mainWindow: BrowserWindow,
@@ -62,109 +47,29 @@ export async function attachMainWindowServices(
   prepareClaudeAuth?: (
     target?: ClaudeAccountSelectionTarget
   ) => Promise<ClaudeRuntimeAuthPreparation>,
-  options?: {
-    deferSshInitialization?: boolean
-    hostInitialization?: Promise<void>
-    prepareCodexSessionResume?: PrepareCodexSessionResume
-    awaitLocalPtyStartup?: () => Promise<void>
-    awaitLocalPtyProviderStartup?: () => Promise<void>
-    onBeforeRendererReload?: (args: { webContentsId: number; ignoreCache: boolean }) => void
-    // Skip the crash-recovery reload in PTY orphan sweeping (#5787).
-    isRecoveryReloadInFlight?: (webContentsId: number) => boolean
-    onCodexHomePtySpawned?: (args: CodexHomePtySpawnedLifecycleArgs) => void
-    onPtyExit?: (id: string, exitSequence: number) => void
-    onBeforeUpdateQuit?: () => void | Promise<void>
-    onBeforeUpdateQuitFailure?: PreQuitCleanupFailureMode
-    updateInstallMode?: UpdateInstallMode
-    isServeMode?: boolean
-    onWorktreeLifecycle?: (event: RuntimeWorktreeLifecycleEvent) => void
-  }
+  options?: MainWindowServiceOptions
 ): Promise<void> {
-  registerAppReloadHandler(mainWindow, options?.onBeforeRendererReload)
-  registerRepoHandlers(mainWindow, store, runtime)
-  // Repo IPC mutations must invalidate paired-client catalogs too (#11994).
-  setRepoRemoteClientNotifier(runtime)
-  setWorktreeCatalogRemoteClientNotifier(runtime)
-  registerWorktreeHandlers(mainWindow, store, runtime, {
-    onWorktreeLifecycle: options?.onWorktreeLifecycle
-  })
-  // Repo/settings mutations resync watchers through this window context.
-  setWorktreeBaseDirectoryWatcherSyncContext(store, mainWindow, (paths) => {
-    void import('../ipc/filesystem/watchers/filesystem-watcher-local-subscription').then(
-      ({ rewatchLocalRootAfterRemount }) =>
-        Promise.all([...paths].map(rewatchLocalRootAfterRemount))
-    )
-  })
-  scheduleWorktreeBaseDirectoryWatcherSync(store, mainWindow)
-  // Folder projects have no watcher target; poll for external git init so they upgrade without restart (#11477).
-  startLazyFolderRepoGitUpgradeWatch(store, mainWindow)
-  registerWorkspaceCleanupHandlers(store, () => runtime.getExistingOrchestrationDb(), runtime)
-  registerPtyHandlers(
-    mainWindow,
-    runtime,
-    getSelectedCodexHomePath,
-    () => store.getSettings(),
-    prepareClaudeAuth,
-    store,
-    {
-      prepareCodexSessionResume: options?.prepareCodexSessionResume,
-      awaitLocalPtyStartup: options?.awaitLocalPtyStartup,
-      awaitLocalPtyProviderStartup: options?.awaitLocalPtyProviderStartup,
-      isRecoveryReloadInFlight: options?.isRecoveryReloadInFlight,
-      onCodexHomePtySpawned: options?.onCodexHomePtySpawned,
-      onPtyExit: options?.onPtyExit,
-      systemPrefersDark: () => nativeTheme.shouldUseDarkColors
-    }
-  )
-  // Register after PTY handlers so macOS reactivation reinstalls management IPC (docs/daemon-staleness-ux.md §Phase 1).
-  registerLazyDaemonManagementHandlers()
-  // Background git worktree list can trigger protected-folder prompts on macOS; use remembered IDs.
-  void Promise.all([
-    import('../pty/history/terminal-history-gc'),
-    import('../pty/history/history-gc-worktree-ids')
-  ]).then(([{ scheduleHistoryGc }, { getKnownWorktreeIdsForHistoryGc }]) => {
-    scheduleHistoryGc(async () => {
-      // An unknown daemon inventory keeps every session folder but still runs the rest of the GC.
-      const liveSessionIds = await listLiveDaemonPtyIds().catch(() => null)
-      return {
-        ...getKnownWorktreeIdsForHistoryGc(store),
-        liveSessionIds: liveSessionIds && new Set(liveSessionIds)
-      }
-    })
-  })
-  void import('../opencode/status-hooks/hook-service').then(
-    ({ openCodeHookService, openCode2HookService }) => {
-      openCodeHookService.configDirGc.schedule(listLiveDaemonPtyIds)
-      openCode2HookService.configDirGc.schedule(listLiveDaemonPtyIds)
-    }
-  )
-  const localPtyProviderStartupReady = options?.awaitLocalPtyProviderStartup?.()
-  const hydrateLocalPty = (): Promise<void> =>
-    import('../memory/hydrate-local-pty-registry').then(({ hydrateLocalPtyRegistryAtBoot }) =>
-      hydrateLocalPtyRegistryAtBoot(store)
-    )
-  if (localPtyProviderStartupReady) {
-    void localPtyProviderStartupReady.then(hydrateLocalPty).catch((error) => {
-      console.warn(
-        '[memory] Deferred pty-registry hydration skipped:',
-        error instanceof Error ? error.message : String(error)
-      )
-    })
+  const native = Boolean(desktopWindowId(mainWindow.webContents))
+  let delivery = nativeDeliveries.get(runtime)
+  if (native) {
+    delivery ??= new NativeDesktopPtyDelivery(runtime, () => store.getSettings())
+    nativeDeliveries.set(runtime, delivery)
+    delivery.add(mainWindow)
+    registerNativeWindowServiceHandlers(mainWindow, options?.onBeforeRendererReload)
   } else {
-    void hydrateLocalPty()
+    registerAppReloadHandler(mainWindow, options?.onBeforeRendererReload)
   }
-  const sshReady = registerSshHandlers(
-    store,
-    () => mainWindow,
-    runtime,
-    options?.hostInitialization
-  )
-  if (options?.deferSshInitialization) {
-    void sshReady.catch((error: unknown) =>
-      console.warn('[startup] SSH initialization failed:', error)
-    )
-  } else {
-    await sshReady
+  attachMainWindowWorktreeWatchers(store, mainWindow)
+  if (!native || !attachedNativeRuntimes.has(runtime)) {
+    // Window attachment is serialized, so a failed attach leaves the next window to retry.
+    await attachRuntimeServicesOnce(mainWindow, store, nativeSettings, runtime, delivery, {
+      getSelectedCodexHomePath,
+      prepareClaudeAuth,
+      options
+    })
+    if (native) {
+      attachedNativeRuntimes.add(runtime)
+    }
   }
   registerDroppedPathPreparation(mainWindow, async () => {
     const [{ ensureStructuredAgentSessionHostUnlessRefused }, { getAgentSessionAttachmentStore }] =
@@ -177,11 +82,11 @@ export async function attachMainWindowServices(
     )
     return getAgentSessionAttachmentStore()
   })
-  registerTccPromptNoticeHandlers(mainWindow)
-  scheduleMainWindowAutoUpdaterSetup(mainWindow, nativeSettings, {
-    ...options,
-    hasWorkingAgents: () => hasWorkingUpdateAgents(runtime.getAgentStatusSnapshotFn?.() ?? [])
-  })
+  if (!native) {
+    registerTccPromptNoticeHandlers(mainWindow)
+  } else {
+    mainWindow.on('focus', () => browserManager.selectNativeRenderer(mainWindow.webContents.id))
+  }
   registerRuntimeWindowLifecycle(mainWindow, runtime)
 
   installPluginDesktopFrameServices(mainWindow, store)
@@ -222,7 +127,9 @@ export async function attachMainWindowServices(
   mainWindow.webContents.on('did-navigate', () => browserManager.windowPageRows.clearTabMutes())
   mainWindow.on('closed', () => {
     // Drop guest registrations so stale tab/webContents IDs cannot survive close or hot reload.
-    browserManager.unregisterAll()
+    if (!native || listDesktopRenderers().length === 0) {
+      browserManager.unregisterAll()
+    }
   })
 }
 

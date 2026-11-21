@@ -26714,7 +26714,8 @@
       "botItemBack": "항목으로 돌아가기",
       "botItemPrevious": "이전 항목",
       "botItemNext": "다음 항목",
-      "pageSearch": "이 페이지 검색"
+      "pageSearch": "이 페이지 검색",
+      "windowNew": "새 창"
     },
     "group": {
       "global": "글로벌",
@@ -31542,5 +31543,11 @@
     "itemNeedsYou": "확인 필요",
     "accessContextExpires": "액세스 요청 · {{source}} · {{left}} 후 만료",
     "toDo": "할 일"
+  },
+  "multiWindow": {
+    "newWindow": "새 창",
+    "openInNewWindow": "새 창에서 열기",
+    "openFailed": "새 창을 열 수 없습니다",
+    "openFailedDetail": "이유: {{reason}}"
   }
 }

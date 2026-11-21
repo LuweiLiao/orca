@@ -27187,7 +27187,8 @@
       "botItemBack": "Retour aux éléments",
       "botItemPrevious": "Élément précédent",
       "botItemNext": "Élément suivant",
-      "pageSearch": "Rechercher dans cette page"
+      "pageSearch": "Rechercher dans cette page",
+      "windowNew": "Nouvelle fenêtre"
     },
     "group": {
       "global": "Global",
@@ -31676,5 +31677,11 @@
     "itemNeedsYou": "À traiter",
     "accessContextExpires": "Demande d’accès · {{source}} · Expire dans {{left}}",
     "toDo": "À faire"
+  },
+  "multiWindow": {
+    "newWindow": "Nouvelle fenêtre",
+    "openInNewWindow": "Ouvrir dans une nouvelle fenêtre",
+    "openFailed": "Impossible d’ouvrir une nouvelle fenêtre",
+    "openFailedDetail": "Raison : {{reason}}"
   }
 }
