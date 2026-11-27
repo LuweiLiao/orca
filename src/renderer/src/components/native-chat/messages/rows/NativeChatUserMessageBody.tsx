@@ -4,6 +4,7 @@ import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
 import { NativeChatTextAttachments } from '../../media/text/NativeChatTextAttachments'
 import { NativeChatUserMessageFold } from './NativeChatUserMessageFold'
+import { NativeChatReviewNotesText } from '../../review-notes/NativeChatReviewNotesText'
 
 export function NativeChatUserMessageBody({
   messageId,
@@ -37,14 +38,19 @@ export function NativeChatUserMessageBody({
         runtimeContext={runtimeContext}
         stagedScope={stagedScope}
         renderText={(text) => (
-          <NativeChatMarkdown
-            rowKey={messageId}
-            data-native-chat-find-entry={messageId}
-            content={text}
-            variant="document"
-            slackMentions={drawnMarkdown !== undefined}
-            className="text-sm"
-            renderCodeBlock={NativeChatCodeBlock}
+          <NativeChatReviewNotesText
+            text={text}
+            renderText={(prose) => (
+              <NativeChatMarkdown
+                rowKey={messageId}
+                data-native-chat-find-entry={messageId}
+                content={prose}
+                variant="document"
+                slackMentions={drawnMarkdown !== undefined}
+                className="text-sm"
+                renderCodeBlock={NativeChatCodeBlock}
+              />
+            )}
           />
         )}
       />
