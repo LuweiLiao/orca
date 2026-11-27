@@ -4,6 +4,11 @@ function isMarkdownComment(comment: Pick<DiffComment, 'source'>): boolean {
   return comment.source === 'markdown'
 }
 
+/** Line notes on any text file are stored as source 'markdown'; tell the agent which kind it is. */
+export function textNoteSourceLabel(filePath: string): string {
+  return /\.(md|mdx|markdown)$/i.test(filePath) ? 'Source: markdown' : 'Source: text'
+}
+
 // Keep the pasted review-note contract deterministic and quote-safe across clients/agents.
 export function formatDiffComment(c: DiffComment): string {
   const escaped = c.body
@@ -26,7 +31,7 @@ export function formatDiffComment(c: DiffComment): string {
   if (isMarkdownComment(c)) {
     return [
       `File: ${c.filePath}`,
-      'Source: markdown',
+      textNoteSourceLabel(c.filePath),
       locationLabel,
       // The empty line ends the quote; without it Markdown pulls the comment in.
       ...(excerpt ? ['Excerpt:', `${quoteMarkdownNoteExcerpt(excerpt)}\n`] : []),
