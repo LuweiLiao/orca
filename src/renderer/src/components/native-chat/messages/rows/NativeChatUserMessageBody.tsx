@@ -12,6 +12,7 @@ import {
 import { NativeChatUserMessageFold } from './NativeChatUserMessageFold'
 import { nativeChatAttachmentPaths } from '#shared/native-chat/attachments/native-chat-text-attachment-references'
 import { isAgentInlineImagePath } from '#shared/native-chat/input/composer/agent-inline-image-types'
+import { NativeChatReviewNotesText } from '../../review-notes/NativeChatReviewNotesText'
 
 // Path detection on a huge paste would cost a visible pause on every render.
 const MAX_PATH_LINK_TEXT_LENGTH = 16_000
@@ -101,16 +102,21 @@ export function NativeChatUserMessageBody({
           stagedScope={stagedScope}
           showFileType={false}
           renderText={(text) => (
-            <NativeChatMarkdown
-              rowKey={messageId}
-              data-native-chat-find-entry={messageId}
-              content={text}
-              imageCount={imageCount && text.includes('[Image #') ? imageCount : 0}
-              variant="document"
-              slackMentions={drawnMarkdown !== undefined}
-              className="text-sm"
-              renderCodeBlock={NativeChatCodeBlock}
-              linkifyFilePaths={text.length <= MAX_PATH_LINK_TEXT_LENGTH}
+            <NativeChatReviewNotesText
+              text={text}
+              renderText={(proseText) => (
+                <NativeChatMarkdown
+                  rowKey={messageId}
+                  data-native-chat-find-entry={messageId}
+                  content={proseText}
+                  imageCount={imageCount && proseText.includes('[Image #') ? imageCount : 0}
+                  variant="document"
+                  slackMentions={drawnMarkdown !== undefined}
+                  className="text-sm"
+                  renderCodeBlock={NativeChatCodeBlock}
+                  linkifyFilePaths={proseText.length <= MAX_PATH_LINK_TEXT_LENGTH}
+                />
+              )}
             />
           )}
         />
