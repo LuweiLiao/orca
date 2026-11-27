@@ -22,6 +22,8 @@ import {
   splitOrchestrationReferences
 } from '../../../../../../shared/native-chat-orchestration-reference'
 import { nativeChatOrchestrationAttributes } from '../../orchestration-cards/native-chat-orchestration-instruction'
+import { reviewNotesBlockToken } from '../../../../../../shared/file-review/review-notes-block'
+import { promptTextWithReviewNotes, REVIEW_NOTES_NODE } from './native-chat-prompt-review-notes'
 
 export const SKILL_NODE = 'nativeChatSkill'
 export const IMAGE_REFERENCE_NODE = 'nativeChatImageReference'
@@ -42,6 +44,9 @@ export function promptLeafString(
   }
   if (type === IMAGE_REFERENCE_NODE) {
     return imageReferenceToken(String(attrs?.attachmentId))
+  }
+  if (type === REVIEW_NOTES_NODE) {
+    return reviewNotesBlockToken({ count: Number(attrs?.count), body: String(attrs?.body) })
   }
   if (type === BOT_MENTION_NODE) {
     return botMentionText(attrs)
@@ -104,6 +109,10 @@ function promptLineContent(line: string): JSONContent[] {
 }
 
 export function promptTextContent(text: string): JSONContent {
+  return promptTextWithReviewNotes(text, promptLinesContent)
+}
+
+function promptLinesContent(text: string): JSONContent {
   return promptDocument(text, (line) =>
     // An assignment card or conversation link in restored or pasted text comes back as its pill.
     splitOrchestrationReferences(line).flatMap((assignment): JSONContent[] =>
