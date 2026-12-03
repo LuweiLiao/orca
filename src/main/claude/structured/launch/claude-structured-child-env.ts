@@ -32,6 +32,7 @@ function cloneDefinedEnv(env: NodeJS.ProcessEnv | Record<string, string>): Recor
 export type ClaudeCommandLookup = {
   pathEnv?: string | null
   homePath?: string
+  signal?: AbortSignal
   /** A launcher such as ccb that runs Claude for this chat; absent for native Claude. */
   launcher?: ClaudeLauncherAgent
 }
