@@ -232,7 +232,9 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
     if (this.activeUpdateSource === 'release') {
       autoUpdater.setFeedURL(
-        getGenericUpdateFeedOptions(`https://github.com/${MAIN_RELEASE_REPO}/releases/latest/download`)
+        getGenericUpdateFeedOptions(
+          `https://github.com/${MAIN_RELEASE_REPO}/releases/latest/download`
+        )
       )
     }
     if (this.autoUpdaterInitialized) {
