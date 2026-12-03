@@ -235,7 +235,7 @@ export function migrateWorktreeIdentity(
       oldWorktreeId,
       newWorktreeId,
       (view) => {
-        // SAFETY: the session migration reads every field optionally, so a partial view is safe.
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the session migration reads every field optionally, so a partial window view is safe.
         const session = view as WorkspaceSessionState
         const next = migrateWorkspaceSessionWorktreeIdentity(session, oldWorktreeId, newWorktreeId)
         if (next) {
