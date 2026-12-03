@@ -31,6 +31,8 @@ import { LINK_PREVIEW_METHODS } from './link-preview/link-preview'
 import { DIAGNOSTICS_METHODS } from './host-management/diagnostics'
 import { MANAGED_SERVER_METHODS } from './host-management/managed-server'
 import { AI_VAULT_METHODS } from './history/ai-vault'
+import { CONVERSATION_METHODS } from './history/conversation'
+import { PROJECT_FLOW_HISTORY_METHODS } from './project-flow-history'
 import { MANAGED_RUNTIME_INSTALL_METHODS } from './host-management/managed-runtime-install'
 import { AGENT_CLI_UPDATE_METHODS } from './host-management/agent-cli-update'
 import { SSH_METHODS } from './ssh/ssh'
@@ -106,6 +108,7 @@ const CORE_RPC_METHODS = [
   ...CONNECTOR_METHODS,
   ...CONNECTOR_SLACK_MIRROR_METHODS,
   ...AI_VAULT_METHODS,
+  ...CONVERSATION_METHODS,
   ...MANAGED_RUNTIME_INSTALL_METHODS,
   ...AGENT_CLI_UPDATE_METHODS,
   ...PAIRED_SERVER_ASKS_METHODS,
@@ -149,6 +152,7 @@ const SERVICE_RPC_METHODS = [
   ...COMPUTER_METHODS,
   ...AUTOMATIC_WORK_METHODS,
   ...SKILL_METHODS,
+  ...PROJECT_FLOW_HISTORY_METHODS,
   ...LINK_PREVIEW_METHODS,
   ...DIAGNOSTICS_METHODS,
   ...MANAGED_SERVER_METHODS,
