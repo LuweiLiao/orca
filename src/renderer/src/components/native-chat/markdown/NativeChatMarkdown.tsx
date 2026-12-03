@@ -4,6 +4,8 @@ import {
   withoutConversationReferenceInstructions
 } from '../../../../../shared/conversation-reference'
 import { NativeChatConversationReference } from '../NativeChatConversationReference'
+import { parseOrchestrationReferenceUri } from '../../../../../shared/native-chat-orchestration-reference'
+import { NativeChatOrchestrationProposal } from '../orchestration-cards/NativeChatOrchestrationProposal'
 import {
   Children,
   cloneElement,
@@ -87,6 +89,8 @@ type NativeChatMarkdownProps = Omit<
   streaming?: boolean
   /** The transcript row's identity, so reader choices inside the text outlive the row's mount. */
   rowKey?: string
+  /** A reply's proposed assignment cards offer to be added to the message box. */
+  orchestrationProposals?: boolean
   /** The content is a Slack message's drawn form: its mention links draw as mentions. */
   slackMentions?: boolean
   /** False keeps the fade's word elements (a held selection's) but animates nothing. */
@@ -220,7 +224,8 @@ function createNativeChatImageExtension(
   everyone: boolean,
   slackMentions: boolean,
   slackPeople: SlackPeople | null,
-  renderImages: boolean
+  renderImages: boolean,
+  orchestrationProposals = false
 ): CommentMarkdownExtension {
   const Anchor = createDocumentCommentMarkdownComponents(onLinkClick, undefined, renderImages).a
   const base = withFileDestinations(
@@ -248,6 +253,15 @@ function createNativeChatImageExtension(
           <NativeChatMarkdownImageFallback src={src} alt={alt} Anchor={Anchor} />
         ),
       a: (props) => {
+        const orchestration = props.href ? parseOrchestrationReferenceUri(props.href) : null
+        if (orchestration) {
+          return (
+            <NativeChatOrchestrationProposal
+              selection={orchestration}
+              actionable={orchestrationProposals}
+            />
+          )
+        }
         if (props.href && parseConversationReferenceUri(props.href)) {
           return (
             <NativeChatConversationReference
@@ -301,6 +315,7 @@ export function NativeChatMarkdown({
   streaming = false,
   growing = false,
   rowKey,
+  orchestrationProposals = false,
   content,
   variant,
   slackMentions = false,
@@ -326,16 +341,19 @@ export function NativeChatMarkdown({
             everyone,
             slackMentions,
             slackPeople,
-            renderImages
+            renderImages,
+            orchestrationProposals && !streaming
           )
         : withFileDestinations(visualExtension, mentionNames, everyone, slackMentions, slackPeople),
     [
       everyone,
       mentionNames,
       onLinkClick,
+      orchestrationProposals,
       renderImages,
       slackMentions,
       slackPeople,
+      streaming,
       variant,
       visualExtension
     ]
