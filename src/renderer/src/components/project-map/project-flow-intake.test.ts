@@ -55,8 +55,7 @@ describe('resolveProjectFlowEvent', () => {
   })
 
   it('places a worker the window no longer holds by the chat its host named', () => {
-    const paneOf = (sessionId: string) =>
-      chatPaneKey(sessionId)
+    const paneOf = (sessionId: string) => chatPaneKey(sessionId)
     const released: ProjectFlowEvent = {
       ...report('succeeded'),
       from: { kind: 'worker', dispatchId: 'gone', sessionId: 'worker-session' },
