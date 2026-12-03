@@ -1,7 +1,7 @@
-import { MAIN_RELEASE_REPO } from '../../../shared/updater/release-channel'
 import { net } from 'electron'
 import { parse } from 'yaml'
 import {
+  MAIN_RELEASE_REPO,
   getUpdateManifestNamesForPlatform,
   WINDOWS_ARM64_UPDATE_CHANNEL
 } from '../../../shared/updater/release-channel'
