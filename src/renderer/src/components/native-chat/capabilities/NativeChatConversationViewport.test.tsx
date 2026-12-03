@@ -9,8 +9,8 @@ import { NativeChatConversationViewport } from './NativeChatConversationViewport
 afterEach(cleanup)
 
 const items: NativeChatRailItem[] = [
-  { id: 'first', slotIndex: 0, text: 'First question', hasImages: false },
-  { id: 'second', slotIndex: 1, text: 'Second question', hasImages: false }
+  { id: 'first', slotIndex: 0, text: 'First question', hasImages: false, timestamp: null },
+  { id: 'second', slotIndex: 1, text: 'Second question', hasImages: false, timestamp: null }
 ]
 
 function draw() {
@@ -32,8 +32,9 @@ function draw() {
           },
           messages: [],
           rail: {
-            ticks: items,
             items,
+            loadedItems: items,
+            listMode: false,
             activeId: 'second',
             onActivate: () => {},
             visible: true,
@@ -50,11 +51,18 @@ function draw() {
         viewport={{
           scrollRef: createRef<HTMLDivElement>(),
           scrollerProps: {},
+          toolRunScroll: {
+            canAdjustToolRunScroll: () => false,
+            adjustToolRunScroll: () => {},
+            readerLeavesEnd: () => {}
+          },
           forwardedGesture: () => {},
           showJump: false,
           onJump: () => {}
         }}
         railRef={createRef<HTMLDivElement>()}
+        railKey="chat"
+        railListEnabled
         onRailWheel={() => {}}
         newRowsMarked={false}
         olderHistory={null}
