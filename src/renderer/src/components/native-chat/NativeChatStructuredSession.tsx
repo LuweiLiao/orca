@@ -291,6 +291,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                 key={transcriptResetCount}
                                 paneKey={paneKey}
                                 ref={submits.messageListRef}
+                                composerRef={composerShown && !hostHeld ? composerRef : null}
                                 session={session}
                                 journalItems={controller.journalItems}
                                 journalSubmissions={controller.submissions}
