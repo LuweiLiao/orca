@@ -17,6 +17,11 @@ import {
   conversationReferenceToken,
   splitConversationReferences
 } from '../../../../../../shared/conversation-reference'
+import {
+  ORCHESTRATION_REFERENCE_NODE,
+  splitOrchestrationReferences
+} from '../../../../../../shared/native-chat-orchestration-reference'
+import { nativeChatOrchestrationAttributes } from '../../orchestration-cards/native-chat-orchestration-instruction'
 
 export const SKILL_NODE = 'nativeChatSkill'
 export const IMAGE_REFERENCE_NODE = 'nativeChatImageReference'
@@ -100,21 +105,34 @@ function promptLineContent(line: string): JSONContent[] {
 
 export function promptTextContent(text: string): JSONContent {
   return promptDocument(text, (line) =>
-    // A conversation link in restored or pasted text comes back as its reference pill.
-    splitConversationReferences(line).flatMap((reference) =>
-      typeof reference === 'string'
-        ? promptLineContent(reference)
-        : [
+    // An assignment card or conversation link in restored or pasted text comes back as its pill.
+    splitOrchestrationReferences(line).flatMap((assignment): JSONContent[] =>
+      typeof assignment !== 'string'
+        ? [
             {
-              type: CONVERSATION_REFERENCE_NODE,
-              attrs: {
-                uri: reference.uri,
-                title: reference.title,
-                token: conversationReferenceToken(reference)
-              }
+              type: ORCHESTRATION_REFERENCE_NODE,
+              attrs: nativeChatOrchestrationAttributes(assignment)
             }
           ]
+        : conversationContent(assignment)
     )
+  )
+}
+
+function conversationContent(line: string): JSONContent[] {
+  return splitConversationReferences(line).flatMap((reference) =>
+    typeof reference === 'string'
+      ? promptLineContent(reference)
+      : [
+          {
+            type: CONVERSATION_REFERENCE_NODE,
+            attrs: {
+              uri: reference.uri,
+              title: reference.title,
+              token: conversationReferenceToken(reference)
+            }
+          }
+        ]
   )
 }
 
@@ -181,30 +199,6 @@ export function seedPromptSkillReferences(
       return pieces
     })
   }
-}
-
-/** The document side of withoutImageReference: each chip goes with one space after it. */
-export function withoutImageReferenceNodes(
-  document: JSONContent,
-  attachmentId: string
-): JSONContent {
-  const isChip = (node: JSONContent | undefined): boolean =>
-    node?.type === IMAGE_REFERENCE_NODE && node.attrs?.attachmentId === attachmentId
-  return document.content
-    ? {
-        ...document,
-        content: document.content.flatMap((node, index, nodes) => {
-          if (isChip(node)) {
-            return []
-          }
-          if (isChip(nodes[index - 1]) && node.type === 'text' && node.text?.startsWith(' ')) {
-            const text = node.text.slice(1)
-            return text ? [{ ...node, text }] : []
-          }
-          return [withoutImageReferenceNodes(node, attachmentId)]
-        })
-      }
-    : document
 }
 
 /** Applies an appended text change without replacing existing picked nodes. */
