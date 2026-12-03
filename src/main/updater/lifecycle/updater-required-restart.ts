@@ -63,9 +63,14 @@ export abstract class UpdaterRequiredRestart extends UpdaterRemoteStatus {
   }
 
   applyTeamPolicyBeforeQuit(): void {
-    // LLW: closing Orca never installs a downloaded update; the user chooses Restart to Update.
-    if (this.autoUpdater) {
-      this.autoUpdater.autoInstallOnAppQuit = false
+    if (this.autoUpdater && this.implicitInstallOnQuit) {
+      const version = this.getPendingInstallVersion()
+      this.autoUpdater.autoInstallOnAppQuit =
+        !this.isMacStagingDeferredToInstall() &&
+        !this.shouldDeferTeamMacStaging() &&
+        this.lastTeamDownload !== version &&
+        !this.isRequiredTeamUpdate(version) &&
+        this.allowsCurrentTeamUpdate(version)
     }
   }
 
