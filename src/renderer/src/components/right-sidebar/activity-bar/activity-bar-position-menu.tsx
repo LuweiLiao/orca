@@ -121,7 +121,8 @@ export function ActivityBarPositionMenu({
               onSelect={() => {
                 const neighbour = shown[shownIndex + 1] ?? shown[shownIndex - 1]
                 if (activeTab === selected.id) {
-                  if (neighbour) {
+                  // Git Graph opens an editor tab, never the panel.
+                  if (neighbour && neighbour.id !== 'git-graph') {
                     selectTab(neighbour.id)
                   }
                 }
