@@ -22,7 +22,7 @@ export function NativeChatConversationViewport({
   frame: FrameProps
   viewport: Omit<ComponentProps<typeof NativeChatTranscriptViewport>, 'overlays' | 'children'>
   /** Remounts the rail when the transcript it outlines changes. */
-  railKey: string
+  railKey: string | null
   railListEnabled: RailProps['listEnabled']
   newRowsMarked: boolean
   inSheet?: boolean
