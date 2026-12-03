@@ -86,8 +86,7 @@ export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
     const required = status.state === 'available' && this.isRequiredTeamUpdate(status.version)
     if (status.state === 'available' && this.autoUpdater && this.implicitInstallOnQuit) {
       this.macTeamDownloadDeferred = this.shouldDeferTeamMacStaging()
-      // LLW: closing Orca never installs a downloaded update; the user chooses Restart to Update.
-      this.autoUpdater.autoInstallOnAppQuit = false
+      this.autoUpdater.autoInstallOnAppQuit = !required && !this.macTeamDownloadDeferred
     }
     this.automaticDownloadOfferVersion =
       eligible && backgroundCheck && status.state === 'available' ? status.version : null

@@ -27,6 +27,7 @@ import type {
   RemoteServerUpdaterSnapshot,
   RemoteServerUpdateSupport
 } from '../../../shared/remote-runtime/host-catalog/remote-server-update'
+import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 import { createUpdaterDiagnosticLogger } from '../linux-package/linux-package-install-diagnostic'
 import { LinuxPackageRecoveryActions } from '../linux-package/updater-package-recovery'
 import type { UpdateNudgeStore } from '../nudges/update-nudge-campaign'
