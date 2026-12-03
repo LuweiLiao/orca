@@ -4,6 +4,7 @@ import {
   splitReviewNotesBlocks
 } from '../../../../../shared/file-review/review-notes-block'
 import { NativeChatReviewNotesPill } from './NativeChatReviewNotesPill'
+import { contentKeys } from './review-note-content-keys'
 
 /** A sent message with its review-notes block shown as the folded pill, the rest as usual. */
 export function NativeChatReviewNotesText({
@@ -17,15 +18,22 @@ export function NativeChatReviewNotesText({
   if (!parts.some((part) => typeof part !== 'string')) {
     return <>{renderText(text)}</>
   }
+  const keys = contentKeys(
+    parts.map((part) =>
+      typeof part === 'string'
+        ? `text:${part}`
+        : `notes:${reviewNotesBlockEntries(part).join('\n')}`
+    )
+  )
   return (
     <>
       {parts.map((part, index) =>
         typeof part === 'string' ? (
           part.trim() ? (
-            <div key={index}>{renderText(part.trim())}</div>
+            <div key={keys[index]}>{renderText(part.trim())}</div>
           ) : null
         ) : (
-          <div key={index} className="py-0.5">
+          <div key={keys[index]} className="py-0.5">
             <NativeChatReviewNotesPill entries={reviewNotesBlockEntries(part)} />
           </div>
         )
