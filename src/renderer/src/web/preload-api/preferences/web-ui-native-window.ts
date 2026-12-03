@@ -43,6 +43,9 @@ export function createWebUiNativeWindowApi() {
     cancelWindowClose: () => {},
     notifyWindowRevealed: () => {},
     // Why: only the desktop main process can open a window; a browser tab has none.
-    openRuntimeClientWindow: async () => ({ ok: false as const, reason: 'unsupported_in_web_client' })
+    openRuntimeClientWindow: async () => ({
+      ok: false as const,
+      reason: 'unsupported_in_web_client'
+    })
   } satisfies Partial<PreloadApi['ui']>
 }
