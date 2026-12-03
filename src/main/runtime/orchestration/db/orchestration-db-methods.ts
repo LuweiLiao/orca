@@ -1,4 +1,3 @@
-import type { AgentDelegationGrantStoreMethods } from './delegation-grants/agent-delegation-grant-store'
 import type { ProjectFlowLogStoreMethods } from './project-flow/project-flow-log-store'
 import type { AttemptObservationStoreMethods } from './attempt-observation-store'
 import type { BotGroupStoreDbMethods } from './bot-groups/bot-group-store-db'
@@ -79,7 +78,6 @@ export type OrchestrationDbMethods = AttemptObservationStoreMethods &
   BotRunResendMethods &
   MailWakeAttemptStoreMethods &
   BotRequestOutcomeMethods &
-  AgentDelegationGrantStoreMethods &
   ProjectFlowLogStoreMethods &
   CreateTablesMethods &
   SchemaMigrateMethods &
