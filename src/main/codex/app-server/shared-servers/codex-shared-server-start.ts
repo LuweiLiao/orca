@@ -134,6 +134,7 @@ export async function startCodexSharedServer(
   try {
     server.initializeResult = await initializeCodexAppServerConnection(
       connection,
+      server.spec.launch.command,
       INITIALIZE_TIMEOUT_MS
     )
     initialized = true
