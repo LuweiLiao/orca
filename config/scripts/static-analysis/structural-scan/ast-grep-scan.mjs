@@ -25,24 +25,34 @@ export function scanAstGrep(root, { filter, minSeverity, paths = AST_GREP_SCAN_P
   if (minSeverity) {
     args.push('--min-severity', minSeverity)
   }
-  const result = spawnSync(resolveAstGrepBinary(), [...args, '--', ...paths], {
-    cwd: root,
-    encoding: 'utf8',
-    maxBuffer: 256 * 1024 * 1024,
-    windowsHide: true
-  })
-  if (result.error) {
-    throw result.error
+  const binary = resolveAstGrepBinary()
+  const matches = []
+  // Windows caps a command line near 32K characters; a large diff's paths must go in batches.
+  for (let start = 0; start < paths.length; start += AST_GREP_PATH_BATCH_SIZE) {
+    const batch = paths.slice(start, start + AST_GREP_PATH_BATCH_SIZE)
+    const result = spawnSync(binary, [...args, '--', ...batch], {
+      cwd: root,
+      encoding: 'utf8',
+      maxBuffer: 256 * 1024 * 1024,
+      windowsHide: true
+    })
+    if (result.error) {
+      throw result.error
+    }
+    if (result.status !== 0 && result.status !== 1) {
+      process.stderr.write(result.stderr)
+      throw new Error(`ast-grep scan failed with exit code ${result.status}.`)
+    }
+    for (const line of result.stdout.split('\n')) {
+      if (line.trim()) {
+        matches.push(JSON.parse(line))
+      }
+    }
   }
-  if (result.status !== 0 && result.status !== 1) {
-    process.stderr.write(result.stderr)
-    throw new Error(`ast-grep scan failed with exit code ${result.status}.`)
-  }
-  return result.stdout
-    .split('\n')
-    .filter((line) => line.trim())
-    .map((line) => JSON.parse(line))
+  return matches
 }
+
+const AST_GREP_PATH_BATCH_SIZE = 150
 
 /** Per-language twins share one rule id with a `-tsx` suffix; report them as one rule. */
 export function baseRuleId(ruleId) {
