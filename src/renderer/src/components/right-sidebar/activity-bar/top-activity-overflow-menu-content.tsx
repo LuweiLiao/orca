@@ -13,7 +13,8 @@ import { ActivityBarPositionMenu } from './activity-bar-position-menu'
 import {
   ACTIVITY_BAR_STATUS_DOT_COLOR,
   openKeyboardContextMenu,
-  type ActivityBarItem
+  type ActivityBarItem,
+  type RightSidebarActivityId
 } from './activity-bar-buttons'
 import { activityItemAriaLabel, activityItemStatus } from './activity-bar-item-names'
 
@@ -22,7 +23,7 @@ type CheckStatus = CoarseCheckStatus | 'cancelled'
 export type TopActivityOverflowMenuContentProps = {
   items: ActivityBarItem[]
   activeTab: ActiveRightSidebarTab
-  onSelect: (tab: ActiveRightSidebarTab, fromKeyboard: boolean) => void
+  onSelect: (tab: RightSidebarActivityId, fromKeyboard: boolean) => void
   checksStatus?: CheckStatus | null
   arrangementItems: ActivityBarItem[]
   activityBarPosition: ActivityBarPosition

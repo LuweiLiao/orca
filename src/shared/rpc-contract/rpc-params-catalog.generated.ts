@@ -56,6 +56,11 @@ import {
   DesktopBrowserBridgeSetUnroutedStatusParams
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
 import {
+  ConversationReferenceCreateParams,
+  ConversationReferenceReadParams,
+  ConversationReferenceRetargetParams
+} from '../conversation-reference'
+import {
   MobileWebBundleChunkParamsSchema,
   MobileWebBundlePackStreamCancelParamsSchema,
   MobileWebBundlePackStreamParamsSchema
@@ -1998,6 +2003,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'connector.slackMirror.set': ConnectorSlackMirrorSet,
   'connector.slackMirror.status': ConnectorSlackMirrorStatus,
   'connector.wakeReplyPlace': ConnectorWakeReplyPlace,
+  'conversation.createReference': ConversationReferenceCreateParams,
+  'conversation.read': ConversationReferenceReadParams,
+  'conversation.retargetReference': ConversationReferenceRetargetParams,
   'customAcpAgent.launch': CustomAcpAgentLaunch,
   'customCliAgent.launch': CustomCliAgentLaunch,
   'desktop.openMobilePairing': DesktopOpenMobilePairingParamsSchema,
