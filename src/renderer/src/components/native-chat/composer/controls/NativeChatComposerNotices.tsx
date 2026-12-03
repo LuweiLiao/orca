@@ -2,6 +2,7 @@ import {
   AlertCircle,
   EyeOff,
   Gauge,
+  ListTree,
   MonitorUp,
   Paperclip,
   ServerOff,
@@ -111,12 +112,14 @@ function NoticeRow({ notice }: { notice: NativeChatComposerNotice }): React.JSX.
           ? EyeOff
           : notice.kind === 'context'
             ? Gauge
-          : isError
-            ? AlertCircle
-            : notice.kind === 'move'
-              ? MonitorUp
-              : Paperclip
-  const dismissLabel = t('components.native-chat.notices.dismiss', 'Dismiss')
+            : notice.kind === 'delegation'
+              ? ListTree
+              : isError
+                ? AlertCircle
+                : notice.kind === 'move'
+                  ? MonitorUp
+                  : Paperclip
+  const dismissLabel = notice.dismissLabel ?? t('components.native-chat.notices.dismiss', 'Dismiss')
   return (
     <li data-notice-kind={notice.kind} className={cn(isError && 'bg-destructive/5')}>
       <div className="flex items-start gap-2 px-2.5 py-1.5">

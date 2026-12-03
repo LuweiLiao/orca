@@ -50,6 +50,8 @@ import {
 import { prepareNativeChatAnnotatedMessage } from '../../annotations/native-chat-annotation-delivery'
 import { withConversationReferenceInstructions } from '../../../../../../shared/conversation-reference'
 import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
+import { promptOrchestrationCards } from '../../orchestration-cards/native-chat-prompt-orchestration-cards'
+import { withNativeChatTextDelegation } from '../../orchestration-cards/native-chat-text-delegation-store'
 
 /** How a terminal chat delivers a send: slash-like text alone is typed as a command; anything with images is a message. */
 function nativeChatPtySendRoute(
@@ -133,6 +135,7 @@ export function useNativeChatPtyComposerSend(args: {
         return false
       }
       const submitted = readNativeChatComposerDraft(args.draftScopeKey)
+      const typed = text
       text = retry
         ? resolveNativeChatPastedText(args.draftScopeKey, text)
         : serializeNativeChatAgentReferences(text, submitted.document, submitted.pastedTextFiles)
@@ -145,6 +148,13 @@ export function useNativeChatPtyComposerSend(args: {
           : null
       if (reply) {
         text = withNativeChatReplyContext(text, reply, formatAgentTypeLabel(args.agent))
+      }
+      // A retry resends its own text; only a fresh message gets cards for its typed request.
+      if (!retry && classification === 'chat') {
+        text = withNativeChatTextDelegation(args.draftScopeKey, typed, {
+          text,
+          holdsCards: promptOrchestrationCards(submitted.document).length > 0
+        })
       }
       // A retry resends its own text; annotations ride only the composer's first send of a message.
       const annotated =

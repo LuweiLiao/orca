@@ -36,6 +36,8 @@ import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-ke
 import { useNativeChatDockJoinedCard } from '../../pane/dock/native-chat-dock-joined-card'
 import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
 import { useConversationReferenceDrop } from '../../use-conversation-reference-drop'
+import { useNativeChatTextDelegationNotice } from '../../orchestration-cards/native-chat-text-delegation-notice'
+import { NativeChatOrchestrationContext } from '../../orchestration-cards/native-chat-orchestration-context'
 
 function noop(): void {}
 
@@ -142,7 +144,10 @@ export function NativeChatComposerField({
   agent,
   launchPrompt,
   workspaceFooter,
-  sideChat
+  sideChat,
+  terminalTabId,
+  structuredTransport,
+  onInsertOrchestrationInstruction
 }: NativeChatComposerFieldProps): React.JSX.Element {
   const t = useTranslate()
   // Save is disabled and so never focused: the box names why too, so Enter doing nothing is explained.
@@ -150,6 +155,19 @@ export function NativeChatComposerField({
   const saveReason = editSession && sendButtonDisabled ? editSession.saveBlockedReason : undefined
   const annotationComposer = useNativeChatAnnotationComposer()
   const draftNotSaved = useNativeChatComposerDraftUnsaved(draftScopeKey)
+  // Where the picker can add cards, the person may also name the agents in words.
+  const insertOrchestration = goalMode?.active ? undefined : onInsertOrchestrationInstruction
+  const delegationNotice = useNativeChatTextDelegationNotice({
+    draftScopeKey,
+    draft,
+    terminalTabId: terminalTabId ?? '',
+    structuredTransport,
+    enabled: Boolean(terminalTabId && insertOrchestration) && !disabled
+  })
+  const orchestrationContext = useMemo(
+    () => (terminalTabId ? { terminalTabId, structuredTransport } : null),
+    [terminalTabId, structuredTransport]
+  )
   // A conversation dragged from history or the sidebar lands here as a reference pill.
   const conversationDrop = useConversationReferenceDrop({
     scope: draftScopeKey,
@@ -300,7 +318,7 @@ export function NativeChatComposerField({
           />
           {docked ? <NativeChatEscapeStopToast shown={escapeStopArmed} /> : null}
           <NativeChatComposerNotices
-            notices={notices.map((notice) =>
+            notices={(delegationNotice ? [...notices, delegationNotice] : notices).map((notice) =>
               // A dismissed row takes its focused × with it; the message box gets focus back.
               notice.onDismiss
                 ? {
@@ -369,6 +387,7 @@ export function NativeChatComposerField({
               ))}
             </ComposerAttachmentRow>
             <div className={oneRow ? 'flex items-start' : undefined}>
+              <NativeChatOrchestrationContext.Provider value={orchestrationContext}>
               <div className={cn('group/suggestion relative', oneRow && 'min-w-0 flex-1')}>
                 <NativeChatPromptEditor
                   scopeKey={draftScopeKey}
@@ -453,6 +472,7 @@ export function NativeChatComposerField({
                   />
                 ) : null}
               </div>
+              </NativeChatOrchestrationContext.Provider>
               <div className={oneRow ? 'shrink-0' : 'flex flex-wrap items-center gap-2 pt-0.5'}>
                 <NativeChatComposerActions
                   editSession={editSession}
@@ -487,6 +507,9 @@ export function NativeChatComposerField({
                   focusComposer={focusComposer}
                   onExitGoalMode={goalMode?.active ? exitGoalMode : undefined}
                   launchPrompt={launchPrompt?.toolbar ?? launch}
+                  terminalTabId={terminalTabId}
+                  structuredTransport={structuredTransport}
+                  onInsertOrchestrationInstruction={insertOrchestration}
                   {...(agent ? { agent } : {})}
                 />
               </div>

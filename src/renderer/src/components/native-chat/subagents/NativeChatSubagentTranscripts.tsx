@@ -13,6 +13,7 @@ import {
 } from '#shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import { NativeChatMessageList } from '../NativeChatMessageList'
 import { NativeChatHostClockOffsetContext } from '../conversation/turns/native-chat-host-clock-context'
+import { NativeChatOrchestrationProposalProvider } from '../orchestration-cards/NativeChatOrchestrationProposal'
 import { NativeChatSideChatForkPointContext } from '../messages/actions/native-chat-fork-context'
 import { NativeChatSlackPeopleContext } from '../native-chat-markdown-mentions'
 import { focusNativeChatPromptCard } from '@/lib/text-input/focus/use-native-chat-prompt-card-focus'
@@ -87,6 +88,7 @@ export function NativeChatSubagentTranscripts({
   workflowAgents,
   hostClockOffsetMs = 0,
   askers,
+  composerRef = null,
   ...props
 }: React.ComponentProps<typeof NativeChatMessageList> & {
   /** The chat's status pane key, which also names it to the sidebar's subagent rows. */
@@ -99,6 +101,8 @@ export function NativeChatSubagentTranscripts({
   /** Client minus host clock, for the rows' running times; a workflow agent's bring their own. */
   hostClockOffsetMs?: number
   askers?: AgentSessionHistoryPage['askers']
+  /** Where a proposed assignment card's Add puts it; null while nothing can take one. */
+  composerRef?: React.ComponentProps<typeof NativeChatOrchestrationProposalProvider>['composerRef']
 }): React.JSX.Element {
   const mcpAppChat = useNativeChatMcpAppChat(
     transport,
@@ -210,6 +214,10 @@ export function NativeChatSubagentTranscripts({
           {/* A sheet opened over an open image viewer takes the focus the viewer gives up. */}
           <NativeChatGalleryCoveredFocusContext value={sheetView}>
             <NativeChatHostClockOffsetContext value={hostClockOffsetMs}>
+              <NativeChatOrchestrationProposalProvider
+                composerRef={composerRef}
+                available={composerRef !== null}
+              >
               <NativeChatMessageList
                 {...props}
                 session={mainSession}
@@ -217,6 +225,7 @@ export function NativeChatSubagentTranscripts({
                 isVisible={isVisible && shown === null}
                 subagentView={main}
               />
+              </NativeChatOrchestrationProposalProvider>
             </NativeChatHostClockOffsetContext>
           </NativeChatGalleryCoveredFocusContext>
         </NativeChatSlackPeopleContext>

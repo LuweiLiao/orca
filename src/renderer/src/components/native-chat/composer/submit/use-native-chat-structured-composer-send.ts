@@ -20,6 +20,8 @@ import {
 } from '../editor/native-chat-prompt-document'
 import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
 import type { ImeDeferredSubmission } from '../editor/use-deferred-ime-clear'
+import { promptOrchestrationCards } from '../../orchestration-cards/native-chat-prompt-orchestration-cards'
+import { withNativeChatTextDelegation } from '../../orchestration-cards/native-chat-text-delegation-store'
 import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
 import { withConversationReferenceInstructions } from '../../../../../../shared/conversation-reference'
 import {
@@ -274,14 +276,21 @@ export function useNativeChatStructuredComposerSend({
       if (interactionPrefix) {
         pendingModeScopeRef.current = draftScopeKey
       }
+      // Cards the composer showed for exactly the words they typed, unless it already holds some.
+      const messageText = hostCommand
+        ? text
+        : withNativeChatTextDelegation(draftScopeKey, submittedText, {
+            text,
+            holdsCards: promptOrchestrationCards(submission.draft?.document).length > 0
+          })
       // Annotations travel under the message; a returned message hands them back to the review.
       const annotated = hostCommand
         ? null
-        : prepareNativeChatAnnotatedMessage(annotationScopeKey, text)
+        : prepareNativeChatAnnotatedMessage(annotationScopeKey, messageText)
       const annotationHooks = nativeChatAnnotationSendHooks(annotated)
       return dispatchNativeChatStructuredComposerText(
         structuredTransport,
-        withConversationReferenceInstructions(annotated?.text ?? text),
+        withConversationReferenceInstructions(annotated?.text ?? messageText),
         attachments,
         promptSkillRefs(submission.draft?.document),
         {
