@@ -1,7 +1,4 @@
-import {
-  structuredAgentSessionPaneKey,
-  structuredAgentSessionTabId
-} from '../../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '../../../../shared/agent-session/view/chat-pane-address'
 import type {
   ProjectFlowEndpoint,
   ProjectFlowEvent,
@@ -22,7 +19,7 @@ const MAX_HELD = 32
 
 function sessionPaneKey(sessionId: string | undefined): string | null {
   return sessionId
-    ? structuredAgentSessionPaneKey(structuredAgentSessionTabId(sessionId), sessionId)
+    ? chatPaneKey(sessionId)
     : null
 }
 

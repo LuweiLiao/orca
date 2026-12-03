@@ -76,7 +76,11 @@ export async function startCodexSharedServer(
     server.keep.serverStartTimeMs = (await readProcessStartTimeMs(connection.pid)) ?? undefined
   }
   try {
-    await initializeCodexAppServerConnection(connection, INITIALIZE_TIMEOUT_MS)
+    await initializeCodexAppServerConnection(
+      connection,
+      server.spec.launch.command,
+      INITIALIZE_TIMEOUT_MS
+    )
   } catch (error) {
     // A server that never initialized serves nobody; the next chat gets a fresh one.
     server.draining = true

@@ -147,7 +147,7 @@ export async function createStructuredWorkerSession(args: {
   let created: Awaited<ReturnType<typeof createStructuredAgentSessionForWorktree>> | undefined
   try {
     const { agent, launcherOptions } = structuredLaunchProviderFor(args.agent)
-    const options = launcherOptions ? { ...args.options, ...launcherOptions } : args.options
+    const createOptions = launcherOptions ? { ...args.options, ...launcherOptions } : args.options
     created = await createStructuredAgentSessionForWorktree({
       runtime: args.runtime,
       ensureHost: async () => {
@@ -165,7 +165,7 @@ export async function createStructuredWorkerSession(args: {
       worktree: `id:${args.worktreeId}`,
       agent,
       // Absent, the host seeds the user's saved selection — the same fallback a chat gets.
-      ...(options ? { options } : {}),
+      ...(createOptions ? { options: createOptions } : {}),
       // A named model replaces the saved selection so another model's options cannot ride along.
       ...(args.options?.model ? { optionsMode: 'replace-model-selection' as const } : {}),
       // Dispatching a worker is background work; it must not pull the surface away from the user.
