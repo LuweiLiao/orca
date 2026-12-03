@@ -26,6 +26,16 @@ When you report your effort, take it from the dispatch's `--effort` or your proc
 argv, not from a numeric `reasoning_effort`: that number is not on a 0–100 scale
 (claude-opus-5-5: low=5, medium=10, high=15, xhigh=40).
 
+## Assignment cards
+
+A message can carry Orca assignment cards: Markdown links to
+`orca-orchestration://assignment/v1?data=<URL-encoded JSON>`. The JSON has `agent`,
+`label`, `count`, `task`, and optional `model: { id, label }` and `effort`. A card
+from the user asks for `count` Orca workers of that agent for that task: start them
+with `worker-start --agent <agent>`, adding `--model` and `--effort` when the card
+has them. To suggest workers, you may reply with cards in this format; the user can
+add them to the message box and send them.
+
 ## Recipe
 
 `ORCA` stands for the executable you used to run `skills get`; type it in its
