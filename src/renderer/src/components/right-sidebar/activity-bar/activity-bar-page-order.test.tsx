@@ -15,8 +15,9 @@ const explorer: ActivityBarItem = {
   shortcut: ''
 }
 const checks: ActivityBarItem = { id: 'checks', title: 'Checks', icon: () => null, shortcut: '' }
+const PLUGIN_TAB = 'plugin:test/panel' as const
 const plugin: ActivityBarItem = {
-  id: 'plugin:test/panel',
+  id: PLUGIN_TAB,
   pluginKey: 'test',
   title: 'Plugin',
   icon: () => null,
@@ -161,7 +162,7 @@ it('shows an active More trigger while a hidden active plugin tab sits under it'
       visibleItems: [explorer, checks],
       overflowItems: [],
       hiddenActiveItem: plugin,
-      effectiveTab: plugin.id
+      effectiveTab: PLUGIN_TAB
     })
   )
   const trigger = document.querySelector<HTMLElement>('[data-activity-overflow-trigger]')
@@ -183,13 +184,13 @@ function HideAwareBar({ visibleItems, ...props }: BarProps & { visibleItems: Act
 }
 
 it('focuses the More trigger when hiding a plugin whose neighbour is under More', async () => {
-  useAppStore.setState({ rightSidebarEffectiveTab: plugin.id })
+  useAppStore.setState({ rightSidebarEffectiveTab: PLUGIN_TAB })
   render(
     <HideAwareBar
       isBotPage={false}
       visibleItems={[explorer, plugin]}
       overflowItems={[checks]}
-      effectiveTab={plugin.id}
+      effectiveTab={PLUGIN_TAB}
       arrangementItems={[explorer, plugin, checks]}
     />
   )
