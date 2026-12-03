@@ -415,7 +415,11 @@ export function NativeChatMessageList({
                 window={transcriptWindow}
                 newRowsMarker={newRows.marker}
               />
-              <NativeChatTranscriptTail liveLine={liveLine} tailRow={tailRow} context={rowContext} />
+              <NativeChatTranscriptTail
+                liveLine={liveLine}
+                tailRow={tailRow}
+                context={rowContext}
+              />
               <NativeChatWaitingTranscriptItems slots={waitingSlots} context={rowContext} />
             </NativeChatTranscriptColumn>
           </NativeChatConversationViewport>
