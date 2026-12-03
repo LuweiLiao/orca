@@ -1,4 +1,3 @@
-import type { AgentDelegationGrantStoreMethods } from './delegation-grants/agent-delegation-grant-store'
 import type { ProjectFlowLogStoreMethods } from './project-flow/project-flow-log-store'
 import type { AttemptObservationStoreMethods } from './attempt-observation-store'
 import type { CoordinatorRunStoreMethods } from './coordinator-runs/coordinator-run-store'
@@ -57,7 +56,6 @@ import type { WorkerTerminalResourceStoreMethods } from './worker-terminal/worke
 import type { WorkerTerminalTransferMethods } from './worker-terminal/worker-terminal-transfer'
 
 export type OrchestrationDbMethods = AttemptObservationStoreMethods &
-  AgentDelegationGrantStoreMethods &
   ProjectFlowLogStoreMethods &
   LifecycleTransitionMethods &
   LegacyCompatibilityPrincipalsMethods &

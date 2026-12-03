@@ -11,6 +11,7 @@ import {
   rowsBesideStreamedText
 } from '../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import { NativeChatMessageList } from '../NativeChatMessageList'
+import { NativeChatOrchestrationProposalProvider } from '../orchestration-cards/NativeChatOrchestrationProposal'
 import { NativeChatSideChatForkPointContext } from '../messages/actions/native-chat-fork-context'
 import { NativeChatSlackPeopleContext } from '../native-chat-markdown-mentions'
 import { focusNativeChatPromptCard } from '../prompts/use-native-chat-prompt-card-focus'
@@ -83,6 +84,7 @@ export function NativeChatSubagentTranscripts({
   find,
   transport,
   workflowAgents,
+  composerRef = null,
   ...props
 }: React.ComponentProps<typeof NativeChatMessageList> & {
   /** The chat's status pane key, which also names it to the sidebar's subagent rows. */
@@ -92,6 +94,8 @@ export function NativeChatSubagentTranscripts({
   transport?: NativeChatStructuredComposerTransport
   /** Absent where the chat's host runs no workflows of its own (a terminal chat). */
   workflowAgents?: NativeChatWorkflowAgentSource
+  /** Where a proposed assignment card's Add puts it; null while nothing can take one. */
+  composerRef?: React.ComponentProps<typeof NativeChatOrchestrationProposalProvider>['composerRef']
 }): React.JSX.Element {
   const mcpAppChat = useNativeChatMcpAppChat(
     transport,
@@ -194,13 +198,18 @@ export function NativeChatSubagentTranscripts({
         <NativeChatSlackPeopleContext value={slackPeople}>
           {/* A sheet opened over an open image viewer takes the focus the viewer gives up. */}
           <NativeChatGalleryCoveredFocusContext value={sheetView}>
-            <NativeChatMessageList
-              {...props}
-              session={mainSession}
-              journalItems={mainItems}
-              isVisible={isVisible && shown === null}
-              subagentView={main}
-            />
+            <NativeChatOrchestrationProposalProvider
+              composerRef={composerRef}
+              available={composerRef !== null}
+            >
+              <NativeChatMessageList
+                {...props}
+                session={mainSession}
+                journalItems={mainItems}
+                isVisible={isVisible && shown === null}
+                subagentView={main}
+              />
+            </NativeChatOrchestrationProposalProvider>
           </NativeChatGalleryCoveredFocusContext>
         </NativeChatSlackPeopleContext>
       </div>

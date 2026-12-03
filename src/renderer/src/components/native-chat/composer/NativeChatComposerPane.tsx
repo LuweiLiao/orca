@@ -31,6 +31,8 @@ import { useNativeChatComposerSubmit } from './submit/use-native-chat-composer-s
 import { useNativeChatComposerCommandPicker } from './pickers/use-native-chat-composer-command-picker'
 import { useUploadNotices as useUp } from '../attachments/uploads/native-chat-upload-refusal-copy'
 import type * as C from './native-chat-composer-types'
+import { nativeChatComposerTargetKey } from './submit/native-chat-composer-target'
+import { useNativeChatOrchestrationInsert } from '../orchestration-cards/use-native-chat-orchestration-insert'
 
 type ComposerHandle = C.NativeChatComposerHandle
 
@@ -93,6 +95,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       draft
     )
     const { textareaRef } = useNativeChatComposerAppMenuSelection(imeEnterGesture.isComposing)
+    const insertOrchestration = useNativeChatOrchestrationInsert(textareaRef, setCaret)
     const recall = useNativeChatComposerRecall({
       draft,
       source: recallSource,
@@ -187,13 +190,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       setDraft,
       setCaret,
       setActiveSuggestion,
-      targetKey: JSON.stringify([
-        paneKey,
-        targetPtyId,
-        structuredTransport?.sessionId,
-        structuredTransport?.worktreeId,
-        structuredTransport?.runtimeEnvironmentId
-      ]),
+      targetKey: nativeChatComposerTargetKey(paneKey, targetPtyId, structuredTransport),
       agent,
       disabled,
       resolveAttachmentOwner: fileDrops.resolveAttachmentOwner,
@@ -416,6 +413,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             sessionOptionsPickerRequest={structuredTransport?.optionPickerRequest ?? null}
             harnessSwitch={structuredTransport?.harnessSwitch ?? null}
             {...{ agent, launchPrompt, workspaceFooter, imageAttachments, contextUsage }}
+            {...{ terminalTabId, structuredTransport }}
+            onInsertOrchestrationInstruction={insertOrchestration}
             {...fieldOverrides}
           />
         </NativeChatComposerRoomProvider>
