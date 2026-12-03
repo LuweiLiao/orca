@@ -28,7 +28,7 @@ export function NativeChatConversationViewport({
   > & { scrollRef: RailProps['scrollRef'] }
   railRef: RailProps['railRef']
   /** Remounts the rail when the transcript it outlines changes. */
-  railKey: string
+  railKey: string | null
   railListEnabled: RailProps['listEnabled']
   onRailWheel: RailProps['onReaderScroll']
   newRowsMarked: boolean
