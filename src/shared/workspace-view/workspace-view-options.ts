@@ -1,7 +1,7 @@
-import type { WorktreeAgentOrder } from '../ui-chrome/ui-chrome-types'
 import type { PersistedUIState } from '../orca-profiles/persisted-ui-state-types'
 import type {
   AgentActivityDisplayMode,
+  WorktreeAgentOrder,
   ProjectOrderBy,
   WorktreeCardProperty
 } from '../ui-chrome/ui-chrome-types'
