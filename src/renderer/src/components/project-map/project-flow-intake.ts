@@ -18,9 +18,7 @@ const HOLD_MS = 2_000
 const MAX_HELD = 32
 
 function sessionPaneKey(sessionId: string | undefined): string | null {
-  return sessionId
-    ? chatPaneKey(sessionId)
-    : null
+  return sessionId ? chatPaneKey(sessionId) : null
 }
 
 function resolveEndpoint(endpoint: ProjectFlowEndpoint, lookup: FlowLookup): string | null {
