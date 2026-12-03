@@ -463,7 +463,20 @@ function isSuppressedDiagnostic(diagnostic, root) {
   return files?.has(normalizedDiagnosticPath(root, diagnostic.filename)) ?? false
 }
 
+// Windows caps a command line near 32K characters; a large diff's paths must go in batches.
+const OXLINT_SCAN_BATCH_SIZE = 150
+
 function runOxlintScan(root, scan, files, cwd = root, env = process.env) {
+  const diagnostics = []
+  for (let start = 0; start < files.length; start += OXLINT_SCAN_BATCH_SIZE) {
+    diagnostics.push(
+      ...runOxlintScanBatch(root, scan, files.slice(start, start + OXLINT_SCAN_BATCH_SIZE), cwd, env)
+    )
+  }
+  return diagnostics
+}
+
+function runOxlintScanBatch(root, scan, files, cwd = root, env = process.env) {
   const { command, prefixArgs } = resolveOxlintInvocation(root)
   const result = spawnSync(
     command,
