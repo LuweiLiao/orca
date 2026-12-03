@@ -37,7 +37,7 @@ export function useProjectMapMessageSearch(
     AI_VAULT_AGENTS,
     within,
     ALL_EXECUTION_HOSTS_SCOPE,
-    'relevance'
+    { sort: 'relevance', submitted: true }
   )
   const found = useMemo(
     () => projectMapMessageHits(graph, search.response, search.hits),
