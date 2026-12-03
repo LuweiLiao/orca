@@ -38,8 +38,12 @@ export type NativeChatComposerNotice = NativeChatComposerNoticeContent & {
   details?: string
   /** The failure this notice says, so an Antigravity sign-in problem offers its way around. */
   failure?: { block: NativeChatTextBlock; agentName: string }
+  /** What the × does, when more than hiding the row. */
+  dismissLabel?: string
 } & (
-    | { kind: 'error' | 'attachment' | 'device' | 'hidden-characters' | 'move' | 'context' }
+    | {
+        kind: 'error' | 'attachment' | 'device' | 'hidden-characters' | 'move' | 'context' | 'delegation'
+      }
     | { kind: 'host'; tone: 'warning' | 'muted' }
   )
 
