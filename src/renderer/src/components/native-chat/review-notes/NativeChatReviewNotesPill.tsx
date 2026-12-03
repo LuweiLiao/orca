@@ -5,6 +5,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { nativeChatAnnotationCopy } from '../annotations/native-chat-annotation-copy'
 import { reviewNoteSummary } from './review-note-summary'
+import { contentKeys } from './review-note-content-keys'
+import { cn } from '@/lib/class-names'
 
 /**
  * Review notes from documents folded into one "N notes" pill; it opens to list each note, which
@@ -23,24 +25,33 @@ export function NativeChatReviewNotesPill({
   const [open, setOpen] = useState(false)
   const copy = nativeChatAnnotationCopy()
   const label = copy.count(entries.length)
+  const entryKeys = contentKeys(entries)
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="secondary"
-          size="xs"
-          data-native-chat-review-notes={entries.length}
-          data-selected={selected || undefined}
-          className="max-w-full align-baseline data-[selected]:ring-2 data-[selected]:ring-ring"
-          aria-label={label}
-          // Keeps the composer's caret and selection where they are.
-          onMouseDown={(event) => event.preventDefault()}
-        >
-          <MessageSquare />
-          <span className="truncate">{label}</span>
-        </Button>
-      </PopoverTrigger>
+      {/* The selection ring sits on a wrapper: Button owns its own shape and color. */}
+      <span
+        className={cn(
+          'inline-flex max-w-full rounded-md align-baseline',
+          selected && 'ring-2 ring-ring'
+        )}
+      >
+        <PopoverTrigger asChild>
+          <Button
+            type="button"
+            variant="secondary"
+            size="xs"
+            data-native-chat-review-notes={entries.length}
+            data-selected={selected || undefined}
+            className="max-w-full"
+            aria-label={label}
+            // Keeps the composer's caret and selection where they are.
+            onMouseDown={(event) => event.preventDefault()}
+          >
+            <MessageSquare />
+            <span className="truncate">{label}</span>
+          </Button>
+        </PopoverTrigger>
+      </span>
       <PopoverContent
         aria-label={copy.title}
         role="region"
@@ -55,7 +66,7 @@ export function NativeChatReviewNotesPill({
           {entries.map((entry, index) => {
             const note = reviewNoteSummary(entry)
             return (
-              <li key={`${index}:${entry.length}`} className="py-2" data-native-chat-review-note="">
+              <li key={entryKeys[index]} className="py-2" data-native-chat-review-note="">
                 <div className="flex items-start gap-2">
                   <span className="pt-0.5 text-xs text-muted-foreground">{index + 1}.</span>
                   <div className="min-w-0 flex-1">
