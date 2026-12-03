@@ -6,10 +6,7 @@ import {
   setMacInstallPreflightInProgress
 } from '../mac-install/updater-mac-install'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
-import {
-  getLinuxPackageType,
-  isExternallyManagedLinuxInstall
-} from '../linux-package/linux-update-package-type'
+import { isExternallyManagedLinuxInstall } from '../linux-package/linux-update-package-type'
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import {

@@ -14,7 +14,6 @@ import { migrateWorkspaceSessionWorktreeIdentity } from './worktree-identity-ses
 import { foldWorktreeSessionDestination } from './worktree-identity-session-merge'
 import { migrateDesktopWindowWorktreeIdentity } from '../../../shared/app-lifecycle/windows/desktop-window-worktree-identity'
 import { replaceWorkspaceSessionPartitions } from '../restoring-sessions/workspace-session-partition-replacement'
-import type { WorkspaceSessionState } from '../../../shared/workspace-session/workspace-session-state-types'
 
 /** True when migrateWorktreeIdentity(state, oldWorktreeId, newWorktreeId) would overwrite state keyed by newWorktreeId (metadata aside). */
 export function hasWorktreeIdentityMigrationCollision(

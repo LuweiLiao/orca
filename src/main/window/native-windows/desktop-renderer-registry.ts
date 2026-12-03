@@ -34,7 +34,9 @@ export function desktopWindowId(renderer?: WebContents): string | null {
   return renderer ? (windowIds.get(renderer) ?? null) : null
 }
 
-export function isRegisteredDesktopRenderer(renderer: WebContents): boolean {
+export function isRegisteredDesktopRenderer(
+  renderer: Pick<WebContents, 'id' | 'isDestroyed' | 'getType'>
+): boolean {
   return (
     !renderer.isDestroyed() &&
     renderers.get(renderer.id) === renderer &&
