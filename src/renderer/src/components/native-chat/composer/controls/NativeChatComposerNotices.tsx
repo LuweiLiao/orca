@@ -1,5 +1,14 @@
 import { useState } from 'react'
-import { AlertCircle, EyeOff, Gauge, Paperclip, ServerOff, Smartphone, X } from 'lucide-react'
+import {
+  AlertCircle,
+  EyeOff,
+  Gauge,
+  ListTree,
+  Paperclip,
+  ServerOff,
+  Smartphone,
+  X
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Collapse } from '@/components/ui/collapse'
 import { useTranslate } from '@/i18n/use-translate'
@@ -120,10 +129,12 @@ function NoticeRow({ notice }: { notice: NativeChatComposerNotice }): React.JSX.
           ? EyeOff
           : notice.kind === 'context'
             ? Gauge
-          : isError
-            ? AlertCircle
-            : Paperclip
-  const dismissLabel = t('components.native-chat.notices.dismiss', 'Dismiss')
+            : notice.kind === 'delegation'
+              ? ListTree
+              : isError
+                ? AlertCircle
+                : Paperclip
+  const dismissLabel = notice.dismissLabel ?? t('components.native-chat.notices.dismiss', 'Dismiss')
   return (
     <li data-notice-kind={notice.kind} className={cn(isError && 'bg-destructive/5')}>
       <div className="flex items-start gap-2 px-2.5 py-1.5">
