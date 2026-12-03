@@ -122,7 +122,8 @@ export function ActivityBarPositionMenu({
             <ContextMenuItem
               onSelect={() => {
                 const neighbour = shown[shownIndex + 1] ?? shown[shownIndex - 1]
-                if (activeTab === selected.id && neighbour) {
+                if (activeTab === selected.id && neighbour && neighbour.id !== 'git-graph') {
+                  // Git Graph opens an editor tab, never the panel.
                   selectTab(neighbour.id)
                 }
                 setHidden([...hidden, selected.id])
