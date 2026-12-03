@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { ProjectFlowEvent } from '../../../../shared/project-flow-event'
-import {
-  structuredAgentSessionPaneKey,
-  structuredAgentSessionTabId
-} from '../../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '../../../../shared/agent-session/view/chat-pane-address'
 import {
   createProjectFlowIntake,
   resolveProjectFlowEvent,
@@ -51,7 +48,7 @@ describe('resolveProjectFlowEvent', () => {
     )
     expect(signal).toEqual({
       id: 'message:m1',
-      from: structuredAgentSessionPaneKey(structuredAgentSessionTabId('sess-a'), 'sess-a'),
+      from: chatPaneKey('sess-a'),
       to: 'tab:leaf',
       tone: 'handoff'
     })
@@ -59,7 +56,7 @@ describe('resolveProjectFlowEvent', () => {
 
   it('places a worker the window no longer holds by the chat its host named', () => {
     const paneOf = (sessionId: string) =>
-      structuredAgentSessionPaneKey(structuredAgentSessionTabId(sessionId), sessionId)
+      chatPaneKey(sessionId)
     const released: ProjectFlowEvent = {
       ...report('succeeded'),
       from: { kind: 'worker', dispatchId: 'gone', sessionId: 'worker-session' },
