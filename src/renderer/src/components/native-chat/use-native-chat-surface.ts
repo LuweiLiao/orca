@@ -32,7 +32,10 @@ import { useNativeChatContextMenuAnnotations } from './annotations/use-native-ch
 
 export type NativeChatSurfaceTranscript = Pick<NativeChatMessageListHandle, 'revealFindMatch'> &
   Partial<
-    Pick<NativeChatMessageListHandle, 'messageCopyText' | 'revealFindRow' | 'revealAnnotationMessage'>
+    Pick<
+      NativeChatMessageListHandle,
+      'messageCopyText' | 'revealFindRow' | 'revealAnnotationMessage'
+    >
   >
 
 /** A screen's own context-menu rows; the surface supplies find, paste, and the transcript targets. */
