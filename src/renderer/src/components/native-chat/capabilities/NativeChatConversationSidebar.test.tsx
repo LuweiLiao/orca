@@ -31,7 +31,7 @@ function draw() {
     <TooltipProvider>
       <NativeChatConversationSidebar
         messages={messages}
-        items={[{ id: 'old-user', slotIndex: null, text: 'Earlier question', hasImages: false }]}
+        items={[{ id: 'old-user', slotIndex: null, text: 'Earlier question', hasImages: false, timestamp: null }]}
         activeId="old-user"
         pendingId={null}
         onSelect={onSelect}
