@@ -1,10 +1,7 @@
 import { NativeChatPromptEditor } from './NativeChatPromptEditor'
 import { removeComposerAttachment } from './native-chat-attachment-removal'
-import { notifyNativeChatComposerState } from '@/store/native-chat/mounted-composers/native-chat-composer-mount'
-import type { NativeChatComposerInput } from './native-chat-composer-input'
-import { useDeferredImeClear } from './use-deferred-ime-clear'
-import { useCallback, useId, useLayoutEffect, useMemo, useRef } from 'react'
-import { flushSync } from 'react-dom'
+import { useNativeChatComposerIme } from './use-native-chat-composer-ime'
+import { useCallback, useId, useMemo, useRef } from 'react'
 import { cn } from '@/lib/class-names'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { useAppStore } from '@/store/index'
@@ -184,7 +181,6 @@ export function NativeChatComposerField({
       : autocomplete.mode === 'mention'
         ? mentionFiles.files.length
         : 0
-  const deferredImeClear = useDeferredImeClear(composingSubmissionRef)
   const imageRow = useMemo(() => imageAttachments.map(({ id }) => id), [imageAttachments])
   const reorderHint =
     imageRow.length > 1
@@ -193,22 +189,19 @@ export function NativeChatComposerField({
           'Drag to reorder, or press Shift with the Left or Right arrow key.'
         )
       : undefined
-  // Remember the editor’s last draft because chip node views can flushSync a render before its onChange publishes.
-  const editorDraftRef = useRef<string | null>(null)
-
-  const settleImeValue = (element: NativeChatComposerInput): void => {
-    if (deferredImeClear.settle(element, draftScopeKey)) {
-      editorDraftRef.current = element.value
-    }
-    onImeSettled(element)
-  }
-
-  // Why: stable identities let the memoized editor and actions skip the per-keystroke render (#35836).
-  const editorChange = useLatestHandler((input: NativeChatComposerInput) => {
-    const value = input.value
-    editorDraftRef.current = value
-    onDraftChange(value, input)
-  })
+  const hangulChord = useMacHangulSendChord()
+  const { editorChange, editorBlur, editorCompositionStart, editorCompositionEnd } =
+    useNativeChatComposerIme({
+      draft,
+      draftScopeKey,
+      composingSubmissionRef,
+      imeEnterGesture,
+      onDraftChange,
+      onImeSettled,
+      textareaRef,
+      hangulChord,
+      replayHangulChord: launchPrompt === undefined
+    })
   const editorSelect = useLatestHandler(onTextareaSelect)
   // An open picker takes Tab first; another mode's hint outranks the suggestion.
   const suggestion = autocomplete.mode === 'none' ? promptSuggestion : undefined
@@ -226,7 +219,6 @@ export function NativeChatComposerField({
     placeholderHint == null &&
     suggestion == null
   const stepEffort = useRef<StepEffort | null>(null)
-  const hangulChord = useMacHangulSendChord()
   const editorKeyDownCapture = useLatestHandler((event: React.KeyboardEvent<HTMLDivElement>) => {
     noteComposerKey(event)
     if (hangulChord.ownsKeyDown(event.nativeEvent)) {
@@ -272,39 +264,6 @@ export function NativeChatComposerField({
       imeEnterGesture.isComposing
     )
   })
-  const editorBlur = useLatestHandler(() => {
-    const compositionWasActive = imeEnterGesture.isComposing()
-    imeEnterGesture.reset()
-    if (compositionWasActive) {
-      settleImeValue(textareaRef.current!)
-    }
-    notifyNativeChatComposerState()
-  })
-  const editorCompositionStart = useLatestHandler(() => {
-    if (imeEnterGesture.isComposing()) {
-      imeEnterGesture.setComposing(false)
-      // Settle the interrupted composition before the new one takes browser ownership.
-      flushSync(() => settleImeValue(textareaRef.current!))
-    }
-    deferredImeClear.begin(textareaRef.current!)
-    imeEnterGesture.setComposing(true)
-  })
-  const editorCompositionEnd = useLatestHandler((event: React.CompositionEvent<HTMLDivElement>) => {
-    const compositionWasActive = imeEnterGesture.isComposing()
-    imeEnterGesture.setComposing(false)
-    if (compositionWasActive) {
-      settleImeValue(textareaRef.current!)
-    }
-    notifyNativeChatComposerState()
-    // A launch card takes the chord before this field, so a press delivered again would launch twice.
-    if (launchPrompt === undefined) {
-      hangulChord.replayAfterCommit(event.nativeEvent, () => {
-        if (textareaRef.current) {
-          flushSync(() => settleImeValue(textareaRef.current!))
-        }
-      })
-    }
-  })
   const editorPaste = useLatestHandler(onPaste)
   const attach = useLatestHandler(onAttach)
   const dictationToggle = useLatestHandler(onDictationToggle)
@@ -314,26 +273,6 @@ export function NativeChatComposerField({
   const runSteerPreview = useLatestHandler(onSteerPreview ?? noop)
   const stop = useLatestHandler(onStop ?? noop)
   const exitGoalMode = useLatestHandler(goalMode?.exit ?? noop)
-
-  // Browser owns the provisional value; React synchronizes drafts only between IME sessions.
-  useLayoutEffect(() => {
-    const textarea = textareaRef.current
-    if (!textarea) {
-      return
-    }
-    if (imeEnterGesture.isComposing()) {
-      // Remember async send clears during composition so sent text cannot leak into the next message; other drafts still yield to IME.
-      if (draft === '' && textarea.value !== '') {
-        deferredImeClear.defer()
-      }
-      return
-    }
-    deferredImeClear.forget()
-    if (draft !== editorDraftRef.current && textarea.value !== draft) {
-      textarea.value = draft
-    }
-    editorDraftRef.current = draft
-  }, [deferredImeClear, draft, imeEnterGesture, textareaRef])
 
   // Stable so the memoized option pickers keep their identity.
   const focusComposer = useCallback(() => textareaRef.current?.focus(), [textareaRef])

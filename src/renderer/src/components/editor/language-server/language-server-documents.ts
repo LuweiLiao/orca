@@ -123,9 +123,11 @@ setLanguageServerLifecycle({
   },
   notifications: (entry, connection) => {
     connection.onNotification('textDocument/publishDiagnostics', (params) => {
-      const uri: unknown = typeof params === 'object' && params ? Reflect.get(params, 'uri') : null
-      const list: unknown =
-        typeof params === 'object' && params ? Reflect.get(params, 'diagnostics') : null
+      if (typeof params !== 'object' || params === null) {
+        return
+      }
+      const uri = 'uri' in params ? params.uri : undefined
+      const list = 'diagnostics' in params ? params.diagnostics : undefined
       if (typeof uri !== 'string' || !Array.isArray(list)) {
         return
       }
@@ -207,8 +209,11 @@ export function attachLanguageServerDocument(args: {
 
 if (typeof window !== 'undefined') {
   window.addEventListener(ORCA_EDITOR_FILE_SAVED_EVENT, (event) => {
-    const fileId: unknown =
-      event instanceof CustomEvent && event.detail ? Reflect.get(event.detail, 'fileId') : null
+    const detail: unknown = event instanceof CustomEvent ? event.detail : undefined
+    const fileId =
+      typeof detail === 'object' && detail !== null && 'fileId' in detail
+        ? detail.fileId
+        : undefined
     if (typeof fileId !== 'string') {
       return
     }
