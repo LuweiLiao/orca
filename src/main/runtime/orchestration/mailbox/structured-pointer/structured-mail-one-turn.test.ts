@@ -433,9 +433,19 @@ describe('structured mail: one turn per wake', () => {
   it.each([1, 3])(
     'a send of %i in doubt at restart wakes the agent with one pointer, and a pointer in doubt with one more',
     async (count) => {
-      const ids = ['a', 'b', 'c'].slice(0, count).map((subject) => send(subject, 'question'))
-      const pointer = new RegExp(
-        `^You have ${count} orchestration messages? \\(${ids.join(', ')}\\)\\. Run`
+      const bodies = ['first question body', 'second question body', 'third question body'].slice(
+        0,
+        count
+      )
+      const ids = bodies.map(
+        (body) =>
+          db.insertMessage({
+            from: 'orca_session_id:peer',
+            to: MAILBOX,
+            subject: 'Question',
+            body,
+            type: 'question'
+          }).id
       )
       const texts = () =>
         [...chat.cards.values()].map((card) => {
@@ -467,7 +477,19 @@ describe('structured mail: one turn per wake', () => {
       await drain()
       expect(chat.handed()).toEqual([ids, ids, ids])
       // The content went once; every later card only points at it, and the mail waits for `check`.
-      expect(texts().map((text) => pointer.test(text))).toEqual([false, true, true])
+      const [initial, ...pointers] = texts()
+      for (const body of bodies) {
+        expect(initial).toContain(body)
+        for (const text of pointers) {
+          expect(text).not.toContain(body)
+        }
+      }
+      for (const text of pointers) {
+        expect(text).toContain('orca orchestration check')
+        for (const id of ids) {
+          expect(text).toContain(id)
+        }
+      }
       expect(ids.map((id) => db.getMessageById(id)?.read)).toEqual(ids.map(() => 0))
       expect(db.hasStructuredMailSend(MAILBOX)).toBe(false)
     }
