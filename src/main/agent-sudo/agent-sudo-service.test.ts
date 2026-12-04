@@ -28,7 +28,7 @@ describe.skipIf(process.platform === 'win32')('agent sudo service', () => {
     rmSync(userData, { recursive: true, force: true })
   })
 
-  it('points terminals at Orca only while a usable password is saved', () => {
+  it('points terminals at Orca only while a usable password is saved', async () => {
     const shimDir = join(userData, 'agent-sudo', 'bin')
     const endpoint = join(userData, 'agent-sudo', 'endpoint')
     const env = (): Record<string, string> => {
@@ -40,7 +40,7 @@ describe.skipIf(process.platform === 'win32')('agent sudo service', () => {
     expect(env()).toEqual({ PATH: '/usr/bin' })
     expect(existsSync(endpoint)).toBe(false)
 
-    service.savePassword('secret')
+    await service.savePassword('secret')
     expect(env()).toEqual({
       PATH: `${shimDir}:/usr/bin`,
       SUDO_ASKPASS: join(userData, 'agent-sudo', 'askpass'),
@@ -50,7 +50,7 @@ describe.skipIf(process.platform === 'win32')('agent sudo service', () => {
 
     // A pane spawned while active and respawned after clearing must lose the stale pointer.
     const inherited = env()
-    service.clearPassword()
+    await service.clearPassword()
     service.applyChildEnv(inherited, 'linux')
     expect(inherited).toEqual({ PATH: '/usr/bin' })
     expect(existsSync(endpoint)).toBe(false)

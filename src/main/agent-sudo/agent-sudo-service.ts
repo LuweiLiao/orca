@@ -1,7 +1,7 @@
-import { chmodSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { chmod, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { delimiter, join } from 'node:path'
 import { randomBytes } from 'node:crypto'
-import { writeSecureFile } from '../../shared/secure-storage/secure-file'
+import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
 import type { AgentSudoMode, AgentSudoStatus } from '../../shared/agent-sudo-types'
 import { readInheritedPath } from '../ipc/pty/host-env/path'
 import {
@@ -33,12 +33,12 @@ type AgentSudoPaths = {
   endpoint: string
 }
 
-function writeExecutable(path: string, contents: string): void {
+async function writeExecutable(path: string, contents: string): Promise<void> {
   const staged = `${path}.${process.pid}.${randomBytes(4).toString('hex')}.tmp`
-  writeFileSync(staged, contents, { mode: 0o700 })
-  chmodSync(staged, 0o700)
+  await writeFile(staged, contents, { mode: 0o700 })
+  await chmod(staged, 0o700)
   // Rename keeps a concurrently exec'd script whole.
-  renameSync(staged, path)
+  await rename(staged, path)
 }
 
 export class AgentSudoService {
@@ -66,15 +66,14 @@ export class AgentSudoService {
         options.endpointNamespace ? `endpoint-${options.endpointNamespace}` : 'endpoint'
       )
     }
-    mkdirSync(paths.shimBinDir, { recursive: true, mode: 0o700 })
-    writeExecutable(paths.askpass, renderAgentSudoAskpassScript())
-    const realSudo = resolveRealSudoPath()
-    if (realSudo) {
-      writeExecutable(join(paths.shimBinDir, 'sudo'), renderAgentSudoShimScript(realSudo))
-    } else {
-      rmSync(join(paths.shimBinDir, 'sudo'), { force: true })
-    }
-    const store = createAgentSudoCredentialStore(root)
+    await mkdir(paths.shimBinDir, { recursive: true, mode: 0o700 })
+    await writeExecutable(paths.askpass, renderAgentSudoAskpassScript())
+    const realSudo = await resolveRealSudoPath()
+    const shim = join(paths.shimBinDir, 'sudo')
+    await (realSudo
+      ? writeExecutable(shim, renderAgentSudoShimScript(realSudo))
+      : rm(shim, { force: true }))
+    const store = await createAgentSudoCredentialStore(root)
     const decision = createAgentSudoDecision({
       hasPassword: () => store.hasPassword(),
       readPassword: () => store.readPassword(),
@@ -82,7 +81,7 @@ export class AgentSudoService {
       confirm: options.confirm,
       onRejected: () => {
         console.warn('[agent-sudo] sudo rejected the saved password; Orca stops supplying it')
-        this.syncEndpoint()
+        void this.syncEndpoint()
       }
     })
     this.server = await startAgentSudoAskpassServer({
@@ -91,14 +90,14 @@ export class AgentSudoService {
     this.paths = paths
     this.store = store
     this.decision = decision
-    this.syncEndpoint()
+    await this.syncEndpoint()
   }
 
   async stop(): Promise<void> {
     const server = this.server
     this.server = null
     if (this.paths) {
-      rmSync(this.paths.endpoint, { force: true })
+      await rm(this.paths.endpoint, { force: true })
     }
     await server?.close()
   }
@@ -146,22 +145,22 @@ export class AgentSudoService {
     }
   }
 
-  savePassword(password: string): AgentSudoStatus {
-    this.requireStore().savePassword(password)
+  async savePassword(password: string): Promise<AgentSudoStatus> {
+    await this.requireStore().savePassword(password)
     this.decision?.reset()
-    this.syncEndpoint()
+    await this.syncEndpoint()
     return this.getStatus()
   }
 
-  clearPassword(): AgentSudoStatus {
-    this.requireStore().clearPassword()
+  async clearPassword(): Promise<AgentSudoStatus> {
+    await this.requireStore().clearPassword()
     this.decision?.reset()
-    this.syncEndpoint()
+    await this.syncEndpoint()
     return this.getStatus()
   }
 
-  setMode(mode: AgentSudoMode): AgentSudoStatus {
-    this.requireStore().saveMode(mode)
+  async setMode(mode: AgentSudoMode): Promise<AgentSudoStatus> {
+    await this.requireStore().saveMode(mode)
     return this.getStatus()
   }
 
@@ -179,15 +178,13 @@ export class AgentSudoService {
   }
 
   // Without a published endpoint the helper exits at once and sudo reports no password.
-  private syncEndpoint(): void {
+  private async syncEndpoint(): Promise<void> {
     if (!this.paths) {
       return
     }
-    if (this.server && this.isActive()) {
-      writeSecureFile(this.paths.endpoint, this.server.endpointLine)
-    } else {
-      rmSync(this.paths.endpoint, { force: true })
-    }
+    await (this.server && this.isActive()
+      ? writeSecureFileAsync(this.paths.endpoint, this.server.endpointLine)
+      : rm(this.paths.endpoint, { force: true }))
   }
 }
 
