@@ -1,5 +1,6 @@
 import * as z from 'zod'
 import type { AgentSessionSlashCommand } from '../../agent-session-wire'
+import { lazyZodSchema } from '../../../schema/lazy-zod-schema'
 
 export const CHAT_CAPABILITIES_OPTION = 'chatCapabilities'
 export const CHAT_CAPABILITIES_MAX_LENGTH = 131072
@@ -12,10 +13,12 @@ export function agentSessionOptionValueLimit(key: string, otherwise: number): nu
 /** Providers whose conversations can switch Skill and MCP entries per conversation. */
 const CHAT_CAPABILITY_PROVIDERS: ReadonlySet<string> = new Set(['claude', 'codex'])
 
-export const AgentSessionChatSelectionSchema = z.object({
-  disabledSkills: z.array(z.string()),
-  disabledMcpServers: z.array(z.string())
-})
+export const AgentSessionChatSelectionSchema = lazyZodSchema(() =>
+  z.object({
+    disabledSkills: z.array(z.string()),
+    disabledMcpServers: z.array(z.string())
+  })
+)
 
 export type AgentSessionChatSelection = z.infer<typeof AgentSessionChatSelectionSchema>
 
