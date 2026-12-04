@@ -1,10 +1,13 @@
 import type { AppState } from '@/store/types'
+import { boundedLabel } from './dashboard-card-labels'
+import type { DashboardCardContext } from './dashboard-card-context'
 import { getRemoteRuntimePtyEnvironmentId } from '@/runtime/hosted-terminals/identity/remote-runtime-pty-owner'
 import {
   DASHBOARD_MAX_LABEL_LENGTH,
   type DashboardCard,
   type DashboardCardHostKind,
-  type DashboardCardWorkspaceKind
+  type DashboardCardWorkspaceKind,
+  type DashboardWorkspace
 } from '../../../../../shared/agent-status/presentation/dashboard-snapshot'
 import type { RepoIcon } from '../../../../../shared/repository/appearance/repo-icon'
 import { sliceAtCodeUnitLimit } from '../../../../../shared/text/surrogate-safe-text-slice'
@@ -203,5 +206,28 @@ export function dashboardCardMapWorkspaceMetadata(
     executionHostId: getWorktreeExecutionHostId(workspace.worktree, workspace.repo ?? undefined),
     workspaceKind: workspace.workspaceKind,
     ...(workspace.hostLabel ? { hostLabel: workspace.hostLabel } : {})
+  }
+}
+
+/** A workspace's entry on the map: its labels, lineage, host and review state. */
+export function dashboardMapWorkspace(
+  workspace: ActiveDashboardWorkspace,
+  context: DashboardCardContext | undefined,
+  clientPlatform: NodeJS.Platform
+): DashboardWorkspace {
+  const { worktree } = workspace
+  return {
+    repoId: workspace.projectId,
+    worktreeId: worktree.id,
+    repoName: boundedLabel(workspace.projectName),
+    worktreeName: boundedLabel(worktree.displayName),
+    ...(worktree.parentWorktreeId ? { parentWorktreeId: worktree.parentWorktreeId } : {}),
+    ...(worktree.createdAt ? { createdAt: worktree.createdAt } : {}),
+    ...dashboardCardMapWorkspaceMetadata(workspace, null, undefined, clientPlatform),
+    workspaceStatusId: context?.workspaceStatus.id,
+    workspaceStatusLabel: context?.workspaceStatus.label,
+    workspaceStatusColor: context?.workspaceStatus.color,
+    hasReview: context?.hasReview,
+    review: context?.review
   }
 }
