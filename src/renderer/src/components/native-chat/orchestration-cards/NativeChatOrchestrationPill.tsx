@@ -3,7 +3,7 @@ import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
 import { ListTree } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatOrchestrationContext } from './native-chat-orchestration-context'
 import {
   nativeChatOrchestrationAttributes,
@@ -20,6 +20,7 @@ export function NativeChatOrchestrationPill({
   deleteNode,
   editor
 }: NodeViewProps): React.JSX.Element {
+  const t = useTranslate()
   const context = useContext(NativeChatOrchestrationContext)
   const [open, setOpen] = useState(false)
   const updatedRef = useRef(false)
@@ -32,7 +33,7 @@ export function NativeChatOrchestrationPill({
           <PopoverTrigger asChild>
             <button
               type="button"
-              aria-label={translate(
+              aria-label={t(
                 'components.native-chat.composer.editOrchestration',
                 'Edit orchestration: {{label}}',
                 { label }
@@ -78,7 +79,7 @@ export function NativeChatOrchestrationPill({
         </Popover>
         {editor.isEditable ? (
           <NativeChatPromptPillRemoveButton
-            label={translate(
+            label={t(
               'components.native-chat.composer.removeOrchestration',
               'Remove agent selection'
             )}
