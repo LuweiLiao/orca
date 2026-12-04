@@ -6,7 +6,6 @@ import {
   settleNativeChatReplySend
 } from '@/store/native-chat/replies/native-chat-reply-target'
 import { addressNativeChatReply } from './native-chat-structured-composer-reply'
-import type { NativeChatPickerState } from '../pickers/use-native-chat-picker-state'
 import {
   hasNativeChatStagedFiles,
   hasRestoredNativeChatDraftPaths,
@@ -18,8 +17,7 @@ import {
   promptHasInteractionModeSkill,
   promptSkillRefs
 } from '../editor/native-chat-prompt-document'
-import { useCallback, useLayoutEffect, useRef, type RefObject } from 'react'
-import type { ImeDeferredSubmission } from '../editor/use-deferred-ime-clear'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 import { promptOrchestrationCards } from '../../orchestration-cards/native-chat-prompt-orchestration-cards'
 import { withNativeChatTextDelegation } from '../../orchestration-cards/native-chat-text-delegation-store'
 import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
@@ -34,15 +32,15 @@ import {
   isStructuredAgentSessionGoalCommand,
   structuredAgentSessionCommandChangesConversation
 } from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
-import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
 import {
   classifyNativeChatStructuredSubmission,
   dispatchNativeChatStructuredComposerText,
   nativeChatStructuredSendFailureNotice
 } from './native-chat-structured-composer-dispatch'
-import type { NativeChatComposerSendIntent } from './native-chat-composer-send-intent'
-import type { NativeChatStructuredComposerTransport } from './native-chat-structured-composer-transport'
-import type { NativeChatComposerImageAttachment } from '@/store/native-chat/attachments/native-chat-image-attachment'
+import type {
+  NativeChatStructuredComposerSend,
+  UseNativeChatStructuredComposerSendArgs
+} from './native-chat-structured-composer-transport'
 import { nativeChatAttachImagesAgainReason } from '../../attachments/chips/native-chat-image-reattach'
 import { translate } from '@/i18n/i18n'
 import { showOrcaAwayNow } from '@/runtime/orca-away/orca-away-status'
@@ -62,25 +60,7 @@ import {
   projectNativeChatPastedText
 } from '../../paste/native-chat-composer-pasted-text-references'
 
-export type UseNativeChatStructuredComposerSendArgs = {
-  agent: AgentType
-  draftScopeKey: string
-  imageAttachments: readonly NativeChatComposerImageAttachment[]
-  structuredTransport?: NativeChatStructuredComposerTransport
-  isComposing: () => boolean
-  composingSubmissionRef?: RefObject<ImeDeferredSubmission | null>
-  /** The picker's reading of the text: a command, the chat's or the agent's, never carries a reply. */
-  classifySend: NativeChatPickerState['classifySend']
-  clearSkillOrigin: () => void
-  setDraft: (value: string) => void
-  setCaret: (caret: number) => void
-}
-
-export type NativeChatStructuredComposerSend = (
-  text: string,
-  attachments?: readonly NativeChatComposerImageAttachment[],
-  intent?: NativeChatComposerSendIntent
-) => Promise<boolean>
+export type { NativeChatStructuredComposerSend } from './native-chat-structured-composer-transport'
 
 /** Clear submitted composer content only after structured transport acceptance. */
 export function useNativeChatStructuredComposerSend({

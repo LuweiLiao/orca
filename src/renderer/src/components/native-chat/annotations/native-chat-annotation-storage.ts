@@ -10,8 +10,12 @@ export function nativeChatAnnotationStorageError(error: unknown): string {
   return error instanceof Error ? error.message : 'Annotations could not be saved.'
 }
 
-function hasValidRevision(value: object): boolean {
-  return !('revision' in value) || (typeof value.revision === 'string' && value.revision.length > 0)
+function hasValidRevision(value: unknown): boolean {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    (!('revision' in value) || (typeof value.revision === 'string' && value.revision.length > 0))
+  )
 }
 
 export function nativeChatAnnotationRevision(note: NativeChatAnnotation): string {
