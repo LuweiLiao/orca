@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type { DashboardBucket } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
 import {
   GROWTH_EMPTY_FILTER,
@@ -64,6 +64,7 @@ export function GrowthTreeToolbar({
   replay,
   onReplay
 }: Props): React.JSX.Element {
+  const t = useTranslate()
   const active = growthFilterActiveCount(filter)
   return (
     <div className="flex shrink-0 items-center gap-2 border-b border-border px-3 py-1.5">
@@ -73,23 +74,23 @@ export function GrowthTreeToolbar({
             type="button"
             variant="outline"
             size="sm"
-            aria-label={translate('growthTree.filter.label', 'Filter')}
+            aria-label={t('growthTree.filter.label', 'Filter')}
           >
             <Filter className="size-3.5" />
-            {translate('growthTree.filter.label', 'Filter')}
+            {t('growthTree.filter.label', 'Filter')}
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-64">
           <div className="flex flex-col gap-3">
             <fieldset className="flex flex-col gap-1.5">
               <legend className="mb-1 text-2xs text-muted-foreground">
-                {translate('growthTree.filter.status', 'Status')}
+                {t('growthTree.filter.status', 'Status')}
               </legend>
               {BUCKETS.map((bucket) => (
                 <Check
                   key={bucket}
                   id={`growth-bucket-${bucket}`}
-                  label={growthBucketLabel(bucket)}
+                  label={growthBucketLabel(bucket, t)}
                   checked={filter.buckets.has(bucket)}
                   onChange={() =>
                     onFilter({
@@ -102,13 +103,13 @@ export function GrowthTreeToolbar({
             </fieldset>
             <fieldset className="flex flex-col gap-1.5">
               <legend className="mb-1 text-2xs text-muted-foreground">
-                {translate('growthTree.filter.kinds', 'Lines drawn')}
+                {t('growthTree.filter.kinds', 'Lines drawn')}
               </legend>
               {GROWTH_TREE_LINE_KINDS.map((kind: GrowthTreeLineKind) => (
                 <Check
                   key={kind}
                   id={`growth-kind-${kind}`}
-                  label={growthKindLabel(kind)}
+                  label={growthKindLabel(kind, t)}
                   checked={!filter.hiddenKinds.has(kind)}
                   onChange={() =>
                     onFilter({
@@ -128,16 +129,13 @@ export function GrowthTreeToolbar({
                 })
               }
             >
-              <SelectTrigger
-                size="sm"
-                aria-label={translate('growthTree.filter.window', 'Time window')}
-              >
+              <SelectTrigger size="sm" aria-label={t('growthTree.filter.window', 'Time window')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {WINDOWS.map((window) => (
                   <SelectItem key={window} value={window}>
-                    {growthWindowLabel(window)}
+                    {growthWindowLabel(window, t)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -153,7 +151,7 @@ export function GrowthTreeToolbar({
           data-growth-filter-clear=""
           onClick={() => onFilter(GROWTH_EMPTY_FILTER)}
         >
-          {translate('growthTree.filter.active', 'Filtered: {{count}}', {
+          {t('growthTree.filter.active', 'Filtered: {{count}}', {
             count: active
           })}
         </Button>
@@ -167,7 +165,7 @@ export function GrowthTreeToolbar({
         onClick={onReplay}
       >
         <History className="size-3.5" />
-        {translate('growthTree.replay.toggle', 'Replay')}
+        {t('growthTree.replay.toggle', 'Replay')}
       </Button>
     </div>
   )

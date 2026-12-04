@@ -51,7 +51,7 @@ export function projectMapSpanView(
 /** Pan and zoom for the map canvas: drag the background to pan, wheel pans, Ctrl/⌘+wheel zooms. */
 export function useProjectMapViewport(content: { width: number; height: number } | null) {
   // Callback ref: the page swaps the empty state for the canvas, so the observed element can change.
-  const [element, viewportRef] = useState<HTMLDivElement | null>(null)
+  const [element, attachViewport] = useState<HTMLDivElement | null>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [view, setView] = useState<ProjectMapView>({ x: 0, y: 0, zoom: 1 })
   const draggedRef = useRef(false)
@@ -206,8 +206,13 @@ export function useProjectMapViewport(content: { width: number; height: number }
     [element]
   )
 
+  const consumeDrag = useCallback((): boolean => {
+    const dragged = draggedRef.current
+    draggedRef.current = false
+    return dragged
+  }, [])
   return {
-    viewportRef,
+    attachViewport,
     /** The mounted viewport, for reading where its overlays sit. */
     element,
     size,
@@ -220,10 +225,6 @@ export function useProjectMapViewport(content: { width: number; height: number }
     contentPoint,
     onBackgroundPointerDown,
     /** True when the last background press was a pan, so its click must not clear selection. */
-    consumeDrag: () => {
-      const dragged = draggedRef.current
-      draggedRef.current = false
-      return dragged
-    }
+    consumeDrag
   }
 }
