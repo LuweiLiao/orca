@@ -4,6 +4,7 @@ import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { formatAgentTypeLabel } from '../../../../shared/agent-status/presentation/agent-type-label'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { translate } from '@/i18n/i18n'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { dashboardCardDisplayState } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
 import type { ProjectMapAgent, ProjectMapWorkspace } from './project-map-graph'
 import { PROJECT_MAP_NODE, type ProjectMapNodeBox } from './project-map-layout'
@@ -166,20 +167,21 @@ export const ProjectMapWorkspaceNode = memo(function ProjectMapWorkspaceNode({
   linked: boolean
   onSelect: (id: string) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const folder = workspace.workspaceKind === 'folder'
   const Glyph = folder ? Folder : GitBranch
   const count = workspace.agentPaneKeys.length
   const subtitle = [
-    translate('projectMap.node.conversationCount', '{{count}} conversations', { count }),
-    current ? translate('projectMap.node.current', 'Current') : null
+    t('projectMap.node.conversationCount', '{{count}} conversations', { count }),
+    current ? t('projectMap.node.current', 'Current') : null
   ]
     .filter(Boolean)
     .join(' · ')
   const rowLeft = folder
-    ? translate('projectMap.node.folderWorkspace', 'Folder workspace')
+    ? t('projectMap.node.folderWorkspace', 'Folder workspace')
     : workspace.parentId
-      ? translate('projectMap.node.derivedFrom', 'Derived')
-      : (branch ?? translate('projectMap.node.root', 'Root'))
+      ? t('projectMap.node.derivedFrom', 'Derived')
+      : (branch ?? t('projectMap.node.root', 'Root'))
   return (
     <NodeShell
       box={box}
@@ -224,6 +226,7 @@ export const ProjectMapAgentNode = memo(function ProjectMapAgentNode({
   linked: boolean
   onSelect: (id: string) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const { card } = agent
   const state = dashboardCardDisplayState(card)
   const title = projectMapAgentTitle(card)
@@ -232,30 +235,30 @@ export const ProjectMapAgentNode = memo(function ProjectMapAgentNode({
   const delegates = agent.childPaneKeys.length - forkChildren
   const reference = projectMapConversationReference(agent)
   const rowLeft = agent.sourceHidden ? (
-    translate('projectMap.node.sourceNotLoaded', 'Source not loaded')
+    t('projectMap.node.sourceNotLoaded', 'Source not loaded')
   ) : agent.fork ? (
-    <span className="project-map-fork-source">{forkSourceLabel(agent.fork)}</span>
+    <span className="project-map-fork-source">{forkSourceLabel(agent.fork, t)}</span>
   ) : agent.parentPaneKey ? (
-    translate('projectMap.node.delegatedFrom', 'Delegated')
+    t('projectMap.node.delegatedFrom', 'Delegated')
   ) : agent.hasUnresolvedParent ? (
-    translate('projectMap.node.sourceNotLoaded', 'Source not loaded')
+    t('projectMap.node.sourceNotLoaded', 'Source not loaded')
   ) : (
-    projectMapStateLabel(state)
+    projectMapStateLabel(state, t)
   )
   // Every relation it has, so a fork never hides the fleet a coordinator still delegates.
   const counts = [
     subagentCount > 0
-      ? translate('projectMap.node.subagentCount', '{{count}} subagents', { count: subagentCount })
+      ? t('projectMap.node.subagentCount', '{{count}} subagents', { count: subagentCount })
       : null,
     delegates > 0
-      ? translate('projectMap.node.delegateCount', 'Delegates {{count}}', { count: delegates })
+      ? t('projectMap.node.delegateCount', 'Delegates {{count}}', { count: delegates })
       : null,
     forkChildren > 0
-      ? translate('projectMap.node.forkCount', '{{count}} forks', { count: forkChildren })
+      ? t('projectMap.node.forkCount', '{{count}} forks', { count: forkChildren })
       : null
   ].filter(Boolean)
   const rowRight = counts.length > 0 ? counts.join(' · ') : undefined
-  const badge = agent.history ? undefined : agentBadge(card, state)
+  const badge = agent.history ? undefined : agentBadge(card, state, t)
   return (
     <NodeShell
       box={box}
@@ -272,9 +275,7 @@ export const ProjectMapAgentNode = memo(function ProjectMapAgentNode({
           <HeaderText
             title={title}
             subtitle={`${formatAgentTypeLabel(card.agentType)} · ${
-              agent.history
-                ? translate('projectMap.node.closed', 'Closed')
-                : projectMapStateLabel(state)
+              agent.history ? t('projectMap.node.closed', 'Closed') : projectMapStateLabel(state, t)
             }`}
           />
           {references && references.count > 0 ? (
@@ -334,9 +335,10 @@ export const ProjectMapGroupNode = memo(function ProjectMapGroupNode({
   linked: boolean
   onSelect: (id: string) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const count = group.childPaneKeys.length
   const nested = group.memberPaneKeys.length - count
-  const title = translate('projectMap.group.title', '{{count}} delegated chats', { count })
+  const title = t('projectMap.group.title', '{{count}} delegated chats', { count })
   const { working, waiting, settled } = group.counts
   return (
     <NodeShell
@@ -353,10 +355,10 @@ export const ProjectMapGroupNode = memo(function ProjectMapGroupNode({
             title={title}
             subtitle={
               nested > 0
-                ? translate('projectMap.group.nested', 'and {{count}} they delegated', {
+                ? t('projectMap.group.nested', 'and {{count}} they delegated', {
                     count: nested
                   })
-                : translate('projectMap.group.open', 'Click to list them')
+                : t('projectMap.group.open', 'Click to list them')
             }
           />
         </>
@@ -381,6 +383,7 @@ function GroupCount({
   state: 'working' | 'waiting' | 'idle'
   count: number
 }): React.JSX.Element | null {
+  const t = useTranslate()
   if (count === 0) {
     return null
   }
@@ -388,7 +391,7 @@ function GroupCount({
     <span
       className="inline-flex items-center gap-1"
       data-project-map-group-count={state}
-      title={projectMapStateLabel(state)}
+      title={projectMapStateLabel(state, t)}
     >
       <AgentStateDot state={state} title={null} />
       {count}
@@ -398,15 +401,16 @@ function GroupCount({
 
 function agentBadge(
   card: ProjectMapAgent['card'],
-  state: ReturnType<typeof dashboardCardDisplayState>
+  state: ReturnType<typeof dashboardCardDisplayState>,
+  t: Translate = translate
 ): NodeShellProps['badge'] {
   if (state === 'blocked' || state === 'waiting') {
     return {
       tone: 'attention',
-      title: card.askSummary || translate('projectMap.node.needsInput', 'Waiting for you')
+      title: card.askSummary || t('projectMap.node.needsInput', 'Waiting for you')
     }
   }
   return card.unseen && state === 'done'
-    ? { tone: 'unseen', title: translate('projectMap.node.unseen', 'Finished, not read yet') }
+    ? { tone: 'unseen', title: t('projectMap.node.unseen', 'Finished, not read yet') }
     : undefined
 }
