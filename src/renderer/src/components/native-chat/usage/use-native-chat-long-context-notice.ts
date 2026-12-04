@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+import { runWithFinally } from '@/lib/run-with-finally'
 import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
 import { structuredChatTabById } from '@/lib/agent-session/tab-identity/structured-chat-tab-index'
 import { useAppStore } from '@/store'
@@ -71,6 +73,7 @@ export function useNativeChatLongContextNotice({
   tabId: string | undefined
   agent: string | undefined
 }): NativeChatComposerNotice | null {
+  const t = useTranslate()
   const pricing = useNativeChatLongContextPricing(transport)
   const sessionId = transport?.sessionId ?? ''
   const [, rerender] = useReducer((count: number) => count + 1, 0)
@@ -95,14 +98,15 @@ export function useNativeChatLongContextNotice({
       return
     }
     setCompacting(true)
-    try {
-      const outcome = await transport.dispatchCommand('/compact')
-      if (outcome.error) {
-        transport.onError(outcome.error)
-      }
-    } finally {
-      setCompacting(false)
-    }
+    await runWithFinally(
+      async () => {
+        const outcome = await transport.dispatchCommand('/compact')
+        if (outcome.error) {
+          transport.onError(outcome.error)
+        }
+      },
+      () => setCompacting(false)
+    )
   }, [transport])
 
   if (!transport || !pricing || stage === null || dismissed === stage || dismissed === 'over') {
@@ -113,13 +117,13 @@ export function useNativeChatLongContextNotice({
   const newChat =
     tabId && worktreeId && isTuiAgent(agent)
       ? {
-          label: translate('components.native-chat.longContextNotice.newChat', 'New chat'),
+          label: t('components.native-chat.longContextNotice.newChat', 'New chat'),
           onClick: () => launchNewChat(tabId, worktreeId, agent)
         }
       : undefined
   const compactAction = canCompact
     ? {
-        label: translate('components.native-chat.longContextNotice.compact', 'Compact'),
+        label: t('components.native-chat.longContextNotice.compact', 'Compact'),
         onClick: () => void compact(),
         disabled: compacting || transport.sendOut === true
       }
