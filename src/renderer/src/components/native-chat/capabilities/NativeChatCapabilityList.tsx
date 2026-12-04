@@ -5,6 +5,7 @@ import { Switch } from '@/components/ui/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type {
   AgentSessionChatCapabilities,
   AgentSessionChatEntryLock,
@@ -126,7 +127,7 @@ function lockLabel(lock: AgentSessionChatEntryLock): string {
         'components.native-chat.capabilitiesLockedConfig',
         'Turned off in the agent configuration'
       )
-    default:
+    case 'unsupported':
       return translate(
         'components.native-chat.capabilitiesLockedUnsupported',
         'This entry cannot be switched for one conversation'
@@ -162,6 +163,7 @@ export function NativeChatCapabilitySection({
   onChange: (selection: AgentSessionChatSelection) => void
   onReveal: (messageId: string) => void
 }) {
+  const t = useTranslate()
   const capabilities = controls?.capabilities
   const selection = capabilities?.selection ?? EMPTY_SELECTION
   const disabled = new Set(selection[selectionKey])
@@ -176,8 +178,8 @@ export function NativeChatCapabilitySection({
       {visible.length === 0 ? (
         <p className="px-3 py-1.5 text-xs text-muted-foreground">
           {rows.length === 0
-            ? translate('components.native-chat.capabilitiesNotReported', 'No entries reported yet')
-            : translate('components.native-chat.capabilitiesNoMatch', 'No matches')}
+            ? t('components.native-chat.capabilitiesNotReported', 'No entries reported yet')
+            : t('components.native-chat.capabilitiesNoMatch', 'No matches')}
         </p>
       ) : (
         <ul className="px-1.5 pb-1">
@@ -217,14 +219,14 @@ export function NativeChatCapabilitySection({
                       <Button
                         size="xs"
                         variant="chat-tool"
-                        aria-label={`${row.name}: ${translate('components.native-chat.capabilitiesUsed', 'Used')} ${row.used.count}`}
+                        aria-label={`${row.name}: ${t('components.native-chat.capabilitiesUsed', 'Used')} ${row.used.count}`}
                         onClick={() => row.used && onReveal(row.used.messageId)}
                       >
                         <span className="text-2xs tabular-nums">{row.used.count}×</span>
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent side="top" sideOffset={4}>
-                      {translate(
+                      {t(
                         'components.native-chat.capabilitiesUsedHint',
                         'Used {{count}} times in loaded messages. Show the latest',
                         { count: row.used.count }
@@ -240,7 +242,7 @@ export function NativeChatCapabilitySection({
                         <Button
                           size="icon-xs"
                           variant="chat-tool"
-                          aria-label={translate(
+                          aria-label={t(
                             'components.native-chat.capabilitiesUseThisTurn',
                             'Use this turn'
                           )}
@@ -251,10 +253,7 @@ export function NativeChatCapabilitySection({
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent side="top" sideOffset={4}>
-                        {translate(
-                          'components.native-chat.capabilitiesUseThisTurn',
-                          'Use this turn'
-                        )}
+                        {t('components.native-chat.capabilitiesUseThisTurn', 'Use this turn')}
                       </TooltipContent>
                     </Tooltip>
                   </span>

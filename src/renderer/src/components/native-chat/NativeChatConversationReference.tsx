@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { runWithFinally } from '@/lib/run-with-finally'
 import { MessageCircle, Loader2 } from 'lucide-react'
 import {
   Dialog,
@@ -10,7 +11,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { NativeChatPromptPillRemoveButton } from './NativeChatPromptPillRemoveButton'
 import { Badge } from '@/components/ui/badge'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import {
   conversationReferenceSnapshotCount,
   type ConversationReference,
@@ -31,6 +32,7 @@ export function NativeChatConversationReference({
   /** Present in a draft: the pill swaps in a reference that follows its chat, or pins it. */
   onReplace?: (reference: ConversationReference) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<ConversationReferenceMessage[]>([])
   const [cursor, setCursor] = useState<string | null>(null)
@@ -42,24 +44,27 @@ export function NativeChatConversationReference({
   const follow = async (mode: 'live' | 'snapshot'): Promise<void> => {
     setSwitching(true)
     setError(null)
-    try {
-      const next = await window.api.aiVault.retargetConversationReference({
-        reference: uri,
-        follow: mode
-      })
-      onReplace?.(next)
-      setOpen(false)
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure))
-    } finally {
-      setSwitching(false)
-    }
+    await runWithFinally(
+      async () => {
+        try {
+          const next = await window.api.aiVault.retargetConversationReference({
+            reference: uri,
+            follow: mode
+          })
+          onReplace?.(next)
+          setOpen(false)
+        } catch (failure) {
+          setError(failure instanceof Error ? failure.message : String(failure))
+        }
+      },
+      () => setSwitching(false)
+    )
   }
   const snapshotCount = conversationReferenceSnapshotCount(uri)
   const snapshotLabel =
     snapshotCount === null
       ? null
-      : translate(
+      : t(
           'components.native-chat.conversationReference.snapshot',
           'Snapshot through message {{count}}',
           { count: snapshotCount }
@@ -68,26 +73,31 @@ export function NativeChatConversationReference({
     const request = ++generation.current
     setLoading(true)
     setError(null)
-    try {
-      const page = await window.api.aiVault.readConversationReference({
-        reference: uri,
-        ...(next ? { cursor: next } : {})
-      })
-      if (generation.current !== request) {
-        return
+    await runWithFinally(
+      async () => {
+        try {
+          const page = await window.api.aiVault.readConversationReference({
+            reference: uri,
+            ...(next ? { cursor: next } : {})
+          })
+          if (generation.current !== request) {
+            return
+          }
+          setMessages((current) => (next ? [...current, ...page.messages] : page.messages))
+          setCursor(page.nextCursor)
+          setWarnings(page.warnings)
+        } catch (failure) {
+          if (generation.current === request) {
+            setError(failure instanceof Error ? failure.message : String(failure))
+          }
+        }
+      },
+      () => {
+        if (generation.current === request) {
+          setLoading(false)
+        }
       }
-      setMessages((current) => (next ? [...current, ...page.messages] : page.messages))
-      setCursor(page.nextCursor)
-      setWarnings(page.warnings)
-    } catch (failure) {
-      if (generation.current === request) {
-        setError(failure instanceof Error ? failure.message : String(failure))
-      }
-    } finally {
-      if (generation.current === request) {
-        setLoading(false)
-      }
-    }
+    )
   }
   useEffect(
     () => () => {
@@ -116,7 +126,7 @@ export function NativeChatConversationReference({
           {snapshotCount === null ? (
             onReplace ? (
               <span className="shrink-0 text-muted-foreground">
-                {translate('components.native-chat.conversationReference.liveShort', 'live')}
+                {t('components.native-chat.conversationReference.liveShort', 'live')}
               </span>
             ) : null
           ) : (
@@ -125,7 +135,7 @@ export function NativeChatConversationReference({
         </button>
         {onRemove ? (
           <NativeChatPromptPillRemoveButton
-            label={translate(
+            label={t(
               'components.native-chat.conversationReference.remove',
               'Remove conversation reference'
             )}
@@ -146,10 +156,7 @@ export function NativeChatConversationReference({
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <DialogDescription>
-              {translate(
-                'components.native-chat.conversationReference.source',
-                'Referenced conversation'
-              )}
+              {t('components.native-chat.conversationReference.source', 'Referenced conversation')}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 text-sm">
@@ -160,13 +167,10 @@ export function NativeChatConversationReference({
               >
                 <div className="text-xs font-medium text-muted-foreground">
                   {message.role === 'user'
-                    ? translate('components.native-chat.conversationReference.user', 'User')
+                    ? t('components.native-chat.conversationReference.user', 'User')
                     : message.role === 'assistant'
-                      ? translate(
-                          'components.native-chat.conversationReference.assistant',
-                          'Assistant'
-                        )
-                      : translate('components.native-chat.conversationReference.tool', 'Tool')}
+                      ? t('components.native-chat.conversationReference.assistant', 'Assistant')
+                      : t('components.native-chat.conversationReference.tool', 'Tool')}
                 </div>
                 <div className="whitespace-pre-wrap break-words select-text">{message.text}</div>
               </div>
@@ -187,15 +191,12 @@ export function NativeChatConversationReference({
                   aria-hidden="true"
                   className="size-4 animate-spin motion-reduce:animate-none"
                 />
-                {translate(
-                  'components.native-chat.conversationReference.loading',
-                  'Reading conversation'
-                )}
+                {t('components.native-chat.conversationReference.loading', 'Reading conversation')}
               </div>
             ) : null}
             {!loading && !error && messages.length === 0 ? (
               <p className="text-xs text-muted-foreground">
-                {translate(
+                {t(
                   'components.native-chat.conversationReference.empty',
                   'This conversation has no readable text.'
                 )}
@@ -205,7 +206,7 @@ export function NativeChatConversationReference({
               <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
                 <span className="flex-1">
                   {snapshotCount === null
-                    ? translate(
+                    ? t(
                         'components.native-chat.conversationReference.liveNote',
                         'Follows the chat: the agent reads it as it is when it reads it.'
                       )
@@ -218,11 +219,11 @@ export function NativeChatConversationReference({
                   onClick={() => void follow(snapshotCount === null ? 'snapshot' : 'live')}
                 >
                   {snapshotCount === null
-                    ? translate(
+                    ? t(
                         'components.native-chat.conversationReference.pinNow',
                         'Pin it where it is now'
                       )
-                    : translate(
+                    : t(
                         'components.native-chat.conversationReference.followLive',
                         'Follow the chat as it goes on'
                       )}
@@ -236,8 +237,8 @@ export function NativeChatConversationReference({
                 onClick={() => void load(error ? undefined : (cursor ?? undefined))}
               >
                 {error
-                  ? translate('components.native-chat.conversationReference.retry', 'Retry')
-                  : translate('components.native-chat.conversationReference.more', 'Load more')}
+                  ? t('components.native-chat.conversationReference.retry', 'Retry')
+                  : t('components.native-chat.conversationReference.more', 'Load more')}
               </Button>
             ) : null}
           </div>
