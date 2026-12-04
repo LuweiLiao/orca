@@ -32,6 +32,7 @@ function makeTab(
 }
 
 function makeStatus(paneKey: string, agentType: AgentStatusEntry['agentType']): AgentStatusEntry {
+  // ast-grep-ignore: test-no-wall-clock -- the status freshness check compares against the real clock
   const now = Date.now()
   return {
     paneKey,

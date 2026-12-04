@@ -9,14 +9,17 @@ import {
   type ConversationReference,
   type ConversationReferenceCreate
 } from '../../shared/conversation-reference'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 
-const StoredConversationReference = z
-  .object({
-    source: ConversationSourceSchema,
-    title: z.string().min(1).max(1024),
-    agent: z.string().min(1).max(128)
-  })
-  .strict()
+const StoredConversationReference = lazyZodSchema(() =>
+  z
+    .object({
+      source: ConversationSourceSchema,
+      title: z.string().min(1).max(1024),
+      agent: z.string().min(1).max(128)
+    })
+    .strict()
+)
 
 export type StoredConversationReference = z.infer<typeof StoredConversationReference>
 
@@ -25,14 +28,16 @@ export type StoredConversationReference = z.infer<typeof StoredConversationRefer
  * Kept beside the reference, never in it: `StoredConversationReference` is strict, so a field
  * added there would make an older Orca refuse the whole reference instead of reading it live.
  */
-const StoredConversationReferenceCut = z.object({
-  journalItemId: z.string().min(1).max(512),
-  journalEpoch: z.string().min(1).max(512),
-  journalSequence: z.number().int().nonnegative(),
-  messageCount: z.number().int().nonnegative(),
-  /** A range: the first message it reads. Not strict, so an older Orca reads from the start. */
-  fromMessage: z.number().int().nonnegative().optional()
-})
+const StoredConversationReferenceCut = lazyZodSchema(() =>
+  z.object({
+    journalItemId: z.string().min(1).max(512),
+    journalEpoch: z.string().min(1).max(512),
+    journalSequence: z.number().int().nonnegative(),
+    messageCount: z.number().int().nonnegative(),
+    /** A range: the first message it reads. Not strict, so an older Orca reads from the start. */
+    fromMessage: z.number().int().nonnegative().optional()
+  })
+)
 
 export type ConversationReferenceCut = z.infer<typeof StoredConversationReferenceCut>
 

@@ -1,7 +1,6 @@
 import { useCallback } from 'react'
 import { translate } from '@/i18n/i18n'
 import { readEditorPanelFileContent } from './editor-panel-file-reads'
-import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import {
   getConnectionIdForFile,
   isWorktreeConnectionResolved
@@ -36,10 +35,8 @@ import {
   applyEditorFileLoadFailure,
   getEditorFileLoadFailureContent
 } from '../external-changes/editor-deleted-file-reload'
-import {
-  acquireEditorFileOperation,
-  isSameEditorFileOperationIdentity
-} from '@/lib/editor/file-operations/editor-file-operation-owner'
+import { acquireEditorFileOperation } from '@/lib/editor/file-operations/editor-file-operation-owner'
+import { editorFileReadRequest } from './editor-file-read-request'
 
 export function useEditorPanelFileContentLoader({
   fileLoadRetryAttemptsRef,
@@ -55,38 +52,19 @@ export function useEditorPanelFileContentLoader({
       fileReadGenerationRef.current[id] = generation
       outstandingFileReadsRef.current[id] = generation
       let readConnectionId: string | undefined
-      let acquisition: ReturnType<typeof acquireEditorFileOperation> | null = null
-      let requestedFile: OpenFile | undefined
-      let requiredLive = false
-      const matchesRequest = (file: OpenFile): boolean =>
-        file.filePath === filePath &&
-        (worktreeId === undefined || file.worktreeId === worktreeId) &&
-        (relativePath === undefined || file.relativePath === relativePath)
-      const requestCurrent = (): boolean => {
-        if (fileReadGenerationRef.current[id] !== generation) {
-          return false
-        }
-        const live = useAppStore.getState().openFiles.find((file) => file.id === id)
-        if ((live && !matchesRequest(live)) || (requiredLive && !live)) {
-          return false
-        }
-        if (requestedFile && live && !isSameEditorFileOperationIdentity(requestedFile, live)) {
-          return false
-        }
-        try {
-          acquisition?.assertCurrent()
-          return true
-        } catch {
-          return false
-        }
-      }
+      const request = editorFileReadRequest(fileReadGenerationRef, id, generation, {
+        filePath,
+        worktreeId,
+        relativePath
+      })
+      const { matchesRequest, requestCurrent } = request
       try {
         const resolvedConnectionId = getConnectionIdForFile(worktreeId ?? null, filePath)
         const connectionId = resolvedConnectionId ?? undefined
         const liveAtStart = useAppStore.getState().openFiles.find((file) => file.id === id)
         const restoredOpenFile = liveAtStart ?? openFilesRef.current.find((file) => file.id === id)
-        requestedFile = restoredOpenFile
-        requiredLive = liveAtStart !== undefined
+        request.requestedFile = restoredOpenFile
+        request.requiredLive = liveAtStart !== undefined
         if (restoredOpenFile && restoredOpenFile.filePath !== filePath) {
           return
         }
@@ -195,10 +173,10 @@ export function useEditorPanelFileContentLoader({
         if (restoredOpenFile && !matchesRequest(restoredOpenFile)) {
           return
         }
-        acquisition =
+        const acquisition = (request.acquisition =
           liveAtStart && !isClientLocalTab
             ? acquireEditorFileOperation(useAppStore.getState, liveAtStart)
-            : null
+            : null)
         if (acquisition) {
           readTarget = acquisition.context.target
           readConnectionId = acquisition.context.connectionId

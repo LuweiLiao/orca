@@ -5461,7 +5461,6 @@
         "9abc59f814": "Aktualisierung verfügbar",
         "aad383aecc": "Versionshinweise",
         "b1d867f4fb": "Terminal-Sitzungen werden während der Aktualisierung nicht unterbrochen.",
-        "09a55c39b5": "Wird installiert…",
         "ea2a41adbe": "Die neueste Version ist installiert.",
         "ba5ffc949c": "Es wird nach Aktualisierungen gesucht…",
         "2c2d3e03ca": "Erneut versuchen",
@@ -16517,7 +16516,6 @@
             "425f138269": "Rebase abbrechen",
             "d7a5942e41": "{{value0}}: {{value1}} ungelöst",
             "c56ba7fa06": "Diff",
-            "94c42b252e": "MD",
             "b6922abb13": "Der Branch-Vergleich konnte nicht geladen werden.",
             "715d229c86": "Branch-Vergleich nicht verfügbar",
             "97d8b03cdf": "Branch-Vergleich fehlgeschlagen",
@@ -17519,7 +17517,6 @@
           "AiVaultSessionRow": {
             "noPreviewAvailable": "Keine Unterhaltungsvorschau verfügbar",
             "recoverableBadge": "Nicht gespeichert",
-            "dragToResume": "Zum Fortsetzen in einem neuen Tab ziehen",
             "resumeInNewTab": "In neuem Tab fortsetzen",
             "toggleSessionDetails": "Sitzungsdetails {{value0}}",
             "copyResumeCommand": "Befehl zum Fortsetzen kopieren",
@@ -19239,8 +19236,6 @@
           "db56fcd6d2": "{{value0}} von {{value1}}"
         },
         "PdfViewer": {
-          "3e98d500d2": "PDF-Vorschau",
-          "069ff59932": "In PDF suchen ({{value0}})",
           "2b6eb1ccd6": "Vergrößern",
           "c0119616d6": "An Breite anpassen",
           "fa5d096b00": "Verkleinern",
