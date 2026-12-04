@@ -16,7 +16,7 @@ const card = {
 }
 
 it('adds the cards a composer showed only to the exact draft it showed them for', () => {
-  const owner = {}
+  const owner = Symbol()
   showNativeChatTextDelegation('scope', { owner, typed, cards: [card] })
 
   const sent = withNativeChatTextDelegation('scope', typed, { text: typed, holdsCards: false })
@@ -39,9 +39,9 @@ it('adds the cards a composer showed only to the exact draft it showed them for'
 })
 
 it('keeps what one composer of a chat showed when another composer of the chat goes away', () => {
-  const owner = {}
+  const owner = Symbol()
   showNativeChatTextDelegation('shared', { owner, typed, cards: [card] })
-  hideNativeChatTextDelegation('shared', {})
+  hideNativeChatTextDelegation('shared', Symbol())
   expect(
     withNativeChatTextDelegation('shared', typed, { text: typed, holdsCards: false })
   ).not.toBe(typed)

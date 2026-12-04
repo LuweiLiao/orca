@@ -1,5 +1,9 @@
-import { useMemo } from 'react'
+import { useMemo, type RefObject } from 'react'
+import type { ImeDeferredSubmission } from '../editor/use-deferred-ime-clear'
 import { structuredAgentSessionComposerSnapshot } from '../../../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
+import type { NativeChatPickerState } from '../pickers/use-native-chat-picker-state'
+import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
+import type { NativeChatComposerSendIntent } from './native-chat-composer-send-intent'
 import type { NativeChatMcpTrayState } from '@/components/native-chat/mcp/use-native-chat-mcp-tray'
 import type { CaptureStructuredAgentSessionPresentation } from '../../session/structured/writes/use-structured-agent-session-mutate'
 import type { AgentSessionThreadGoalOutcome } from '../../../../../../shared/agent-session/failures/agent-session-write-failure'
@@ -123,3 +127,23 @@ export function useNativeChatComposerStructuredTransport(
       : { ...transport, optionSnapshot }
   }, [live, transport])
 }
+
+export type UseNativeChatStructuredComposerSendArgs = {
+  agent: AgentType
+  draftScopeKey: string
+  imageAttachments: readonly NativeChatComposerImageAttachment[]
+  structuredTransport?: NativeChatStructuredComposerTransport
+  isComposing: () => boolean
+  composingSubmissionRef?: RefObject<ImeDeferredSubmission | null>
+  /** The picker's reading of the text: a command, the chat's or the agent's, never carries a reply. */
+  classifySend: NativeChatPickerState['classifySend']
+  clearSkillOrigin: () => void
+  setDraft: (value: string) => void
+  setCaret: (caret: number) => void
+}
+
+export type NativeChatStructuredComposerSend = (
+  text: string,
+  attachments?: readonly NativeChatComposerImageAttachment[],
+  intent?: NativeChatComposerSendIntent
+) => Promise<boolean>
