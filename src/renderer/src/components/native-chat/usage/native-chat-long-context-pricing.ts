@@ -17,7 +17,7 @@ export function nativeChatLongContextPricing(
   transport: Pick<NativeChatStructuredComposerTransport, 'contextUsage' | 'optionSnapshot'>
 ): LongContextPricing | null {
   const usage = transport.contextUsage
-  if (!usage) {
+  if (usage?.usedTokens == null) {
     return null
   }
   const thresholdTokens = longContextPricingThresholdTokens(
