@@ -9,7 +9,7 @@ import {
 } from './native-chat-orchestration-instruction'
 
 /** The cards a composer shows for its draft, which a send of exactly that draft carries. */
-type Shown = { owner: object; typed: string; cards: readonly OrchestrationAgentSelection[] }
+type Shown = { owner: symbol; typed: string; cards: readonly OrchestrationAgentSelection[] }
 
 const shownByScope = new Map<string, Shown>()
 const dismissedByScope = new Map<string, string>()
@@ -20,7 +20,7 @@ export function showNativeChatTextDelegation(scopeKey: string, shown: Shown): vo
 }
 
 /** Forgets what `owner` showed, unless another composer of the scope has shown since. */
-export function hideNativeChatTextDelegation(scopeKey: string, owner: object): void {
+export function hideNativeChatTextDelegation(scopeKey: string, owner: symbol): void {
   if (shownByScope.get(scopeKey)?.owner === owner) {
     shownByScope.delete(scopeKey)
   }
