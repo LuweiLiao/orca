@@ -30,7 +30,7 @@ import {
 import { useNativeChatHostClockOffset } from '../../conversation/turns/native-chat-host-clock-context'
 import { useStructuredAgentSessionTransportState } from './use-structured-agent-session-transport-state'
 import {
-  stopStructuredAgentSessionBackgroundTask,
+  stopStructuredAgentSessionBackgroundTask as stopSessionBackgroundTask,
   useStructuredAgentSessionStop
 } from './writes/use-structured-agent-session-stop'
 import { useStructuredAgentSessionTransport } from './use-structured-agent-session-transport'
@@ -341,8 +341,7 @@ export function useStructuredAgentSession(
     sendFollowUp: nativeChatSendFollowUp((alt) => structuredAgentSessionSendQueues(queue, alt)),
     cancel: (turnId: string | undefined, prompt?: { itemId: string; expectedRevision: number }) =>
       cancelStructuredAgentSessionPrompt(admit(), turnId, prompt),
-    stopBackgroundTask: (taskId?: string) =>
-      stopStructuredAgentSessionBackgroundTask(mutate, taskId),
+    stopBackgroundTask: (taskId?: string) => stopSessionBackgroundTask(mutate, taskId),
     respond: (item: StructuredPromptItem, response: AgentSessionPromptResponse) =>
       respondToStructuredAgentSessionPrompt({ item, response, action: admit() }),
     optionSnapshot: options.optionSnapshot,
