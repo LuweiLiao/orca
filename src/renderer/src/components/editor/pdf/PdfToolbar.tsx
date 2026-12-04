@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { useShortcutKeyDetails } from '@/lib/keyboard/useShortcutLabel'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type { PdfScalePreference } from './pdf-scale-preference'
 import { ViewerToolbarButton } from '../viewer-viewport/ViewerToolbarButton'
 
@@ -42,21 +42,22 @@ export function PdfToolbar({
   onFind,
   notesControls
 }: Props): JSX.Element {
+  const t = useTranslate()
   const findShortcut = useShortcutKeyDetails('editor.find')
   const zoomInShortcut = useShortcutKeyDetails('zoom.in')
   const zoomOutShortcut = useShortcutKeyDetails('zoom.out')
   const scaleModes: { preference: PdfScalePreference; label: string }[] = [
     {
       preference: 'page-width',
-      label: translate('auto.components.editor.PdfViewer.c0119616d6', 'Fit to width')
+      label: t('auto.components.editor.PdfViewer.c0119616d6', 'Fit to width')
     },
     {
       preference: 'page-fit',
-      label: translate('auto.components.editor.PdfViewer.fitPage', 'Fit page')
+      label: t('auto.components.editor.PdfViewer.fitPage', 'Fit page')
     },
     {
       preference: 1,
-      label: translate('auto.components.editor.PdfViewer.actualSize', 'Actual size')
+      label: t('auto.components.editor.PdfViewer.actualSize', 'Actual size')
     }
   ]
   return (
@@ -64,8 +65,8 @@ export function PdfToolbar({
       <ViewerToolbarButton
         label={
           sidebarOpen
-            ? translate('auto.components.editor.PdfViewer.hideSidebar', 'Hide outline and pages')
-            : translate('auto.components.editor.PdfViewer.showSidebar', 'Show outline and pages')
+            ? t('auto.components.editor.PdfViewer.hideSidebar', 'Hide outline and pages')
+            : t('auto.components.editor.PdfViewer.showSidebar', 'Show outline and pages')
         }
         pressed={sidebarOpen}
         onClick={onToggleSidebar}
@@ -74,7 +75,7 @@ export function PdfToolbar({
       </ViewerToolbarButton>
       <div className="flex items-center gap-0.5">
         <ViewerToolbarButton
-          label={translate('auto.components.editor.PdfViewer.fa5d096b00', 'Zoom out')}
+          label={t('auto.components.editor.PdfViewer.fa5d096b00', 'Zoom out')}
           shortcut={zoomOutShortcut}
           disabled={scale <= scaleBounds.min}
           onClick={() => onZoom('out')}
@@ -87,7 +88,7 @@ export function PdfToolbar({
               type="button"
               variant="ghost"
               size="xs"
-              aria-label={translate('auto.components.editor.PdfViewer.zoomLevel', 'Zoom level')}
+              aria-label={t('auto.components.editor.PdfViewer.zoomLevel', 'Zoom level')}
             >
               <span className="flex items-center gap-0.5 tabular-nums">
                 {Math.round(scale * 100)}%
@@ -107,7 +108,7 @@ export function PdfToolbar({
           </DropdownMenuContent>
         </DropdownMenu>
         <ViewerToolbarButton
-          label={translate('auto.components.editor.PdfViewer.2b6eb1ccd6', 'Zoom in')}
+          label={t('auto.components.editor.PdfViewer.2b6eb1ccd6', 'Zoom in')}
           shortcut={zoomInShortcut}
           disabled={scale >= scaleBounds.max}
           onClick={() => onZoom('in')}
@@ -117,7 +118,7 @@ export function PdfToolbar({
       </div>
       {page ? <PdfPageBox key={page.number} page={page} onGoToPage={onGoToPage} /> : null}
       <ViewerToolbarButton
-        label={translate('auto.components.editor.PdfViewer.findInPdf', 'Find in PDF')}
+        label={t('auto.components.editor.PdfViewer.findInPdf', 'Find in PDF')}
         shortcut={findShortcut}
         onClick={onFind}
       >
@@ -139,6 +140,7 @@ function PdfPageBox({
   page: { number: number; count: number }
   onGoToPage: (pageNumber: number) => void
 }): JSX.Element {
+  const t = useTranslate()
   const [draft, setDraft] = useState(String(page.number))
   const commit = (): void => {
     const wanted = Number.parseInt(draft, 10)
@@ -157,7 +159,7 @@ function PdfPageBox({
       <Input
         value={draft}
         inputMode="numeric"
-        aria-label={translate('auto.components.editor.PdfViewer.pageNumber', 'Page number')}
+        aria-label={t('auto.components.editor.PdfViewer.pageNumber', 'Page number')}
         data-pdf-page-input=""
         density="compact"
         className="w-12 text-center"
@@ -174,7 +176,7 @@ function PdfPageBox({
         }}
       />
       <span>
-        {translate('auto.components.editor.PdfViewer.pageCount', 'of {{count}}', {
+        {t('auto.components.editor.PdfViewer.pageCount', 'of {{count}}', {
           count: page.count
         })}
       </span>

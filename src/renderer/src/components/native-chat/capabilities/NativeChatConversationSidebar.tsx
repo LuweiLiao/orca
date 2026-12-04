@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { runWithFinally } from '@/lib/run-with-finally'
 import { Ellipsis, PanelRightClose } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -11,6 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type { AgentSessionChatSelection } from '../../../../../shared/agent-session/options/protocol/agent-session-chat-capabilities'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import type { NativeChatRailItem } from '../viewport/rail/native-chat-message-rail-items'
@@ -45,6 +47,7 @@ export function NativeChatConversationSidebar({
   onReveal: (messageId: string) => void
   onClose?: () => void
 }) {
+  const t = useTranslate()
   const [query, setQuery] = useState('')
   const [pending, setPending] = useState(false)
   const groups = useNativeChatCapabilityGroups(messages, controls)
@@ -54,11 +57,10 @@ export function NativeChatConversationSidebar({
       return
     }
     setPending(true)
-    try {
-      await controls.onChange(next)
-    } finally {
-      setPending(false)
-    }
+    await runWithFinally(
+      () => controls.onChange(next),
+      () => setPending(false)
+    )
   }
   const needle = query.trim().toLowerCase()
   const timeline = items
@@ -71,7 +73,7 @@ export function NativeChatConversationSidebar({
     >
       <div className="flex items-center gap-1 px-3 pt-2 pb-1">
         <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
-          {translate('components.native-chat.capabilitiesTitle', 'Skill / MCP')}
+          {t('components.native-chat.capabilitiesTitle', 'Skill / MCP')}
         </span>
         {capabilities ? (
           <DropdownMenu>
@@ -81,17 +83,14 @@ export function NativeChatConversationSidebar({
                   <Button
                     variant="ghost"
                     size="icon-xs"
-                    aria-label={translate(
-                      'components.native-chat.capabilitiesMore',
-                      'More actions'
-                    )}
+                    aria-label={t('components.native-chat.capabilitiesMore', 'More actions')}
                   >
                     <Ellipsis />
                   </Button>
                 </DropdownMenuTrigger>
               </TooltipTrigger>
               <TooltipContent side="top" sideOffset={4}>
-                {translate('components.native-chat.capabilitiesMore', 'More actions')}
+                {t('components.native-chat.capabilitiesMore', 'More actions')}
               </TooltipContent>
             </Tooltip>
             <DropdownMenuContent align="end">
@@ -99,7 +98,7 @@ export function NativeChatConversationSidebar({
                 disabled={pending}
                 onSelect={() => void change({ disabledSkills: [], disabledMcpServers: [] })}
               >
-                {translate('components.native-chat.capabilitiesEnableAll', 'Enable all')}
+                {t('components.native-chat.capabilitiesEnableAll', 'Enable all')}
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled={pending}
@@ -110,7 +109,7 @@ export function NativeChatConversationSidebar({
                   })
                 }
               >
-                {translate('components.native-chat.capabilitiesDisableAll', 'Disable all')}
+                {t('components.native-chat.capabilitiesDisableAll', 'Disable all')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -129,7 +128,7 @@ export function NativeChatConversationSidebar({
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={4}>
-              {translate('components.native-chat.conversationSidebarClose', 'Close sidebar')}
+              {t('components.native-chat.conversationSidebarClose', 'Close sidebar')}
             </TooltipContent>
           </Tooltip>
         ) : null}
@@ -137,14 +136,8 @@ export function NativeChatConversationSidebar({
       <div className="px-3 pb-2">
         <Input
           density="compact"
-          aria-label={translate(
-            'components.native-chat.capabilitiesSearch',
-            'Search skills and MCP'
-          )}
-          placeholder={translate(
-            'components.native-chat.capabilitiesSearch',
-            'Search skills and MCP'
-          )}
+          aria-label={t('components.native-chat.capabilitiesSearch', 'Search skills and MCP')}
+          placeholder={t('components.native-chat.capabilitiesSearch', 'Search skills and MCP')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -152,14 +145,14 @@ export function NativeChatConversationSidebar({
       <div className="scrollbar-sleek min-h-0 flex-1 overflow-y-auto border-t">
         {capabilities ? null : (
           <p className="px-3 pt-2 text-2xs text-muted-foreground">
-            {translate(
+            {t(
               'components.native-chat.capabilitiesReadOnly',
               'This host or provider reports usage only.'
             )}
           </p>
         )}
         <NativeChatCapabilitySection
-          title={translate('components.native-chat.capabilitiesSkills', 'Skill')}
+          title={t('components.native-chat.capabilitiesSkills', 'Skill')}
           selectionKey="disabledSkills"
           rows={groups.skills}
           query={query}
@@ -169,7 +162,7 @@ export function NativeChatConversationSidebar({
           onReveal={onReveal}
         />
         <NativeChatCapabilitySection
-          title={translate('components.native-chat.capabilitiesMcp', 'MCP')}
+          title={t('components.native-chat.capabilitiesMcp', 'MCP')}
           selectionKey="disabledMcpServers"
           rows={groups.mcpServers}
           query={query}
@@ -179,11 +172,11 @@ export function NativeChatConversationSidebar({
           onReveal={onReveal}
         />
         <NativeChatSidebarSection
-          title={translate('components.native-chat.messageTimeline', 'Message timeline')}
+          title={t('components.native-chat.messageTimeline', 'Message timeline')}
           count={`${items.length}`}
         >
           <nav
-            aria-label={translate('components.native-chat.messageTimeline', 'Message timeline')}
+            aria-label={t('components.native-chat.messageTimeline', 'Message timeline')}
             className="px-1.5 pb-2"
           >
             {timeline.map(({ item, index }) => (
@@ -202,8 +195,7 @@ export function NativeChatConversationSidebar({
                   {index + 1}
                 </span>
                 <span className="line-clamp-2 min-w-0 flex-1">
-                  {item.text ||
-                    translate('components.native-chat.railImageMessage', 'Image attachment')}
+                  {item.text || t('components.native-chat.railImageMessage', 'Image attachment')}
                 </span>
               </button>
             ))}
@@ -212,7 +204,7 @@ export function NativeChatConversationSidebar({
       </div>
       {capabilities ? (
         <p className="border-t px-3 py-2 text-2xs text-muted-foreground">
-          {translate(
+          {t(
             'components.native-chat.capabilitiesNextTurn',
             'Changes apply to the next message. Tool changes may refresh the prompt cache.'
           )}

@@ -20,7 +20,7 @@ import { useDetectedAgents } from '@/lib/agent-session/launch/inventory/useDetec
 import { useAppStore } from '@/store'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 import {
   discoveryContextForTransport,
@@ -103,6 +103,7 @@ export function OrchestrationPickerContent({
   initialSelections?: OrchestrationAgentSelection[]
   single?: boolean
 }): React.JSX.Element {
+  const t = useTranslate()
   const inventory = useDetectedAgents(host ? host.detection : undefined)
   const disabledAgents = useAppStore((state) => state.settings?.disabledTuiAgents)
   const [selected, setSelected] = useState<OrchestrationAgentSelection[]>(initialSelections)
@@ -145,22 +146,19 @@ export function OrchestrationPickerContent({
   return (
     <div className="flex w-80 max-w-full flex-col gap-2 text-sm">
       <div className="px-1 font-medium">
-        {translate('components.native-chat.composer.orchestrationAgents', 'Orchestration agents')}
+        {t('components.native-chat.composer.orchestrationAgents', 'Orchestration agents')}
       </div>
       <div className="max-h-64 overflow-y-auto scrollbar-sleek">
         {agents.length === 0 ? (
           <div className="px-1 py-2 text-xs text-muted-foreground">
             {!host
-              ? translate(
+              ? t(
                   'components.native-chat.composer.agentHostUnavailable',
                   'Agent host is unavailable.'
                 )
               : inventory.isLoading || inventory.detectedIds === null
-                ? translate(
-                    'components.native-chat.composer.loadingAgents',
-                    'Loading available agents…'
-                  )
-                : translate(
+                ? t('components.native-chat.composer.loadingAgents', 'Loading available agents…')
+                : t(
                     'components.native-chat.composer.noAvailableAgents',
                     'No available agents on this host.'
                   )}
@@ -182,11 +180,11 @@ export function OrchestrationPickerContent({
                     <Input
                       density="compact"
                       value={choice.task}
-                      placeholder={translate(
+                      placeholder={t(
                         'components.native-chat.composer.orchestrationTask',
                         'Task (optional)'
                       )}
-                      aria-label={`${label} ${translate('components.native-chat.composer.orchestrationTask', 'Task (optional)')}`}
+                      aria-label={`${label} ${t('components.native-chat.composer.orchestrationTask', 'Task (optional)')}`}
                       onChange={(event) =>
                         setSelected((current) =>
                           current.map((entry) =>
@@ -204,7 +202,7 @@ export function OrchestrationPickerContent({
                         step={1}
                         value={choice.count}
                         className="w-16 shrink-0"
-                        aria-label={`${label} ${translate('components.native-chat.composer.orchestrationCount', 'Agent count')}`}
+                        aria-label={`${label} ${t('components.native-chat.composer.orchestrationCount', 'Agent count')}`}
                         onChange={(event) => {
                           const count = Number(event.target.value)
                           if (!Number.isInteger(count) || count < 1 || count > 99) {
@@ -241,27 +239,24 @@ export function OrchestrationPickerContent({
                         <SelectTrigger
                           size="sm"
                           className="min-w-0 flex-1"
-                          aria-label={`${label} ${translate('components.native-chat.composer.model', 'Model')}`}
+                          aria-label={`${label} ${t('components.native-chat.composer.model', 'Model')}`}
                         >
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="__default__">
-                            {translate(
-                              'components.native-chat.composer.defaultModel',
-                              'Default model'
-                            )}
+                            {t('components.native-chat.composer.defaultModel', 'Default model')}
                           </SelectItem>
                           {listed === null ? (
                             <SelectItem value="__loading__" disabled>
-                              {translate(
+                              {t(
                                 'components.native-chat.composer.loadingModels',
                                 'Loading agent models…'
                               )}
                             </SelectItem>
                           ) : listed?.length === 0 ? (
                             <SelectItem value="__unavailable__" disabled>
-                              {translate(
+                              {t(
                                 'components.native-chat.composer.modelsUnavailable',
                                 'Model list unavailable'
                               )}
@@ -296,16 +291,13 @@ export function OrchestrationPickerContent({
                         <SelectTrigger
                           size="sm"
                           className="w-full min-w-0"
-                          aria-label={`${label} ${translate('components.native-chat.composer.effort', 'Effort')}`}
+                          aria-label={`${label} ${t('components.native-chat.composer.effort', 'Effort')}`}
                         >
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="__default__">
-                            {translate(
-                              'components.native-chat.composer.defaultEffort',
-                              'Effort: default'
-                            )}
+                            {t('components.native-chat.composer.defaultEffort', 'Effort: default')}
                           </SelectItem>
                           {choice.effort &&
                           !efforts?.some((effort) => effort.value === choice.effort) ? (
@@ -333,11 +325,8 @@ export function OrchestrationPickerContent({
         onClick={() => onInsert(selected)}
       >
         {single
-          ? translate('components.native-chat.composer.updateOrchestration', 'Update orchestration')
-          : translate(
-              'components.native-chat.composer.addOrchestrationToMessage',
-              'Add to message'
-            )}
+          ? t('components.native-chat.composer.updateOrchestration', 'Update orchestration')
+          : t('components.native-chat.composer.addOrchestrationToMessage', 'Add to message')}
       </Button>
     </div>
   )
@@ -352,12 +341,10 @@ export function NativeChatOrchestrationPicker({
   structuredTransport?: NativeChatStructuredComposerTransport
   onInsert: (selections: OrchestrationAgentSelection[]) => boolean
 }): React.JSX.Element {
+  const t = useTranslate()
   const [open, setOpen] = useState(false)
   const insertedRef = useRef(false)
-  const label = translate(
-    'components.native-chat.composer.orchestrationAgents',
-    'Orchestration agents'
-  )
+  const label = t('components.native-chat.composer.orchestrationAgents', 'Orchestration agents')
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <Tooltip>
