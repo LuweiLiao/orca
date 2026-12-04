@@ -138,7 +138,8 @@ export function returnMessageToComposer(
   })
   // A returned reply comes back as the user's words with its reply strip; when the box already
   // answers another message, the words keep their quote so the context isn't lost.
-  const sent = restoredText ?? structuredAgentSessionMessageText({ kind: 'message', role: 'user', blocks })
+  const sent =
+    restoredText ?? structuredAgentSessionMessageText({ kind: 'message', role: 'user', blocks })
   const { rest, target: reply } = nativeChatReplyTargetFromSentText(sent)
   const restored =
     reply !== null &&
