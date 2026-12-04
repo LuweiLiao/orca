@@ -1,7 +1,7 @@
 import { type JSX, useState } from 'react'
 import type * as pdfjsLib from 'pdfjs-dist'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import {
   readFileViewPreference,
   writeFileViewPreference
@@ -51,13 +51,14 @@ export function PdfSidebar({
   onGoToPage: (pageNumber: number) => void
   onGoToDestination: (dest: string | unknown[]) => void
 }): JSX.Element {
+  const t = useTranslate()
   const outline = usePdfOutline(doc)
   const [chosen, setChosen] = useState(tab)
   const shown: PdfSidebarTab = chosen ?? (outline.rows?.length ? 'outline' : 'pages')
   return (
     <aside
       data-pdf-sidebar=""
-      aria-label={translate('auto.components.editor.PdfViewer.sidebar', 'PDF navigation')}
+      aria-label={t('auto.components.editor.PdfViewer.sidebar', 'PDF navigation')}
       className="flex w-56 shrink-0 flex-col border-r bg-background"
     >
       <Tabs
@@ -72,10 +73,10 @@ export function PdfSidebar({
         <div className="border-b px-2 py-1.5">
           <TabsList size="sm" className="w-full">
             <TabsTrigger value="outline">
-              {translate('auto.components.editor.PdfViewer.outlineTab', 'Outline')}
+              {t('auto.components.editor.PdfViewer.outlineTab', 'Outline')}
             </TabsTrigger>
             <TabsTrigger value="pages">
-              {translate('auto.components.editor.PdfViewer.pagesTab', 'Pages')}
+              {t('auto.components.editor.PdfViewer.pagesTab', 'Pages')}
             </TabsTrigger>
           </TabsList>
         </div>
