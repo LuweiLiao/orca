@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { ArrowDownLeft, ArrowUpRight, CircleDashed, Folder, GitBranch } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
-import { translate } from '@/i18n/i18n'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
 import { growthDateTime } from './growth-tree-labels'
 import { GROWTH_LAYOUT, type GrowthLayoutPin, type GrowthLayoutRow } from './growth-tree-layout'
@@ -51,9 +51,9 @@ function LaneChip({
   onSelect: (id: string) => void
   onJump: (id: string) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const Icon = lane.kind === 'folder' ? Folder : GitBranch
-  const kind =
-    lane.kind === 'folder' ? translate('growthTree.folderWorkspace', 'Folder workspace') : null
+  const kind = lane.kind === 'folder' ? t('growthTree.folderWorkspace', 'Folder workspace') : null
   const title = [lane.name, kind, lane.hostLabel].filter(Boolean).join(' · ')
   return (
     <button
@@ -91,19 +91,20 @@ function PinChip({
   live: boolean
   onPin: (pin: GrowthLayoutPin) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const other = pin.otherProjectId
     ? (projectNames.get(pin.otherProjectId) ?? pin.otherProjectId)
     : ''
   const label =
     pin.kind === 'cross-in'
-      ? translate('growthTree.pin.from', 'From project {{project}}', {
+      ? t('growthTree.pin.from', 'From project {{project}}', {
           project: other
         })
       : pin.kind === 'cross-out'
-        ? translate('growthTree.pin.to', 'To project {{project}}', {
+        ? t('growthTree.pin.to', 'To project {{project}}', {
             project: other
           })
-        : translate('growthTree.pin.unresolved', 'Source not loaded')
+        : t('growthTree.pin.unresolved', 'Source not loaded')
   const Icon =
     pin.kind === 'cross-in' ? ArrowDownLeft : pin.kind === 'cross-out' ? ArrowUpRight : CircleDashed
   return (
@@ -145,9 +146,11 @@ export const GrowthTreeRow = memo(function GrowthTreeRow({
   onJump,
   onPin
 }: RowProps) {
-  const noChats = translate('growthTree.noChats', 'No conversations here yet')
+  const t = useTranslate()
+  const intlLocale = useIntlLocale()
+  const noChats = t('growthTree.noChats', 'No conversations here yet')
   const label = bar
-    ? `${bar.title}, ${projectMapStateLabel(bar.state)}, ${growthDateTime(bar.start)}`
+    ? `${bar.title}, ${projectMapStateLabel(bar.state, t)}, ${growthDateTime(bar.start)}`
     : `${lane.name}, ${noChats}`
   const target = bar ? bar.id : lane.id
   return (
@@ -216,7 +219,7 @@ export const GrowthTreeRow = memo(function GrowthTreeRow({
             className="w-20 shrink-0 text-right text-xs text-muted-foreground tabular-nums"
             title={growthDateTime(bar.start)}
           >
-            {formatUiRelativeTime(bar.start - now)}
+            {formatUiRelativeTime(bar.start - now, intlLocale)}
           </span>
         ) : null}
       </div>

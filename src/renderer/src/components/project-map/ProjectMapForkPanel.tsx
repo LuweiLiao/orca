@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
+import { runWithFinally } from '@/lib/run-with-finally'
 import { GitFork, XIcon } from 'lucide-react'
 import { NativeChatConversationReference } from '@/components/native-chat/NativeChatConversationReference'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { translate } from '@/i18n/i18n'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { dashboardCardDisplayState } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
 import type { ProjectMapAgent } from './project-map-graph'
@@ -25,14 +27,14 @@ type Props = {
   onCreated: (child: { sessionId: string; tabId?: string }) => void
 }
 
-function relationLabel(depth: number): string {
+function relationLabel(depth: number, t: Translate = translate): string {
   return depth === 0
-    ? translate('projectMap.fork.relation.self', 'This chat')
+    ? t('projectMap.fork.relation.self', 'This chat')
     : depth === 1
-      ? translate('projectMap.fork.relation.parent', 'Parent')
+      ? t('projectMap.fork.relation.parent', 'Parent')
       : depth === 2
-        ? translate('projectMap.fork.relation.grandparent', 'Grandparent')
-        : translate('projectMap.fork.relation.ancestor', '{{count}} levels up', { count: depth })
+        ? t('projectMap.fork.relation.grandparent', 'Grandparent')
+        : t('projectMap.fork.relation.ancestor', '{{count}} levels up', { count: depth })
 }
 
 export function ProjectMapForkPanel({
@@ -44,6 +46,7 @@ export function ProjectMapForkPanel({
   onClose,
   onCreated
 }: Props): React.JSX.Element {
+  const t = useTranslate()
   const [position] = useState(() => placeProjectMapWindow(anchor, SIZE, viewport, avoid))
   const sources = useMemo(() => projectMapForkSources(origin, agents), [agents, origin])
   const [sourceIndex, setSourceIndex] = useState(0)
@@ -76,38 +79,41 @@ export function ProjectMapForkPanel({
     }
     setPending(true)
     setError(null)
-    try {
-      const result = await forkProjectMapChat({
-        source: source.agent,
-        origin,
-        instruction: dropped.firstInstruction(instruction)
-      })
-      if (result.kind === 'started') {
-        // A failed launch already said why in a toast; the panel stays for another try.
-        if (result.outcome.chat) {
-          onCreated({ sessionId: result.outcome.chat.sessionId })
+    await runWithFinally(
+      async () => {
+        try {
+          const result = await forkProjectMapChat({
+            source: source.agent,
+            origin,
+            instruction: dropped.firstInstruction(instruction)
+          })
+          if (result.kind === 'started') {
+            // A failed launch already said why in a toast; the panel stays for another try.
+            if (result.outcome.chat) {
+              onCreated({ sessionId: result.outcome.chat.sessionId })
+            }
+          } else if (result.kind === 'no-response') {
+            setError(
+              t(
+                'projectMap.fork.noResponse',
+                'That chat has no finished response to continue from yet.'
+              )
+            )
+          } else {
+            setError(t('projectMap.fork.unavailable', 'This chat cannot be continued here.'))
+          }
+        } catch (failure) {
+          setError(failure instanceof Error ? failure.message : String(failure))
         }
-      } else if (result.kind === 'no-response') {
-        setError(
-          translate(
-            'projectMap.fork.noResponse',
-            'That chat has no finished response to continue from yet.'
-          )
-        )
-      } else {
-        setError(translate('projectMap.fork.unavailable', 'This chat cannot be continued here.'))
-      }
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure))
-    } finally {
-      setPending(false)
-    }
+      },
+      () => setPending(false)
+    )
   }
 
   return (
     <section
       role="dialog"
-      aria-label={translate('projectMap.fork.title', 'New child chat')}
+      aria-label={t('projectMap.fork.title', 'New child chat')}
       data-project-map-window=""
       data-project-map-fork-panel=""
       {...dropped.panelProps}
@@ -132,10 +138,10 @@ export function ProjectMapForkPanel({
         <GitFork aria-hidden className="project-map-fork-glyph size-4 shrink-0" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[13px] leading-[18px] font-semibold">
-            {translate('projectMap.fork.title', 'New child chat')}
+            {t('projectMap.fork.title', 'New child chat')}
           </span>
           <span className="truncate text-[11px] leading-4 text-muted-foreground">
-            {translate('projectMap.fork.subtitle', 'From {{name}}', {
+            {t('projectMap.fork.subtitle', 'From {{name}}', {
               name: projectMapAgentTitle(origin.card)
             })}
           </span>
@@ -144,7 +150,7 @@ export function ProjectMapForkPanel({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label={translate('projectMap.window.close', 'Close')}
+          aria-label={t('projectMap.window.close', 'Close')}
           onClick={onClose}
         >
           <XIcon className="size-3.5" />
@@ -153,7 +159,7 @@ export function ProjectMapForkPanel({
       <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-3.5 py-3 scrollbar-sleek">
         <fieldset className="flex min-w-0 flex-col gap-1">
           <legend className="mb-1.5 text-[11px] font-semibold text-muted-foreground">
-            {translate('projectMap.fork.inheritFrom', 'Inherit from')}
+            {t('projectMap.fork.inheritFrom', 'Inherit from')}
           </legend>
           {sources.map((candidate, index) => {
             const chosen = index === sourceIndex
@@ -177,25 +183,25 @@ export function ProjectMapForkPanel({
                     {projectMapAgentTitle(candidate.agent.card)}
                   </span>
                   <span className="truncate text-[11px] text-muted-foreground">
-                    {translate('projectMap.fork.cutLatest', 'Through its last finished response')}
+                    {t('projectMap.fork.cutLatest', 'Through its last finished response')}
                   </span>
                 </span>
                 <span className="shrink-0 rounded bg-muted px-1.5 text-[10.5px] leading-[18px] text-muted-foreground">
-                  {relationLabel(candidate.depth)}
+                  {relationLabel(candidate.depth, t)}
                 </span>
               </label>
             )
           })}
         </fieldset>
         <p className="-mt-2 text-[11px] leading-relaxed text-muted-foreground">
-          {translate(
+          {t(
             'projectMap.fork.nativeHint',
             'Copies the conversation into a new chat of the same agent, tool calls included.'
           )}
         </p>
         {busyNeighbours.length > 0 ? (
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            {translate(
+            {t(
               'projectMap.fork.sharedWorkspace',
               '{{name}} is also working in this workspace; both may edit the same files.',
               { name: projectMapAgentTitle(busyNeighbours[0]!.card) }
@@ -204,7 +210,7 @@ export function ProjectMapForkPanel({
         ) : null}
         <label className="flex flex-col gap-1.5">
           <span className="text-[11px] font-semibold text-muted-foreground">
-            {translate('projectMap.fork.instruction', 'First instruction (optional)')}
+            {t('projectMap.fork.instruction', 'First instruction (optional)')}
           </span>
           {dropped.references.length > 0 ? (
             <span className="flex flex-wrap gap-1">
@@ -222,13 +228,13 @@ export function ProjectMapForkPanel({
             rows={3}
             value={instruction}
             onChange={(event) => setInstruction(event.target.value)}
-            placeholder={translate(
+            placeholder={t(
               'projectMap.fork.instructionPlaceholder',
               'Empty: the chat opens and waits for you.'
             )}
           />
           <span className="text-[11px] text-muted-foreground">
-            {translate(
+            {t(
               'projectMap.fork.referenceHint',
               'Drag other chats from the map here to have this one read them too.'
             )}
@@ -236,7 +242,7 @@ export function ProjectMapForkPanel({
         </label>
         {sourceWorking ? (
           <p className="text-[11px] text-muted-foreground">
-            {translate(
+            {t(
               'projectMap.fork.sourceWorking',
               'That chat is still working; continue from it once its turn ends.'
             )}
@@ -250,7 +256,7 @@ export function ProjectMapForkPanel({
       </div>
       <footer className="flex shrink-0 justify-end gap-2 border-t border-border px-3.5 py-2.5">
         <Button type="button" variant="outline" size="sm" onClick={onClose}>
-          {translate('projectMap.fork.cancel', 'Cancel')}
+          {t('projectMap.fork.cancel', 'Cancel')}
         </Button>
         <Button
           type="button"
@@ -259,8 +265,8 @@ export function ProjectMapForkPanel({
           onClick={() => void create()}
         >
           {pending
-            ? translate('projectMap.fork.creating', 'Creating…')
-            : translate('projectMap.fork.create', 'Create child chat')}
+            ? t('projectMap.fork.creating', 'Creating…')
+            : t('projectMap.fork.create', 'Create child chat')}
         </Button>
       </footer>
     </section>
