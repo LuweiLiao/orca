@@ -40,6 +40,7 @@ import { projectMapDropSlot } from './project-map-drop-slot'
 import { noteProjectMapChatRow } from './project-map-chat-rows'
 import { useProjectMapReferenceDrop } from './use-project-map-reference-drop'
 import { projectMapDeleteKey, useProjectMapNodeCommands } from './use-project-map-node-commands'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 type Props = {
   /** Every chat on the map, the hidden ones in stacks included. */
@@ -85,7 +86,7 @@ export function ProjectMapCanvas({
   onSelectionChange,
   locateRequest
 }: Props): React.JSX.Element {
-  const { view } = viewport
+  const { view, attachViewport } = viewport
   const [selectedId, setSelectedId] = useState<string | null>(initialSelectedId)
   const windows = useProjectMapOpenWindows(viewport.element, setSelectedId)
   const [forkFor, setForkFor] = useState<string | null>(null)
@@ -101,7 +102,7 @@ export function ProjectMapCanvas({
     const timer = window.setTimeout(() => setAwaited(null), AWAIT_FORKED_CHAT_MS)
     return () => window.clearTimeout(timer)
   }, [awaited])
-  const worktrees = useAppStore((s) => s.worktreesByRepo[graph.projectId] ?? EMPTY_WORKTREES)
+  const worktrees = useAppStore((s) => selectWorktreesByRepo(s)[graph.projectId] ?? EMPTY_WORKTREES)
   const worktreeById = useMemo(
     () => new Map(worktrees.map((worktree) => [worktree.id, worktree])),
     [worktrees]
@@ -275,7 +276,7 @@ export function ProjectMapCanvas({
 
   return (
     <div
-      ref={viewport.viewportRef}
+      ref={attachViewport}
       data-focusing={selected !== null}
       data-project-map-canvas=""
       tabIndex={0}

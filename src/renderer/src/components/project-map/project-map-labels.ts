@@ -1,30 +1,34 @@
 import { formatAgentTypeLabel } from '../../../../shared/agent-status/presentation/agent-type-label'
 import { translate } from '@/i18n/i18n'
+import type { Translate } from '@/i18n/use-translate'
 import type {
   DashboardCard,
   DashboardCardDisplayState
 } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
 
-export function projectMapStateLabel(state: DashboardCardDisplayState): string {
+export function projectMapStateLabel(
+  state: DashboardCardDisplayState,
+  t: Translate = translate
+): string {
   switch (state) {
     case 'working':
-      return translate('projectMap.state.working', 'Working')
+      return t('projectMap.state.working', 'Working')
     case 'monitoring':
-      return translate('projectMap.state.monitoring', 'Monitoring')
+      return t('projectMap.state.monitoring', 'Monitoring')
     case 'blocked':
-      return translate('projectMap.state.blocked', 'Blocked')
+      return t('projectMap.state.blocked', 'Blocked')
     case 'waiting':
-      return translate('projectMap.state.waiting', 'Waiting for input')
+      return t('projectMap.state.waiting', 'Waiting for input')
     case 'done':
-      return translate('projectMap.state.done', 'Done')
+      return t('projectMap.state.done', 'Done')
     case 'idle':
-      return translate('projectMap.state.idle', 'Idle')
+      return t('projectMap.state.idle', 'Idle')
     case 'failed':
-      return translate('projectMap.state.failed', 'Failed')
+      return t('projectMap.state.failed', 'Failed')
     case 'interrupted':
-      return translate('projectMap.state.interrupted', 'Interrupted')
+      return t('projectMap.state.interrupted', 'Interrupted')
     case 'unconfirmed':
-      return translate('projectMap.state.unconfirmed', 'Unconfirmed')
+      return t('projectMap.state.unconfirmed', 'Unconfirmed')
   }
 }
 
