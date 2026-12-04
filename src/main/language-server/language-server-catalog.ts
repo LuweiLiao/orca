@@ -2,7 +2,7 @@ import { readdir, readFile, realpath, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { parseWindowsCmdShim } from '@orca/process-host/windows-cmd-shim-resolution'
 import type { LanguageServerId } from '../../shared/language-server-types'
-import { isDescendantOrEqual } from '../filesystem/local-file-io/filesystem-path-containment'
+import { isDescendantOrEqualExact } from '../filesystem/local-file-io/filesystem-path-containment'
 import { resolveCommandOnLocalPath } from '../ipc/command-path/command-path-resolver'
 
 export type LanguageServerLaunch = {
@@ -145,7 +145,8 @@ export async function compilerDrivers(databaseFile: string, rootPath: string): P
     if (
       found &&
       real &&
-      !isDescendantOrEqual(real, await realpath(rootPath).catch(() => rootPath))
+      // Both sides are realpaths, so spelling alone decides containment.
+      !isDescendantOrEqualExact(real, await realpath(rootPath).catch(() => rootPath))
     ) {
       // A bare name stays a bare-name glob too, since clangd matches the database's spelling.
       drivers.push(...(found === name ? [found] : [name, found]))
