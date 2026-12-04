@@ -7,6 +7,7 @@ import { createOrchestrationRpcHarness } from '../rpc-test-harness'
 import { createRootDispatch } from '../../../../orchestration/db/root-dispatch-test-fixture'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import { stopStructuredAgentSessionRuntime } from '../../../../agent-session/installation/structured-agent-session-runtime'
 import type { ProjectFlowHistoryPage } from '../../../../../../shared/project-flow-history'
 
 describe('projectFlow.history after real orchestration calls', () => {
@@ -28,9 +29,13 @@ describe('projectFlow.history after real orchestration calls', () => {
     )
   }
 
-  afterEach(() => {
+  afterEach(async () => {
     vi.restoreAllMocks()
-    h.cleanup()
+    try {
+      await stopStructuredAgentSessionRuntime()
+    } finally {
+      h.cleanup()
+    }
   })
 
   async function history(params: Record<string, unknown> = {}): Promise<ProjectFlowHistoryPage> {
