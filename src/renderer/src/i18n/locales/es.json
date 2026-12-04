@@ -5376,7 +5376,6 @@
         "9abc59f814": "Actualización disponible",
         "aad383aecc": "Notas de la versión",
         "b1d867f4fb": "Tus sesiones de terminal no se interrumpirán durante la actualización.",
-        "09a55c39b5": "Instalando...",
         "ea2a41adbe": "Estás en la última versión.",
         "ba5ffc949c": "Buscando actualizaciones...",
         "2c2d3e03ca": "Intentar de nuevo",
@@ -17727,7 +17726,6 @@
             "moreSessionActions": "Más acciones de sesión",
             "moreActions": "Más acciones",
             "noPreviewAvailable": "No hay vista previa de conversación disponible",
-            "dragToResume": "Arrastra para reanudar en una pestaña nueva",
             "userRole": "Tú",
             "agentRole": "Agente",
             "toolRole": "Herramienta",
@@ -19486,8 +19484,6 @@
           "db56fcd6d2": "{{value0}} de {{value1}}"
         },
         "PdfViewer": {
-          "3e98d500d2": "Vista previa de PDF",
-          "069ff59932": "Buscar en PDF ({{value0}})",
           "2b6eb1ccd6": "Acercar",
           "c0119616d6": "Ajustar al ancho",
           "fa5d096b00": "Alejar",

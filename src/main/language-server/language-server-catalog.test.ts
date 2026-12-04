@@ -49,7 +49,8 @@ describe('clangd launch', () => {
           { file: 'c.c', command: '../../tools/cc -c c.c' }
         ])
       )
-      const seconds = Date.now() / 1000 - age
+      // A fixed reference time: only the files' relative ages matter.
+      const seconds = 1_800_000_000 - age
       utimesSync(file, seconds, seconds)
     }
     const database = await findCompilationDatabase(root)

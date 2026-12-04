@@ -25,6 +25,7 @@ test('both native peers discover and plan skills through reload and first-window
   electronApp,
   orcaPage
 }, testInfo) => {
+  // Why: each test launches Electron and opens a second native window before it can act.
   test.setTimeout(180_000)
   const peer = await peerNativeWindow(electronApp, orcaPage)
   await readSkills(orcaPage)

@@ -6,6 +6,7 @@ test('a peer reorder is rendered and saved by an idle native window', async ({
   electronApp,
   orcaPage
 }, testInfo) => {
+  // Why: each test launches Electron and opens a second native window before it can act.
   test.setTimeout(120_000)
   const target = await orcaPage.evaluate(() => {
     const state = window.__store?.getState()

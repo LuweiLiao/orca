@@ -22,6 +22,7 @@ import {
   type UpdateInstallTrigger
 } from '../lifecycle/updater-state'
 import { getLinuxPackageType } from '../linux-package/linux-update-package-type'
+import { linuxPackageNeedsManualInstall } from '../linux-package/linux-package-manual-install'
 import { getMacUpdateRunningInstances } from '../mac-install/macos-update-running-instances'
 import {
   isMacInstallerReady,
@@ -92,11 +93,7 @@ export class UpdateInstaller {
       return
     }
     const linuxPackageType = getLinuxPackageType()
-    if (
-      linuxPackageType === 'rpm' ||
-      (linuxPackageType === 'deb' &&
-        (settings.installMode !== 'interactive' || status.current.state !== 'downloaded'))
-    ) {
+    if (linuxPackageNeedsManualInstall(linuxPackageType, settings.installMode, status.current)) {
       recordUpdaterLifecycle('linux_package_manual_install_required', {
         packageType: linuxPackageType,
         version: pendingVersion || null

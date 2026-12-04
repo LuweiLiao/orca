@@ -14,6 +14,7 @@ for (const custom of [false, true]) {
     electronApp,
     orcaPage
   }) => {
+    // Why: each test launches Electron and opens a second native window before it can act.
     test.setTimeout(120_000)
     if (custom) {
       await orcaPage.evaluate(() =>
