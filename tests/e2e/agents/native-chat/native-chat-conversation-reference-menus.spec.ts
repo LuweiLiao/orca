@@ -16,6 +16,7 @@ test('real sidebar and history menus insert readable references without sending 
   orcaPage,
   electronApp
 }, testInfo) => {
+  // Why: the history panel scans saved sessions before a reference can be made.
   test.setTimeout(180_000)
   await waitForSessionReady(orcaPage)
   await electronApp.evaluate(({ BrowserWindow }) => {
