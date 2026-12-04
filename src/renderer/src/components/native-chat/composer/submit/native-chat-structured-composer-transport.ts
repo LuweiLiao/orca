@@ -1,5 +1,8 @@
 import { useMemo } from 'react'
 import { structuredAgentSessionComposerSnapshot } from '../../../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
+import type { NativeChatPickerState } from '../pickers/use-native-chat-picker-state'
+import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
+import type { NativeChatComposerSendIntent } from './native-chat-composer-send-intent'
 import type { NativeChatMcpTrayState } from '@/components/native-chat/mcp/use-native-chat-mcp-tray'
 import type { CaptureStructuredAgentSessionPresentation } from '../../session/structured/writes/use-structured-agent-session-mutate'
 import type { AgentSessionThreadGoalOutcome } from '../../../../../../shared/agent-session/failures/agent-session-write-failure'
@@ -98,6 +101,7 @@ export type NativeChatStructuredComposerTransport = {
   sessionPendingNotice?: string
 }
 
+<<<<<<< HEAD
 /** A live composer's transport, without the running session's interaction mode while a switch to another agent is staged. */
 export function useNativeChatComposerStructuredTransport(
   transport: NativeChatStructuredComposerTransport | undefined,
@@ -116,3 +120,23 @@ export function useNativeChatComposerStructuredTransport(
       : { ...transport, optionSnapshot }
   }, [live, transport])
 }
+=======
+export type UseNativeChatStructuredComposerSendArgs = {
+  agent: AgentType
+  draftScopeKey: string
+  imageAttachments: readonly NativeChatComposerImageAttachment[]
+  structuredTransport?: NativeChatStructuredComposerTransport
+  isComposing: () => boolean
+  /** The picker's reading of the text: a command, the chat's or the agent's, never carries a reply. */
+  classifySend: NativeChatPickerState['classifySend']
+  clearSkillOrigin: () => void
+  setDraft: (value: string) => void
+  setCaret: (caret: number) => void
+}
+
+export type NativeChatStructuredComposerSend = (
+  text: string,
+  attachments?: readonly NativeChatComposerImageAttachment[],
+  intent?: NativeChatComposerSendIntent
+) => Promise<boolean>
+>>>>>>> 657ee83e7b3 (修复 LLW 对接新上游后的兼容性和回归检查)
