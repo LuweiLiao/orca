@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { PROJECT_MAP_NODE, wirePath } from './project-map-layout'
 import type { ProjectMapForkDraft } from './use-project-map-fork-drag'
 
@@ -27,9 +27,10 @@ export function ProjectMapForkHandle({
   onOpen: () => void
   onHover: (inside: boolean) => void
 }): React.JSX.Element {
-  const label = translate('projectMap.fork.title', 'New child chat')
+  const t = useTranslate()
+  const label = t('projectMap.fork.title', 'New child chat')
   const reason = unsupported
-    ? translate('projectMap.fork.hostUnsupported', "This chat's host or agent cannot fork chats.")
+    ? t('projectMap.fork.hostUnsupported', "This chat's host or agent cannot fork chats.")
     : null
   const pin = projectMapForkPin(box)
   return (
@@ -40,7 +41,7 @@ export function ProjectMapForkHandle({
       aria-disabled={unsupported || undefined}
       title={
         reason ??
-        translate('projectMap.fork.handleHint', 'Click, or drag onto the map to place the new chat')
+        t('projectMap.fork.handleHint', 'Click, or drag onto the map to place the new chat')
       }
       data-project-map-fork-handle=""
       onPointerDown={(event) => {
@@ -75,14 +76,15 @@ export function ProjectMapForkGhost({
   draft: ProjectMapForkDraft
   originTitle: string
 }): React.JSX.Element {
+  const t = useTranslate()
   const { x, y } = draft.point
   const hint = draft.blocked
-    ? translate('projectMap.fork.dropBlocked', 'Drop it on an empty spot')
+    ? t('projectMap.fork.dropBlocked', 'Drop it on an empty spot')
     : draft.placed
-      ? translate('projectMap.fork.subtitle', 'From {{name}}', {
+      ? t('projectMap.fork.subtitle', 'From {{name}}', {
           name: originTitle
         })
-      : translate('projectMap.fork.dropHint', 'Release to place it here')
+      : t('projectMap.fork.dropHint', 'Release to place it here')
   return (
     <>
       <svg
@@ -115,7 +117,7 @@ export function ProjectMapForkGhost({
         <Plus aria-hidden className="project-map-fork-glyph size-4 shrink-0" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[13px] leading-[17px] font-semibold">
-            {translate('projectMap.fork.title', 'New child chat')}
+            {t('projectMap.fork.title', 'New child chat')}
           </span>
           <span className="truncate text-[11px] leading-[15px] text-muted-foreground">{hint}</span>
         </span>

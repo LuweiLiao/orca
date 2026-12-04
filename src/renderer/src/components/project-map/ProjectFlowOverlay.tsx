@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import { useWindowStreamVisible } from '@/lib/window-activity/use-window-stream-visibility'
 import {
@@ -28,8 +28,7 @@ export function ProjectFlowOverlay({ bus, resolve }: Props): React.JSX.Element |
   const windowVisible = useWindowStreamVisible(0)
   const running = windowVisible && !reducedMotion
   const [particles, setParticles] = useState<readonly FlowParticle[]>([])
-  const resolveRef = useRef(resolve)
-  resolveRef.current = resolve
+  const resolveRoute = useEffectEvent((signal: Parameters<typeof resolve>[0]) => resolve(signal))
   const heldRef = useRef<readonly HeldFlowSignal[]>([])
 
   useEffect(() => {
@@ -39,7 +38,11 @@ export function ProjectFlowOverlay({ bus, resolve }: Props): React.JSX.Element |
     let timer: number | undefined
     // Why: a signal can arrive before the render that draws its node, so it is retried briefly.
     const retryHeld = (): void => {
-      const settled = settleHeldFlowSignals(heldRef.current, resolveRef.current, Date.now())
+      const settled = settleHeldFlowSignals(
+        heldRef.current,
+        (held) => resolveRoute(held),
+        Date.now()
+      )
       heldRef.current = settled.held
       if (settled.particles.length > 0) {
         setParticles((current) => settled.particles.reduce(admitFlowParticle, current))
@@ -47,7 +50,7 @@ export function ProjectFlowOverlay({ bus, resolve }: Props): React.JSX.Element |
       timer = settled.held.length > 0 ? window.setTimeout(retryHeld, HELD_RETRY_MS) : undefined
     }
     const unsubscribe = bus.subscribe((signal) => {
-      const route = resolveRef.current(signal)
+      const route = resolveRoute(signal)
       if (route) {
         setParticles((current) =>
           admitFlowParticle(current, { id: signal.id, tone: signal.tone, ...route })
@@ -55,7 +58,9 @@ export function ProjectFlowOverlay({ bus, resolve }: Props): React.JSX.Element |
         return
       }
       heldRef.current = holdFlowSignal(heldRef.current, signal, Date.now())
-      timer ??= window.setTimeout(retryHeld, HELD_RETRY_MS)
+      if (timer === undefined) {
+        timer = window.setTimeout(retryHeld, HELD_RETRY_MS)
+      }
     })
     return () => {
       unsubscribe()
@@ -88,11 +93,10 @@ function ProjectFlowParticle({
   particle: FlowParticle
   onDone: () => void
 }): React.JSX.Element {
-  const onDoneRef = useRef(onDone)
-  onDoneRef.current = onDone
+  const done = useEffectEvent(() => onDone())
   useEffect(() => {
     // Why: animationend does not fire in a window that stopped painting, and the dot must go.
-    const timer = window.setTimeout(() => onDoneRef.current(), FLOW_PARTICLE_MS + 150)
+    const timer = window.setTimeout(() => done(), FLOW_PARTICLE_MS + 150)
     return () => window.clearTimeout(timer)
   }, [])
   return (
