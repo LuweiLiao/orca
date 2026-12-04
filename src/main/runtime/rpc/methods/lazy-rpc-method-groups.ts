@@ -43,10 +43,6 @@ export const DEFAULT_LAZY_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     async () => (await import('./history/ai-vault')).AI_VAULT_METHODS
   ),
   prefixRpcMethodGroup(
-    ['conversation.'],
-    async () => (await import('./history/conversation')).CONVERSATION_METHODS
-  ),
-  prefixRpcMethodGroup(
     ['preflight.'],
     async () => (await import('./preflight/preflight')).PREFLIGHT_METHODS
   ),

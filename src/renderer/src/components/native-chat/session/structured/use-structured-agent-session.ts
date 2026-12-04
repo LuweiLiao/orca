@@ -29,7 +29,7 @@ import {
 } from '../../../../../../shared/agent-session/view/structured-agent-session-message-projection'
 import { useStructuredAgentSessionTransportState } from './use-structured-agent-session-transport-state'
 import {
-  stopStructuredAgentSessionBackgroundTask,
+  stopStructuredAgentSessionBackgroundTask as stopSessionBackgroundTask,
   useStructuredAgentSessionStop
 } from './writes/use-structured-agent-session-stop'
 import { useStructuredAgentSessionTransport } from './use-structured-agent-session-transport'
@@ -77,11 +77,8 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     enabled: transportEnabled,
     agentName: structuredAgentLabel(agent)
   })
-  const commandMenu = useStructuredAgentSessionCommandMenu(
-    target,
-    sessionId,
-    transportEnabled && args.isVisible !== false
-  )
+  const canReadCommands = transportEnabled && args.isVisible !== false
+  const commandMenu = useStructuredAgentSessionCommandMenu(target, sessionId, canReadCommands)
   // Kept with the tab: a command still in flight from a released view refuses a second one here.
   // Kept with the chat tab for this conversation and deleted when it settles, so replacements never pile up.
   const commandPending = useNativeChatViewGuardRef('command-pending', false)
@@ -310,8 +307,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     sendFollowUp: nativeChatSendFollowUp((alt) => structuredAgentSessionSendQueues(queue, alt)),
     cancel: (turnId: string | undefined, prompt?: { itemId: string; expectedRevision: number }) =>
       cancelStructuredAgentSessionPrompt(admit(), turnId, prompt),
-    stopBackgroundTask: (taskId?: string) =>
-      stopStructuredAgentSessionBackgroundTask(mutate, taskId),
+    stopBackgroundTask: (taskId?: string) => stopSessionBackgroundTask(mutate, taskId),
     respond: (item: StructuredPromptItem, response: AgentSessionPromptResponse) =>
       respondToStructuredAgentSessionPrompt({ item, response, action: admit() }),
     optionSnapshot,

@@ -9,6 +9,22 @@ export type PdfPageGeometry = {
   toViewport: (x: number, y: number) => [number, number]
 }
 
+type PdfCoordinateViewport = {
+  convertToPdfPoint: (x: number, y: number) => unknown
+  convertToViewportPoint: (x: number, y: number) => unknown
+}
+
+function isPdfCoordinateViewport(value: unknown): value is PdfCoordinateViewport {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'convertToPdfPoint' in value &&
+    typeof value.convertToPdfPoint === 'function' &&
+    'convertToViewportPoint' in value &&
+    typeof value.convertToViewportPoint === 'function'
+  )
+}
+
 /** pdf.js's page view for a page, read field by field since its typings are `any`. */
 export function pdfPageGeometry(
   viewer: InstanceType<typeof PdfJsViewer>,
@@ -18,22 +34,17 @@ export function pdfPageGeometry(
   if (typeof view !== 'object' || view === null) {
     return null
   }
-  const div: unknown = Reflect.get(view, 'div')
-  const viewport: unknown = Reflect.get(view, 'viewport')
-  if (!(div instanceof HTMLElement) || typeof viewport !== 'object' || viewport === null) {
-    return null
-  }
-  const toPdfPoint: unknown = Reflect.get(viewport, 'convertToPdfPoint')
-  const toViewportPoint: unknown = Reflect.get(viewport, 'convertToViewportPoint')
-  if (typeof toPdfPoint !== 'function' || typeof toViewportPoint !== 'function') {
+  const div = 'div' in view ? view.div : undefined
+  const viewport = 'viewport' in view ? view.viewport : undefined
+  if (!(div instanceof HTMLElement) || !isPdfCoordinateViewport(viewport)) {
     return null
   }
   const pair = (value: unknown): [number, number] =>
     Array.isArray(value) ? [Number(value[0]), Number(value[1])] : [Number.NaN, Number.NaN]
   return {
     div,
-    toPdf: (x, y) => pair(Reflect.apply(toPdfPoint, viewport, [x, y])),
-    toViewport: (x, y) => pair(Reflect.apply(toViewportPoint, viewport, [x, y]))
+    toPdf: (x, y) => pair(viewport.convertToPdfPoint(x, y)),
+    toViewport: (x, y) => pair(viewport.convertToViewportPoint(x, y))
   }
 }
 
