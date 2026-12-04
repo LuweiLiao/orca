@@ -3,7 +3,7 @@ import { expect } from '@stablyai/playwright-test'
 import { createChatOnHost } from '../session-fixtures/structured-claude-stub'
 import { waitForActiveWorktree, waitForSessionReady } from '../../desktop/renderer-probes/store'
 import { startHiddenRendererFrameCapture } from '../../desktop/electron-fixtures/hidden-renderer-frame-capture'
-import { structuredAgentSessionPaneKey } from '../../../../src/shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '../../../../src/shared/agent-session/view/chat-pane-address'
 import { mkdtempSync, rmSync, writeFileSync, chmodSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -101,7 +101,7 @@ test('drags a finished chat without live metadata from the sidebar into a differ
     }
     await page.locator(`[data-tab-id="${tabs.target.id}"]`).first().click()
     const title = 'Finished chat reference source'
-    const paneKey = structuredAgentSessionPaneKey(tabs.source.id, sourceId)
+    const paneKey = chatPaneKey(sourceId)
     await page.evaluate(
       ({ worktreeId, sourceTabId, paneKey, title }) => {
         const store = window.__store!

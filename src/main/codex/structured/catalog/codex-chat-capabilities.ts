@@ -89,16 +89,14 @@ function unappliedSelection(): Error {
 export async function codexChatCapabilityLaunch(
   connection: CodexRequester,
   cwd: string,
-  encoded: string | undefined,
+  options: Readonly<Record<string, string>> | undefined,
   timeoutMs: number | undefined
-): Promise<{
-  threadConfig: Record<string, unknown>
-  state: CodexChatCapabilityState
-}> {
+): Promise<CodexChatCapabilityLaunch> {
+  const encoded = options?.[CHAT_CAPABILITIES_OPTION]
   const selection = readChatSelection(encoded)
   const state: CodexChatCapabilityState = { launched: encoded, mcpStartup: new Map() }
   if (isEmptyChatSelection(selection)) {
-    return { threadConfig: {}, state }
+    return capabilityLaunch({}, state)
   }
   const toolConfig = await readCodexToolConfig(connection, cwd, timeoutMs)
   if (!toolConfig) {
@@ -132,7 +130,26 @@ export async function codexChatCapabilityLaunch(
       ]
     }
   }
-  return { threadConfig, state }
+  return capabilityLaunch(threadConfig, state)
+}
+
+type CodexChatCapabilityLaunch = {
+  state: CodexChatCapabilityState
+  /** The thread launch with this selection's overrides laid over its config. */
+  withThreadConfig: <T extends { threadConfig?: Record<string, unknown> }>(launch: T) => T
+}
+
+function capabilityLaunch(
+  threadConfig: Record<string, unknown>,
+  state: CodexChatCapabilityState
+): CodexChatCapabilityLaunch {
+  return {
+    state,
+    withThreadConfig: (launch) => ({
+      ...launch,
+      threadConfig: { ...launch.threadConfig, ...threadConfig }
+    })
+  }
 }
 
 /** A launch with an empty selection reads the configured servers after the thread opens. */
@@ -243,4 +260,18 @@ export function observeCodexToolNotification(
   if (observeCodexMcpStartup(session.chatCapabilities, method, params, session.threadId)) {
     session.events?.publish()
   }
+}
+
+/** Reads the configured MCP list after the thread opens and republishes the session if it changed. */
+export function publishCodexConfiguredMcpOnce(
+  connection: CodexRequester,
+  cwd: string,
+  state: CodexChatCapabilityState,
+  options: { timeoutMs: number | undefined; isCurrent: () => boolean; publish: () => void }
+): void {
+  void readCodexConfiguredMcp(connection, cwd, state, options.timeoutMs).then((read) => {
+    if (read && options.isCurrent()) {
+      options.publish()
+    }
+  })
 }

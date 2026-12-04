@@ -4,6 +4,11 @@ import type {
   StructuredAgentSessionResumeSource,
   StructuredAgentSessionFirstMessage
 } from '../../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
+import { claudeLauncherFromOptions } from '../../../../../../shared/agent-launch/catalog/claude-cli-launch-agents'
+import type { OrcaRuntimeService } from '../../../../orca-runtime'
+import type { StructuredAgentSessionCaller } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
+import type { StructuredAgentCliSourceEvidence } from '../../../../../native-chat/conversation-adoption/structured-agent-cli-source'
+import type { StructuredAgentId } from '../../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 
 /** New creates keep the immutable client intent in the ledger; legacy creates keep attach identity. */
 export function structuredAgentSessionCreateIntentFingerprint(params: {
@@ -33,4 +38,35 @@ export function structuredAgentSessionCreateIntentFingerprint(params: {
       userConversationName: params.userConversationName
     }
   })
+}
+
+/** The runtime's create intent; a new launcher chat keeps its own model and effort defaults, never Claude's. */
+export async function resolveStructuredCreateIntent(
+  args: {
+    runtime: OrcaRuntimeService
+    envelope: AgentSessionMutationEnvelope
+    worktree: string
+    agent: StructuredAgentId
+    caller: StructuredAgentSessionCaller
+    forkFrom?: { sessionId: string; throughItemId: string }
+    resumeFrom?: StructuredAgentSessionResumeSource
+    options?: Readonly<Record<string, string>>
+  },
+  structuredAgentCliSourceEvidence: StructuredAgentCliSourceEvidence | undefined
+) {
+  const intent = await args.runtime.resolveStructuredAgentSessionCreateIntent({
+    envelope: args.envelope,
+    worktree: args.worktree,
+    agent: args.agent,
+    callerKey: args.caller.callerKey,
+    structuredAgentCliSourceEvidence,
+    ...(args.resumeFrom ? { resumeFrom: args.resumeFrom } : {}),
+    ...(args.forkFrom ? { forkFrom: args.forkFrom } : {})
+  })
+  const launcher =
+    args.agent === 'claude' && !args.resumeFrom && !args.forkFrom
+      ? claudeLauncherFromOptions(args.options)
+      : null
+  const launcherSeed = launcher && args.runtime.structuredAgentSessionLaunchSeedOptions(launcher)
+  return launcherSeed ? { ...intent, options: launcherSeed } : intent
 }
