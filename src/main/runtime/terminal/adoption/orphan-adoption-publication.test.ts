@@ -66,7 +66,14 @@ it('lists a saved pane whose live terminal no publisher shows once a client adop
     kill: () => true,
     getForegroundProcess: async () => null,
     listProcesses: async () => [
-      { id: PTY, incarnationId: INCARNATION, terminalHandle: HANDLE, cwd: folder, title: '' }
+      {
+        id: PTY,
+        incarnationId: INCARNATION,
+        terminalHandle: HANDLE,
+        cwd: folder,
+        title: '',
+        wslDistro: null
+      }
     ]
   })
   runtime.registerPty(PTY, WORKSPACE, null, {
