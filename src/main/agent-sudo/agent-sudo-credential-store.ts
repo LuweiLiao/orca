@@ -1,7 +1,7 @@
-import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getSecretStore } from '../../shared/secure-storage/secret-store'
-import { writeSecureFile } from '../../shared/secure-storage/secure-file'
+import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
 import {
   DEFAULT_AGENT_SUDO_MODE,
   isAgentSudoMode,
@@ -18,49 +18,54 @@ type StoredAgentSudoCredential = {
 export type AgentSudoCredentialStore = {
   hasPassword: () => boolean
   readPassword: () => string | null
-  savePassword: (password: string) => void
-  clearPassword: () => void
+  savePassword: (password: string) => Promise<void>
+  clearPassword: () => Promise<void>
   readMode: () => AgentSudoMode
-  saveMode: (mode: AgentSudoMode) => void
+  saveMode: (mode: AgentSudoMode) => Promise<void>
   protectionGap: () => string | null
 }
 
-export function createAgentSudoCredentialStore(directory: string): AgentSudoCredentialStore {
+const EMPTY: StoredAgentSudoCredential = { version: 1, mode: DEFAULT_AGENT_SUDO_MODE }
+
+function parseStored(raw: string): StoredAgentSudoCredential {
+  const parsed: unknown = JSON.parse(raw)
+  if (!parsed || typeof parsed !== 'object') {
+    return EMPTY
+  }
+  const mode =
+    'mode' in parsed && isAgentSudoMode(parsed.mode) ? parsed.mode : DEFAULT_AGENT_SUDO_MODE
+  const sealed =
+    'sealedPasswordBase64' in parsed && typeof parsed.sealedPasswordBase64 === 'string'
+      ? parsed.sealedPasswordBase64
+      : undefined
+  return { version: 1, mode, ...(sealed ? { sealedPasswordBase64: sealed } : {}) }
+}
+
+/** Loads once; reads answer from memory because every terminal spawn asks. */
+export async function createAgentSudoCredentialStore(
+  directory: string
+): Promise<AgentSudoCredentialStore> {
   const filePath = join(directory, 'credential.json')
+  let stored: StoredAgentSudoCredential = EMPTY
+  try {
+    stored = parseStored(await readFile(filePath, 'utf8'))
+  } catch {
+    // Absent or unreadable: nothing saved.
+  }
   let cachedPassword: string | null = null
 
-  function readStored(): StoredAgentSudoCredential {
-    if (!existsSync(filePath)) {
-      return { version: 1, mode: DEFAULT_AGENT_SUDO_MODE }
-    }
-    try {
-      const parsed: unknown = JSON.parse(readFileSync(filePath, 'utf8'))
-      if (!parsed || typeof parsed !== 'object') {
-        return { version: 1, mode: DEFAULT_AGENT_SUDO_MODE }
-      }
-      const mode =
-        'mode' in parsed && isAgentSudoMode(parsed.mode) ? parsed.mode : DEFAULT_AGENT_SUDO_MODE
-      const sealed =
-        'sealedPasswordBase64' in parsed && typeof parsed.sealedPasswordBase64 === 'string'
-          ? parsed.sealedPasswordBase64
-          : undefined
-      return { version: 1, mode, ...(sealed ? { sealedPasswordBase64: sealed } : {}) }
-    } catch {
-      return { version: 1, mode: DEFAULT_AGENT_SUDO_MODE }
-    }
-  }
-
-  function writeStored(stored: StoredAgentSudoCredential): void {
-    writeSecureFile(filePath, `${JSON.stringify(stored)}\n`, { durable: true })
+  async function writeStored(next: StoredAgentSudoCredential): Promise<void> {
+    await writeSecureFileAsync(filePath, `${JSON.stringify(next)}\n`, { durable: true })
+    stored = next
   }
 
   return {
-    hasPassword: () => readStored().sealedPasswordBase64 !== undefined,
+    hasPassword: () => stored.sealedPasswordBase64 !== undefined,
     readPassword: () => {
       if (cachedPassword !== null) {
         return cachedPassword
       }
-      const sealed = readStored().sealedPasswordBase64
+      const sealed = stored.sealedPasswordBase64
       if (!sealed) {
         return null
       }
@@ -76,7 +81,7 @@ export function createAgentSudoCredentialStore(directory: string): AgentSudoCred
         return null
       }
     },
-    savePassword: (password) => {
+    savePassword: async (password) => {
       if (!isValidAgentSudoPassword(password)) {
         throw new Error('Invalid sudo password')
       }
@@ -86,22 +91,27 @@ export function createAgentSudoCredentialStore(directory: string): AgentSudoCred
         throw new Error('Encrypted storage is unavailable on this system')
       }
       const sealed = store.encryptString(password).toString('base64')
-      writeStored({ ...readStored(), sealedPasswordBase64: sealed })
+      await writeStored({ ...stored, sealedPasswordBase64: sealed })
       cachedPassword = password
     },
-    clearPassword: () => {
+    clearPassword: async () => {
       cachedPassword = null
-      const { mode } = readStored()
+      const { mode } = stored
       if (mode === DEFAULT_AGENT_SUDO_MODE) {
-        rmSync(filePath, { force: true })
+        await rm(filePath, { force: true })
+        stored = EMPTY
         return
       }
-      writeStored({ version: 1, mode })
+      await writeStored({ version: 1, mode })
     },
-    readMode: () => readStored().mode,
-    saveMode: (mode) => {
-      const { sealedPasswordBase64 } = readStored()
-      writeStored({ version: 1, mode, ...(sealedPasswordBase64 ? { sealedPasswordBase64 } : {}) })
+    readMode: () => stored.mode,
+    saveMode: async (mode) => {
+      const { sealedPasswordBase64 } = stored
+      await writeStored({
+        version: 1,
+        mode,
+        ...(sealedPasswordBase64 ? { sealedPasswordBase64 } : {})
+      })
     },
     protectionGap: () => getSecretStore().describeProtectionGap()
   }

@@ -477,21 +477,24 @@ export function main(
   const existingAssertionMatcher = createExistingTypeAssertionMatcher(baseSources)
 
   let failures = 0
+  const batches = chunkForCommandLine(files)
   for (const scan of OXLINT_SCANS) {
-    const diagnostics = runOxlintScan(root, scan, files).filter(
-      (diagnostic) =>
-        !isSuppressedDiagnostic(diagnostic, root) &&
-        !isCastingDirectiveUnusedWarning(diagnostic, root) &&
-        !isUnloadedPluginDirectiveUnusedWarning(diagnostic, root, scan.label) &&
-        diagnosticTouchesAddedLines(
-          diagnostic,
-          rangesByFile,
-          root,
-          baseBlocks,
-          movedCodeMatcher,
-          existingAssertionMatcher
-        )
-    )
+    const diagnostics = batches
+      .flatMap((batch) => runOxlintScan(root, scan, batch))
+      .filter(
+        (diagnostic) =>
+          !isSuppressedDiagnostic(diagnostic, root) &&
+          !isCastingDirectiveUnusedWarning(diagnostic, root) &&
+          !isUnloadedPluginDirectiveUnusedWarning(diagnostic, root, scan.label) &&
+          diagnosticTouchesAddedLines(
+            diagnostic,
+            rangesByFile,
+            root,
+            baseBlocks,
+            movedCodeMatcher,
+            existingAssertionMatcher
+          )
+      )
     for (const diagnostic of diagnostics) {
       printDiagnostic(diagnostic, root)
     }
