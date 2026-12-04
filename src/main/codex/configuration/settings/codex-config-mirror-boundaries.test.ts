@@ -116,13 +116,16 @@ trusted_hash = "slash"
 })
 
 it("matches hook trust keyed by either home's resolved real path without touching the filesystem", () => {
-  const realPaths = { system: '/dotfiles/codex', runtime: '/data/orca/home' }
+  const realPaths =
+    process.platform === 'win32'
+      ? { system: 'C:/dotfiles/codex', runtime: 'C:/data/orca/home' }
+      : { system: '/dotfiles/codex', runtime: '/data/orca/home' }
   const merged = merge(
     `model = "old"\n${block(realPaths.runtime)}`,
     `model = "new"\n${block(realPaths.system)}`,
     realPaths
   )
-  expect(merged).toContain('[hooks.state."/data/orca/home/config.toml:pre_tool_use:0:0"]')
+  expect(merged).toContain(`[hooks.state."${realPaths.runtime}/config.toml:pre_tool_use:0:0"]`)
   expect(merged).not.toContain('/dotfiles/codex')
   expect(merged.indexOf('[hooks.state.')).toBeLessThan(merged.indexOf('# example block ends'))
 })

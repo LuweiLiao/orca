@@ -6,17 +6,20 @@ import type {
 } from '../../shared/conversation-reference'
 import type { TranscriptMessage } from './transcripts/session-transcript-consumers'
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 
 const PAGE_CHARACTERS = 24 * 1024
-const Cursor = z
-  .object({
-    id: z.string(),
-    version: z.string(),
-    query: z.string(),
-    message: z.number().int().nonnegative(),
-    offset: z.number().int().nonnegative()
-  })
-  .strict()
+const Cursor = lazyZodSchema(() =>
+  z
+    .object({
+      id: z.string(),
+      version: z.string(),
+      query: z.string(),
+      message: z.number().int().nonnegative(),
+      offset: z.number().int().nonnegative()
+    })
+    .strict()
+)
 
 export function collectConversationReferencePage(
   id: string,
