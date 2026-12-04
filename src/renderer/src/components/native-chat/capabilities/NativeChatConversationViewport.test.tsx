@@ -81,7 +81,7 @@ describe('conversation viewport sidebar', () => {
     const { onSelect } = draw()
     expect(screen.queryByRole('complementary', { name: sidebarName })).toBeNull()
     expect(document.querySelector('[data-native-chat-sidebar-open="true"]')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'First question' }))
+    fireEvent.click(screen.getByRole('button', { name: /First question/ }))
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'first' }))
   })
 
