@@ -14,7 +14,7 @@ import { useAppStore } from '@/store'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { formatAgentTypeLabel } from '../../../../shared/agent-status/presentation/agent-type-label'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { dashboardCardDisplayState } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
 import type { ProjectMapAgent, ProjectMapWorkspace } from './project-map-graph'
@@ -62,6 +62,7 @@ export function ProjectMapChatWindow({
   onFork,
   collapse
 }: Props): React.JSX.Element {
+  const t = useTranslate()
   // Placed once per mount, beside its node; panning the map afterwards leaves it where it is.
   const [position, setPosition] = useState(() =>
     placeProjectMapWindow(anchor, DEFAULT_SIZE, viewport, avoid)
@@ -154,8 +155,8 @@ export function ProjectMapChatWindow({
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label={translate('projectMap.fork.title', 'New child chat')}
-            title={translate('projectMap.fork.title', 'New child chat')}
+            aria-label={t('projectMap.fork.title', 'New child chat')}
+            title={t('projectMap.fork.title', 'New child chat')}
             onClick={onFork}
           >
             <GitFork className="size-3.5" />
@@ -169,13 +170,13 @@ export function ProjectMapChatWindow({
             aria-pressed={!collapse.folded}
             aria-label={
               collapse.folded
-                ? translate('projectMap.group.expand', 'Show them on the map')
-                : translate('projectMap.group.fold', 'Stack its delegated chats')
+                ? t('projectMap.group.expand', 'Show them on the map')
+                : t('projectMap.group.fold', 'Stack its delegated chats')
             }
             title={
               collapse.folded
-                ? translate('projectMap.group.expand', 'Show them on the map')
-                : translate('projectMap.group.fold', 'Stack its delegated chats')
+                ? t('projectMap.group.expand', 'Show them on the map')
+                : t('projectMap.group.fold', 'Stack its delegated chats')
             }
             onClick={collapse.onToggle}
           >
@@ -186,8 +187,8 @@ export function ProjectMapChatWindow({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label={translate('projectMap.window.openInTab', 'Open in tab')}
-          title={translate('projectMap.window.openInTab', 'Open in tab')}
+          aria-label={t('projectMap.window.openInTab', 'Open in tab')}
+          title={t('projectMap.window.openInTab', 'Open in tab')}
           onClick={() => {
             if (tabAgent) {
               onOpenAgent(tabAgent)
@@ -202,7 +203,7 @@ export function ProjectMapChatWindow({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label={translate('projectMap.window.close', 'Close')}
+          aria-label={t('projectMap.window.close', 'Close')}
           onClick={onClose}
         >
           <XIcon className="size-3.5" />
@@ -247,7 +248,7 @@ export function ProjectMapChatWindow({
         <div className="m-auto flex max-w-72 flex-col items-center gap-3 px-4 text-center text-sm text-muted-foreground">
           <MessageSquarePlus aria-hidden className="size-6" />
           <span>
-            {translate('projectMap.window.noConversations', '{{name}} has no conversations yet.', {
+            {t('projectMap.window.noConversations', '{{name}} has no conversations yet.', {
               name: subject.workspace.worktreeName
             })}
           </span>
@@ -257,7 +258,7 @@ export function ProjectMapChatWindow({
             size="xs"
             onClick={() => onOpenWorkspace(subject.workspace)}
           >
-            {translate('projectMap.window.openWorkspace', 'Open workspace')}
+            {t('projectMap.window.openWorkspace', 'Open workspace')}
           </Button>
         </div>
       ) : null}
@@ -266,6 +267,7 @@ export function ProjectMapChatWindow({
 }
 
 function AgentHeader({ agent }: { agent: ProjectMapAgent }): React.JSX.Element {
+  const t = useTranslate()
   const state = dashboardCardDisplayState(agent.card)
   return (
     <>
@@ -279,9 +281,7 @@ function AgentHeader({ agent }: { agent: ProjectMapAgent }): React.JSX.Element {
         <span className="flex min-w-0 items-center gap-1.5 truncate text-[11px] leading-4 text-muted-foreground">
           {agent.history ? null : <AgentStateDot state={state} title={null} />}
           {[
-            agent.history
-              ? translate('projectMap.node.closed', 'Closed')
-              : projectMapStateLabel(state),
+            agent.history ? t('projectMap.node.closed', 'Closed') : projectMapStateLabel(state, t),
             formatAgentTypeLabel(agent.card.agentType),
             agent.card.worktreeName
           ].join(' · ')}
@@ -292,6 +292,7 @@ function AgentHeader({ agent }: { agent: ProjectMapAgent }): React.JSX.Element {
 }
 
 function WorkspaceHeader({ workspace }: { workspace: ProjectMapWorkspace }): React.JSX.Element {
+  const t = useTranslate()
   const Glyph = workspace.workspaceKind === 'folder' ? Folder : GitBranch
   return (
     <>
@@ -301,7 +302,7 @@ function WorkspaceHeader({ workspace }: { workspace: ProjectMapWorkspace }): Rea
           {workspace.worktreeName}
         </span>
         <span className="truncate text-[11px] leading-4 text-muted-foreground">
-          {translate('projectMap.node.conversationCount', '{{count}} conversations', {
+          {t('projectMap.node.conversationCount', '{{count}} conversations', {
             count: workspace.agentPaneKeys.length
           })}
           {workspace.hostLabel ? ` · ${workspace.hostLabel}` : ''}

@@ -2,7 +2,7 @@ import { Pause, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { growthDateTimeSeconds } from './growth-tree-labels'
 import {
   GROWTH_REPLAY_SLIDER_MAX,
@@ -40,18 +40,19 @@ export function GrowthTreeReplayBar({
   onSeek,
   onSpeed
 }: Props): React.JSX.Element {
+  const t = useTranslate()
   const note = loading
-    ? translate('growthTree.replay.loading', 'Reading history…')
+    ? t('growthTree.replay.loading', 'Reading history…')
     : missingHosts > 0
-      ? translate('growthTree.replay.missingHosts', 'Hosts with no history: {{count}}', {
+      ? t('growthTree.replay.missingHosts', 'Hosts with no history: {{count}}', {
           count: missingHosts
         })
       : partialHosts > 0
-        ? translate('growthTree.replay.partialHosts', 'Hosts with partial history: {{count}}', {
+        ? t('growthTree.replay.partialHosts', 'Hosts with partial history: {{count}}', {
             count: partialHosts
           })
         : !hasEvents
-          ? translate('growthTree.replay.noEvents', 'No recorded events to fly yet')
+          ? t('growthTree.replay.noEvents', 'No recorded events to fly yet')
           : null
   return (
     <div
@@ -64,9 +65,7 @@ export function GrowthTreeReplayBar({
         size="icon-xs"
         data-growth-replay-play=""
         aria-label={
-          playing
-            ? translate('growthTree.replay.pause', 'Pause')
-            : translate('growthTree.replay.play', 'Play')
+          playing ? t('growthTree.replay.pause', 'Pause') : t('growthTree.replay.play', 'Play')
         }
         onClick={playing ? onPause : onPlay}
       >
@@ -79,7 +78,7 @@ export function GrowthTreeReplayBar({
         step={1}
         value={[position]}
         onValueChange={([next]) => onSeek(next ?? 0)}
-        thumbLabels={[translate('growthTree.replay.slider', 'Replay time')]}
+        thumbLabels={[t('growthTree.replay.slider', 'Replay time')]}
         thumbValueLabels={[growthDateTimeSeconds(at)]}
         data-growth-replay-slider=""
       />
@@ -94,7 +93,7 @@ export function GrowthTreeReplayBar({
         value={String(speed)}
         variant="segmented"
         size="xs"
-        aria-label={translate('growthTree.replay.speed', 'Replay speed')}
+        aria-label={t('growthTree.replay.speed', 'Replay speed')}
         onValueChange={(value) => {
           const next = GROWTH_REPLAY_SPEEDS.find((candidate) => String(candidate) === value)
           if (next) {
