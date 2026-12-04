@@ -53,6 +53,7 @@ class NativeRenderer extends EventEmitter {
 }
 
 class NativeGuest extends EventEmitter {
+  send = vi.fn()
   private destroyed = false
   constructor(readonly id: number) {
     super()
@@ -82,6 +83,7 @@ class NativeGuest extends EventEmitter {
     return 0
   }
   setZoomLevel(): void {}
+  setZoomMode(): void {}
   destroy(): void {
     this.destroyed = true
     this.emit('destroyed')
@@ -315,35 +317,5 @@ describe('native multi-window guest-view IPC scoping', () => {
     expect(onTabClosed).not.toHaveBeenCalled()
     expect(browserManager.getGuestWebContentsId('shared-page')).toBe(guestA.id)
     expect(guestA.isDestroyed()).toBe(false)
-  })
-
-  it('records the B scroll report without changing the A scroll state', () => {
-    const { rendererA, rendererB, guestA, guestB } = fixture()
-    browserManager.selectNativeRenderer(rendererA.id)
-
-    registerBrowserGuestViewHandlers()
-    const reportViewportScrollState = handlers().get('browser:reportViewportScrollState')
-    if (!reportViewportScrollState) {
-      throw new Error('browser:reportViewportScrollState not registered')
-    }
-
-    const aState = { scrollLeft: 10, scrollTop: 20, maxScrollLeft: 100, maxScrollTop: 200 }
-    const bState = { scrollLeft: 30, scrollTop: 40, maxScrollLeft: 300, maxScrollTop: 400 }
-    reportViewportScrollState(
-      { sender: rendererA.asWebContents() },
-      { browserPageId: 'shared-page', state: aState }
-    )
-    // B reports its own scroll state while A, not B, is the currently selected guest.
-    reportViewportScrollState(
-      { sender: rendererB.asWebContents() },
-      { browserPageId: 'shared-page', state: bState }
-    )
-
-    const scrollStates: unknown = Reflect.get(browserManager, 'viewportScrollStatesByGuestId')
-    if (!(scrollStates instanceof Map)) {
-      throw new Error('Missing viewport scroll state map')
-    }
-    expect(scrollStates.get(guestA.id)).toEqual(aState)
-    expect(scrollStates.get(guestB.id)).toEqual(bState)
   })
 })

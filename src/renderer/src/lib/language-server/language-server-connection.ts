@@ -26,8 +26,8 @@ const METHOD_NOT_FOUND = -32601
 
 type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void }
 
-function field(value: unknown, key: string): unknown {
-  return typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined
+function isLanguageServerRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 export function createLanguageServerConnection(
@@ -96,13 +96,15 @@ export function createLanguageServerConnection(
       notificationHandlers.set(method, handler)
     },
     receive(message) {
-      const id = field(message, 'id')
-      const method = field(message, 'method')
+      if (!isLanguageServerRecord(message)) {
+        return
+      }
+      const { id, method, params, error, result } = message
       if (typeof method === 'string') {
         if (id !== undefined && id !== null) {
-          void respond(id, method, field(message, 'params'))
+          void respond(id, method, params)
         } else {
-          notificationHandlers.get(method)?.(field(message, 'params'))
+          notificationHandlers.get(method)?.(params)
         }
         return
       }
@@ -114,17 +116,16 @@ export function createLanguageServerConnection(
         return
       }
       pending.delete(id)
-      const error = field(message, 'error')
       if (error !== undefined) {
-        const code = field(error, 'code')
+        const responseError = isLanguageServerRecord(error) ? error : undefined
         waiter.reject(
           new LanguageServerError(
-            String(field(error, 'message') ?? 'Language server error'),
-            typeof code === 'number' ? code : null
+            String(responseError?.message ?? 'Language server error'),
+            typeof responseError?.code === 'number' ? responseError.code : null
           )
         )
       } else {
-        waiter.resolve(field(message, 'result') ?? null)
+        waiter.resolve(result ?? null)
       }
     },
     close(reason) {
