@@ -1,7 +1,7 @@
 import { type JSX, useEffect, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import type * as pdfjsLib from 'pdfjs-dist'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import {
   currentPdfOutlineRow,
@@ -113,6 +113,7 @@ export function PdfOutlineTree({
   currentPage: number
   onNavigate: (dest: string | unknown[]) => void
 }): JSX.Element {
+  const t = useTranslate()
   const [picked, setPicked] = useState<string | null>(null)
   const current = currentPdfOutlineRow(rows, pageOf, currentPage, picked)
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
@@ -129,7 +130,7 @@ export function PdfOutlineTree({
   if (rows.length === 0) {
     return (
       <p className="px-3 py-4 text-xs text-muted-foreground">
-        {translate('auto.components.editor.PdfViewer.noOutline', 'This PDF has no outline.')}
+        {t('auto.components.editor.PdfViewer.noOutline', 'This PDF has no outline.')}
       </p>
     )
   }
@@ -166,8 +167,8 @@ export function PdfOutlineTree({
                 type="button"
                 aria-label={
                   open
-                    ? translate('auto.components.editor.PdfViewer.collapseSection', 'Collapse')
-                    : translate('auto.components.editor.PdfViewer.expandSection', 'Expand')
+                    ? t('auto.components.editor.PdfViewer.collapseSection', 'Collapse')
+                    : t('auto.components.editor.PdfViewer.expandSection', 'Expand')
                 }
                 onClick={() => toggle(row.id)}
                 className="grid size-5 shrink-0 place-items-center text-muted-foreground"

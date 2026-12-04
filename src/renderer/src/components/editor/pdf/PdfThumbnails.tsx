@@ -1,13 +1,11 @@
 import { type JSX, useEffect, useRef, useState } from 'react'
 import type * as pdfjsLib from 'pdfjs-dist'
-import { useVirtualizer } from '@tanstack/react-virtual'
-import { translate } from '@/i18n/i18n'
+import { usePdfThumbnailVirtualizer } from './use-pdf-thumbnail-virtualizer'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 
 const THUMBNAIL_WIDTH = 112
 const ROW_GAP = 28
-// Why: only the rows in view hold a canvas; a few above and below keep scrolling smooth.
-const OVERSCAN = 3
 
 /** Page thumbnails, windowed so a long PDF never holds a canvas per page. */
 export function PdfThumbnails({
@@ -19,6 +17,7 @@ export function PdfThumbnails({
   currentPage: number
   onNavigate: (pageNumber: number) => void
 }): JSX.Element {
+  const t = useTranslate()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [aspect, setAspect] = useState(1.3)
   useEffect(() => {
@@ -37,23 +36,16 @@ export function PdfThumbnails({
     }
   }, [doc])
   const rowHeight = Math.round(THUMBNAIL_WIDTH * aspect) + ROW_GAP
-  const virtualizer = useVirtualizer({
-    count: doc.numPages,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: () => rowHeight,
-    overscan: OVERSCAN
+  const virtualizer = usePdfThumbnailVirtualizer({
+    pageCount: doc.numPages,
+    rowHeight,
+    currentPage,
+    scrollRef
   })
-  useEffect(() => {
-    virtualizer.measure()
-  }, [rowHeight, virtualizer])
-  // Why: the strip follows the reader, but only when the current page has left its view.
-  useEffect(() => {
-    virtualizer.scrollToIndex(currentPage - 1, { align: 'auto' })
-  }, [currentPage, virtualizer])
   return (
     <div ref={scrollRef} className="h-full overflow-y-auto scrollbar-sleek" data-pdf-thumbnails="">
-      <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
-        {virtualizer.getVirtualItems().map((item) => {
+      <div className="relative w-full" style={{ height: virtualizer.totalSize }}>
+        {virtualizer.items.map((item) => {
           const pageNumber = item.index + 1
           const current = pageNumber === currentPage
           return (
@@ -63,7 +55,7 @@ export function PdfThumbnails({
               data-pdf-thumbnail={pageNumber}
               data-current={current || undefined}
               aria-current={current ? 'page' : undefined}
-              aria-label={translate('auto.components.editor.PdfViewer.goToPage', 'Page {{page}}', {
+              aria-label={t('auto.components.editor.PdfViewer.goToPage', 'Page {{page}}', {
                 page: pageNumber
               })}
               onClick={() => onNavigate(pageNumber)}
