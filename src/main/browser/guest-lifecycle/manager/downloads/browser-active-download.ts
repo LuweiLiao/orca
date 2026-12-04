@@ -1,3 +1,4 @@
+import { webContents } from 'electron'
 import type {
   BrowserDownloadFinishedEvent,
   BrowserDownloadProgressEvent
@@ -27,4 +28,21 @@ export type ActiveDownload = {
   startedSent: boolean
   cleanup: (() => void) | null
   onFinished: ((event: BrowserDownloadFinishedEvent) => void) | null
+}
+
+export function downloadReceivedBytes(item: Electron.DownloadItem): number {
+  try {
+    return Math.max(0, item.getReceivedBytes())
+  } catch {
+    return 0
+  }
+}
+
+/** The renderer that owns a download, else the page's current one; null once it is gone. */
+export function liveDownloadRenderer(
+  owner: number | null | undefined,
+  pageRenderer: () => Electron.WebContents | null | undefined
+): Electron.WebContents | null {
+  const renderer = owner == null ? pageRenderer() : webContents.fromId(owner)
+  return renderer && !renderer.isDestroyed() ? renderer : null
 }

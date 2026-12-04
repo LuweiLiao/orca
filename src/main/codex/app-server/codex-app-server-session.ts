@@ -24,7 +24,7 @@ import {
 import { createProviderRecordReader } from '../../provider-process/provider-record-reader'
 import { oversizedLineError } from './codex-app-server-frame-size-error'
 import { withHiddenProbeCwdRecovery } from '../../lib/hidden-probe-cwd'
-import { codexClientInfo } from './codex-client-info'
+import { codexSessionInitializeParams } from './codex-client-info'
 
 export type CodexAppServerInvocation = {
   command: string
@@ -294,10 +294,7 @@ async function runCodexAppServerSessionOnce<T>(
 
   try {
     const session = async (): Promise<T> => {
-      const initializeResult = await requestRpc('initialize', {
-        clientInfo: codexClientInfo(invocation.command),
-        ...(invocation.experimentalApi ? { capabilities: { experimentalApi: true } } : {})
-      })
+      const initializeResult = await requestRpc('initialize', codexSessionInitializeParams(invocation))
       notify('initialized')
       return body({ request: requestRpc, notify, signal: lifetime.signal, initializeResult })
     }
