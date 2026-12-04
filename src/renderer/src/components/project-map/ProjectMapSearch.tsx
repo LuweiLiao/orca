@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { GitBranch, MessageSquare, MessageSquareText, Search } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { translate } from '@/i18n/i18n'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { highlightedSearchSnippet } from '@/components/right-sidebar/ai-vault/search/AiVaultSearchEvidence'
 import type { ProjectMapGraph } from './project-map-graph'
 import { searchProjectMap } from './project-map-search'
@@ -21,6 +22,7 @@ type Row =
 
 /** Finds a chat or workspace on the map by title, task, branch or state, and chats by what they said. */
 export function ProjectMapSearch({ graph, branchOf, onPick, onClose }: Props): React.JSX.Element {
+  const t = useTranslate()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -36,7 +38,7 @@ export function ProjectMapSearch({ graph, branchOf, onPick, onClose }: Props): R
         id: hit.id,
         kind: 'title',
         title: hit.title,
-        detail: hit.closed ? translate('projectMap.node.closed', 'Closed') : hit.detail,
+        detail: hit.closed ? t('projectMap.node.closed', 'Closed') : hit.detail,
         workspace: hit.kind === 'workspace'
       })),
       ...messages.hits.flatMap<Row>((hit) => {
@@ -54,7 +56,7 @@ export function ProjectMapSearch({ graph, branchOf, onPick, onClose }: Props): R
           : []
       })
     ],
-    [graph.agents, messages.hits, titleHits]
+    [graph.agents, messages.hits, t, titleHits]
   )
   const current = Math.min(active, Math.max(0, rows.length - 1))
   useEffect(() => {
@@ -65,11 +67,11 @@ export function ProjectMapSearch({ graph, branchOf, onPick, onClose }: Props): R
     onClose()
   }
   const firstMessage = rows.findIndex((row) => row.kind === 'message')
-  const status = messageStatus(messages, query)
+  const status = messageStatus(messages, query, t)
   return (
     <section
       role="search"
-      aria-label={translate('projectMap.search.label', 'Search the map')}
+      aria-label={t('projectMap.search.label', 'Search the map')}
       data-project-map-window=""
       data-project-map-search=""
       onClick={(event) => event.stopPropagation()}
@@ -85,8 +87,8 @@ export function ProjectMapSearch({ graph, branchOf, onPick, onClose }: Props): R
           role="combobox"
           aria-expanded={rows.length > 0}
           aria-controls="project-map-search-results"
-          aria-label={translate('projectMap.search.label', 'Search the map')}
-          placeholder={translate(
+          aria-label={t('projectMap.search.label', 'Search the map')}
+          placeholder={t(
             'projectMap.search.placeholder',
             'Title, task, branch, state or what was said'
           )}
@@ -118,14 +120,14 @@ export function ProjectMapSearch({ graph, branchOf, onPick, onClose }: Props): R
         >
           {rows.length === 0 && !messages.loading ? (
             <li className="px-2 py-2 text-xs text-muted-foreground">
-              {translate('projectMap.search.empty', 'Nothing on this map matches')}
+              {t('projectMap.search.empty', 'Nothing on this map matches')}
             </li>
           ) : null}
           {rows.map((row, index) => (
             <li key={row.key} role="option" aria-selected={index === current}>
               {index === firstMessage ? (
                 <div className="px-2 pt-2 pb-1 text-[11px] font-semibold text-muted-foreground">
-                  {translate('projectMap.search.inMessages', 'In messages')}
+                  {t('projectMap.search.inMessages', 'In messages')}
                 </div>
               ) : null}
               <button
@@ -186,33 +188,30 @@ export function ProjectMapSearch({ graph, branchOf, onPick, onClose }: Props): R
 
 function messageStatus(
   messages: ReturnType<typeof useProjectMapMessageSearch>,
-  query: string
+  query: string,
+  t: Translate = translate
 ): string | null {
   if (query.trim().length < 2) {
     return null
   }
   if (messages.loading) {
-    return translate('projectMap.search.messagesLoading', 'Searching messages…')
+    return t('projectMap.search.messagesLoading', 'Searching messages…')
   }
   const parts = [
     messages.skipped === 'off'
-      ? translate(
+      ? t(
           'projectMap.search.messagesOff',
           'Message search is off on some computers; turn it on in Settings to search what was said.'
         )
       : messages.skipped === 'not-ready'
-        ? translate('projectMap.search.messagesNotReady', 'Messages are still being indexed.')
+        ? t('projectMap.search.messagesNotReady', 'Messages are still being indexed.')
         : messages.skipped === 'unavailable'
-          ? translate('projectMap.search.messagesUnavailable', 'Message search is unavailable.')
+          ? t('projectMap.search.messagesUnavailable', 'Message search is unavailable.')
           : null,
     messages.elsewhere > 0
-      ? translate(
-          'projectMap.search.messagesElsewhere',
-          '{{count}} more chats match off this map',
-          {
-            count: messages.elsewhere
-          }
-        )
+      ? t('projectMap.search.messagesElsewhere', '{{count}} more chats match off this map', {
+          count: messages.elsewhere
+        })
       : null
   ].filter(Boolean)
   return parts.length > 0 ? parts.join(' ') : null
