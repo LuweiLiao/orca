@@ -54,11 +54,7 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
       return
     }
     const linuxPackageType = getLinuxPackageType()
-    if (
-      linuxPackageType === 'rpm' ||
-      (linuxPackageType === 'deb' &&
-        (this.updateInstallMode !== 'interactive' || this.currentStatus.state !== 'downloaded'))
-    ) {
+    if (this.linuxPackageNeedsManualInstall(linuxPackageType)) {
       recordUpdaterLifecycle('linux_package_manual_install_required', {
         packageType: linuxPackageType,
         version: pendingVersion || null
