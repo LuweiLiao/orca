@@ -201,7 +201,7 @@ describe('conversation reference RPC', () => {
     }
     const reference = ConversationReferenceSchema.parse(registered.result)
     expect(reference.uri).not.toContain(root)
-    const read = async (params: object) => {
+    const read = async (params: { limit?: number; cursor?: string | null; query?: string }) => {
       const result = await dispatcher.dispatch({
         id: 'read',
         authToken: 'test',
