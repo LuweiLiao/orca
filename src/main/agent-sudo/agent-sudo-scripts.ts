@@ -1,4 +1,5 @@
-import { accessSync, constants, statSync } from 'node:fs'
+import { constants } from 'node:fs'
+import { access, stat } from 'node:fs/promises'
 
 export const AGENT_SUDO_ENDPOINT_ENV = 'ORCA_SUDO_ASKPASS_ENDPOINT'
 export const AGENT_SUDO_ASKPASS_PATHNAME = '/sudo-askpass'
@@ -11,15 +12,15 @@ const REAL_SUDO_CANDIDATES = [
   '/usr/local/bin/sudo'
 ] as const
 
-export function resolveRealSudoPath(
+export async function resolveRealSudoPath(
   candidates: readonly string[] = REAL_SUDO_CANDIDATES
-): string | null {
+): Promise<string | null> {
   for (const candidate of candidates) {
     try {
-      if (!statSync(candidate).isFile()) {
+      if (!(await stat(candidate)).isFile()) {
         continue
       }
-      accessSync(candidate, constants.X_OK)
+      await access(candidate, constants.X_OK)
       return candidate
     } catch {
       // Not installed at this location.

@@ -10,13 +10,11 @@ import { getManagedScriptPath } from '../../hooks/definitions/codex-hook-definit
 import { buildCodexHookCommand as getManagedCommand } from '../../hooks/definitions/codex-hook-command-form'
 import {
   deriveCodexHookHashes,
-  fingerprintCodex,
-  fingerprintCodexSync,
-  probeCodexVersion,
   sweepStaleCodexScratchHomes,
   type CodexHookAnswer,
   type CodexHookHashes
 } from './codex-hook-trust-derivation'
+import { fingerprintCodex, fingerprintCodexSync, probeCodexVersion } from './codex-binary-version'
 import {
   memoizeCodexHookAnswer,
   readEveryMemoizedCodexHookHashes,
