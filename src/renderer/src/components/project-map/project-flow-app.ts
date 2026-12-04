@@ -3,6 +3,7 @@ import type { RuntimeClientEvent } from '../../../../shared/remote-runtime/sessi
 import { useAppStore } from '@/store'
 import { createProjectFlowIntake, type FlowLookup } from './project-flow-intake'
 import { createFlowSignalBus } from './project-flow-signal'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 /** The one channel every host's flights share; the blueprint subscribes while it is open. */
 export const appFlowSignalBus = createFlowSignalBus()
@@ -16,7 +17,8 @@ function flowLookupFromStore(): FlowLookup {
     paneOfDispatch: (dispatchId) => contextOf(dispatchId)?.[0] ?? null,
     coordinatorPaneOfDispatch: (dispatchId) => contextOf(dispatchId)?.[1].parentPaneKey ?? null,
     workspaceOfPullRequest: (repoId, prNumber) =>
-      state.worktreesByRepo[repoId]?.find((worktree) => worktree.linkedPR === prNumber)?.id ?? null,
+      selectWorktreesByRepo(state)[repoId]?.find((worktree) => worktree.linkedPR === prNumber)
+        ?.id ?? null,
     parentWorkspaceOf: (workspaceId) =>
       state.worktreeLineageById[workspaceId]?.parentWorktreeId ?? null
   }
