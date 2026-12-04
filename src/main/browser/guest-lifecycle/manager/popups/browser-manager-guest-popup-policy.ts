@@ -165,18 +165,14 @@ export abstract class BrowserManagerGuestPopupPolicy extends BrowserManagerNavig
       return true
     }
     const agentOpened = observed?.byAgent !== false && this.isAgentLeadingGuest(guest.id)
+    const foreground = request.disposition !== 'background-tab'
+    const root = ownerContext.rootGuestWebContentsId
     const open = (url: string): void => {
       // A new tab's download would miss the agent's `download` claim, so save the link here.
-      if (this.isAwaitingDownloadFrom(guest.id, ownerContext.rootGuestWebContentsId)) {
+      if (this.isAwaitingDownloadFrom(guest.id, root)) {
         guest.downloadURL(url)
       } else if (
-        this.openLinkInOrcaTab(
-          ownerContext.browserTabId,
-          url,
-          request.disposition !== 'background-tab',
-          agentOpened,
-          ownerContext.rootGuestWebContentsId
-        )
+        this.openLinkInOrcaTab(ownerContext.browserTabId, url, foreground, agentOpened, root)
       ) {
         this.forwardOrQueuePopupEvent(guest.id, {
           origin: safeOrigin(url),

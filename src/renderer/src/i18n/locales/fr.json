@@ -4531,7 +4531,6 @@
         "9abc59f814": "Mise à jour disponible",
         "aad383aecc": "Notes de version",
         "b1d867f4fb": "Vos sessions de terminal ne seront pas interrompues pendant la mise à jour.",
-        "09a55c39b5": "Installation...",
         "ea2a41adbe": "Vous utilisez déjà la dernière version.",
         "ba5ffc949c": "Recherche de mises à jour...",
         "2c2d3e03ca": "Réessayer",
@@ -15492,7 +15491,6 @@
             "425f138269": "Abandonner le rebase",
             "d7a5942e41": "{{value0}} : {{value1}} non résolus",
             "c56ba7fa06": "Diff",
-            "94c42b252e": "MD",
             "b6922abb13": "Impossible de charger la comparaison de branches.",
             "715d229c86": "Comparaison de branches indisponible",
             "97d8b03cdf": "Échec de la comparaison de branches",
@@ -16531,7 +16529,6 @@
           "AiVaultSessionRow": {
             "noPreviewAvailable": "Aucun aperçu de conversation disponible",
             "recoverableBadge": "Non enregistré",
-            "dragToResume": "Glissez pour reprendre dans un nouvel onglet",
             "resumeInNewTab": "Reprendre dans un nouvel onglet",
             "toggleSessionDetails": "Détails de la session {{value0}}",
             "copyResumeCommand": "Copier la commande de reprise",
@@ -18209,8 +18206,6 @@
           "db56fcd6d2": "{{value0}} sur {{value1}}"
         },
         "PdfViewer": {
-          "3e98d500d2": "Aperçu PDF",
-          "069ff59932": "Rechercher dans le PDF ({{value0}})",
           "2b6eb1ccd6": "Zoom avant",
           "c0119616d6": "Ajuster à la largeur",
           "fa5d096b00": "Zoom arrière",

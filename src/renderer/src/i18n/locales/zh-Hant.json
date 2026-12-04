@@ -4751,7 +4751,6 @@
         "9abc59f814": "可用更新",
         "aad383aecc": "發行說明",
         "b1d867f4fb": "更新期間你的終端機工作階段不會中斷。",
-        "09a55c39b5": "正在安裝...",
         "ea2a41adbe": "你使用的是最新版本。",
         "ba5ffc949c": "正在檢查更新...",
         "2c2d3e03ca": "重試",
@@ -15424,7 +15423,6 @@
             "425f138269": "中止變基",
             "d7a5942e41": "{{value0}}：{{value1}} 未解決",
             "c56ba7fa06": "差異",
-            "94c42b252e": "MD",
             "b6922abb13": "無法載入分支比較。",
             "715d229c86": "分支比較不可用",
             "97d8b03cdf": "分支比較失敗",
@@ -16404,7 +16402,6 @@
           "AiVaultSessionRow": {
             "noPreviewAvailable": "沒有可用的對話預覽",
             "recoverableBadge": "未儲存",
-            "dragToResume": "拖曳以在新分頁中恢復",
             "resumeInNewTab": "在新分頁中恢復",
             "toggleSessionDetails": "{{value0}} 工作階段詳情",
             "copyResumeCommand": "複製恢復命令",
@@ -18064,8 +18061,6 @@
           "db56fcd6d2": "第 {{value0}} 個，共 {{value1}} 個"
         },
         "PdfViewer": {
-          "3e98d500d2": "PDF 預覽",
-          "069ff59932": "在 PDF 中查詢 ({{value0}})",
           "2b6eb1ccd6": "放大",
           "c0119616d6": "適合寬度",
           "fa5d096b00": "縮小",

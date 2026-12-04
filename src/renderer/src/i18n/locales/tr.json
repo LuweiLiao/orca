@@ -4828,7 +4828,6 @@
         "9abc59f814": "Güncelleme Mevcut",
         "aad383aecc": "Sürüm notları",
         "b1d867f4fb": "Güncelleme sırasında terminal oturumlarınız kesintiye uğramayacak.",
-        "09a55c39b5": "Kuruluyor...",
         "ea2a41adbe": "En son sürümü kullanıyorsunuz.",
         "ba5ffc949c": "Güncellemeler kontrol ediliyor...",
         "2c2d3e03ca": "Tekrar Dene",
@@ -15642,7 +15641,6 @@
             "425f138269": "Rebase'i iptal et",
             "d7a5942e41": "{{value0}}: {{value1}} çözülmedi",
             "c56ba7fa06": "Diff",
-            "94c42b252e": "MD",
             "b6922abb13": "Branch karşılaştırması yüklenemedi.",
             "715d229c86": "Branch karşılaştırması kullanılamıyor",
             "97d8b03cdf": "Branch karşılaştırması başarısız oldu",
@@ -16644,7 +16642,6 @@
           "AiVaultSessionRow": {
             "noPreviewAvailable": "Konuşma önizlemesi yok",
             "recoverableBadge": "Kaydedilmedi",
-            "dragToResume": "Yeni sekmede devam ettirmek için sürükleyin",
             "resumeInNewTab": "Yeni Sekmede Devam Ettir",
             "toggleSessionDetails": "{{value0}} oturum ayrıntıları",
             "copyResumeCommand": "Devam Ettirme Komutunu Kopyala",
@@ -18321,8 +18318,6 @@
           "db56fcd6d2": "{{value0}} / {{value1}}"
         },
         "PdfViewer": {
-          "3e98d500d2": "PDF önizlemesi",
-          "069ff59932": "PDF'de bul ({{value0}})",
           "2b6eb1ccd6": "Yakınlaştır",
           "c0119616d6": "Genişliğe sığdır",
           "fa5d096b00": "Uzaklaştır",
