@@ -30,6 +30,10 @@ const WORKER_PANE_KEY = `${WORKER_TAB_ID}:${WORKER_LEAF_ID}`
 const WORKTREE_ID = 'repo_1::/tmp/wt'
 
 class TestRuntime extends OrcaRuntimeService {
+  override getTerminalOrchestrationCliTarget(handle: string) {
+    return { ...super.getTerminalOrchestrationCliTarget(handle), runsOnNativeWindows: false }
+  }
+
   setPtyAgents(
     ptyId: string,
     agents: { foregroundAgent?: TerminalAgent | null; launchAgent?: TuiAgent | null }
