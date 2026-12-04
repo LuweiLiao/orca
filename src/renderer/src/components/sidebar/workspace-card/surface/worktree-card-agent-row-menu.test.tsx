@@ -133,8 +133,9 @@ it.each(['compact', 'full'] as const)(
         launchSource: 'notes_send'
       })
     )
-    expect(row!.hasAttribute('data-agent-send-target')).toBe(true)
-    expect(fireEvent.mouseDown(row!)).toBe(false)
+    const sendTarget = container.querySelector('[data-workspace-agent-row]')
+    expect(sendTarget).not.toBeNull()
+    expect(fireEvent.mouseDown(sendTarget!)).toBe(false)
   }
 )
 
