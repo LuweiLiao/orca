@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronRight } from 'lucide-react'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { growthBarMatches, type GrowthFocus, type GrowthTreeFilter } from './growth-tree-focus'
 import { GROWTH_LAYOUT, type GrowthLayout, type GrowthLayoutPin } from './growth-tree-layout'
 import { growthLanePath } from './growth-tree-wires'
@@ -33,6 +33,7 @@ function GroupHeader({
   group: GrowthLayout['groups'][number]
   onToggle: (projectId: string) => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const project = tree.projects.find((candidate) => candidate.id === group.projectId)!
   const Chevron = group.collapsed ? ChevronRight : ChevronDown
   return (
@@ -50,7 +51,7 @@ function GroupHeader({
       <Chevron className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="min-w-0 truncate">{project.name}</span>
       <span className="shrink-0 text-xs font-normal text-muted-foreground tabular-nums">
-        {translate('growthTree.groupCollapsed', '{{chats}} chats, {{working}} working', {
+        {t('growthTree.groupCollapsed', '{{chats}} chats, {{working}} working', {
           chats: project.chatCount,
           working: project.workingCount
         })}
@@ -60,7 +61,7 @@ function GroupHeader({
           data-growth-empty-lanes={group.projectId}
           className="shrink-0 text-xs font-normal text-muted-foreground"
         >
-          {translate('growthTree.emptyLanes', 'Empty workspaces: {{count}}', {
+          {t('growthTree.emptyLanes', 'Empty workspaces: {{count}}', {
             count: group.emptyLaneIds.length
           })}
         </span>
