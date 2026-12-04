@@ -247,7 +247,7 @@ function galleryAttachment(
   block: ImageRef,
   runtimeContext: RuntimeFileOperationArgs | null | undefined
 ): NativeChatGalleryImage | null {
-  const source = block.url?.trim() || block.path
+  const source = transcriptImageSource(block, runtimeContext)
   const label = nativeChatImageLabel(block)
   if (!source) {
     return null
@@ -255,15 +255,15 @@ function galleryAttachment(
   if (renderableImageSource(source)) {
     return { title: label, label, source: { kind: 'url', url: source } }
   }
-  const rawSrc = transcriptImageLocalRawSrc(block)
-  return runtimeContext && rawSrc
+  const rawSrc = block.url?.trim() ? source : localImagePathToSrc(source)
+  return runtimeContext
     ? {
         title: label,
         label,
         source: {
           kind: 'local',
           rawSrc,
-          filePath: block.path ?? source,
+          filePath: source,
           connectionId: runtimeContext.connectionId,
           runtimeContext,
           access: TRANSCRIPT_IMAGE_ACCESS
