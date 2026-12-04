@@ -42,6 +42,7 @@
 4 src/renderer/src/runtime/web-session-tabs-sync/snapshots/apply-worktree-records.ts
 2 src/renderer/src/runtime/web-session-tabs-sync/tracking/session-tabs-inventory-absence.ts
 2 src/renderer/src/runtime/workspace-layout/frames/frame-row-live-bindings.ts
+21 src/renderer/src/runtime/workspace-layout/frames/native-desktop-frame-edits.ts # LLW native windows: each window edits its own layout frame; no per-window layout command exists yet
 10 src/renderer/src/store/slices/browser/cleanup/browser-close-actions.ts
 2 src/renderer/src/store/slices/browser/create-browser-slice.ts
 1 src/renderer/src/store/slices/browser/hydration/browser-hydration-state.ts
