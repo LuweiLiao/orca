@@ -104,7 +104,6 @@ export type NativeChatStructuredComposerTransport = {
   sessionPendingNotice?: string
 }
 
-<<<<<<< HEAD
 /** A live composer's transport, without the running session's interaction mode while a switch to another agent is staged. */
 export function useNativeChatComposerStructuredTransport(
   transport: NativeChatStructuredComposerTransport | undefined,
@@ -123,7 +122,7 @@ export function useNativeChatComposerStructuredTransport(
       : { ...transport, optionSnapshot }
   }, [live, transport])
 }
-=======
+
 export type UseNativeChatStructuredComposerSendArgs = {
   agent: AgentType
   draftScopeKey: string
@@ -142,4 +141,3 @@ export type NativeChatStructuredComposerSend = (
   attachments?: readonly NativeChatComposerImageAttachment[],
   intent?: NativeChatComposerSendIntent
 ) => Promise<boolean>
->>>>>>> 657ee83e7b3 (修复 LLW 对接新上游后的兼容性和回归检查)
