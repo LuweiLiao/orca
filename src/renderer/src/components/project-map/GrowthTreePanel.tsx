@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type { OrchestrationChatSession } from '../../../../shared/agent-status/contracts/agent-status-types'
 import type { DashboardSnapshot } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
 import { buildGrowthTree } from './growth-tree-build'
@@ -22,8 +23,11 @@ function useNow(enabled: boolean): number {
       return
     }
     setNow(Date.now())
-    const timer = window.setInterval(() => setNow(Date.now()), NOW_TICK_MS)
-    return () => window.clearInterval(timer)
+    // A hidden window has nothing to redraw, so the clock pauses until it shows again.
+    return installWindowVisibilityInterval({
+      run: () => setNow(Date.now()),
+      intervalMs: NOW_TICK_MS
+    })
   }, [enabled])
   return now
 }
