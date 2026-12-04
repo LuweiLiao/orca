@@ -1,6 +1,6 @@
 import { AppWindow } from 'lucide-react'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { openRuntimeClientWindowFromRenderer } from '@/lib/open-runtime-client-window'
 
@@ -12,6 +12,7 @@ export function WorktreeOpenInNewWindowMenuItem({
   worktreeId: string
   disabled: boolean
 }): React.JSX.Element | null {
+  const t = useTranslate()
   // Why: only the desktop main process can open a window, so a web client has nothing to offer.
   if (isWebClientLocation()) {
     return null
@@ -22,7 +23,7 @@ export function WorktreeOpenInNewWindowMenuItem({
       disabled={disabled}
     >
       <AppWindow className="size-3.5" />
-      {translate('multiWindow.openInNewWindow', 'Open in New Window')}
+      {t('multiWindow.openInNewWindow', 'Open in New Window')}
     </DropdownMenuItem>
   )
 }
