@@ -115,10 +115,11 @@ export async function compilerDrivers(databaseFile: string, rootPath: string): P
   }
   const names = new Set<string>()
   for (const entry of entries) {
-    const args: unknown =
-      typeof entry === 'object' && entry ? Reflect.get(entry, 'arguments') : null
-    const command: unknown =
-      typeof entry === 'object' && entry ? Reflect.get(entry, 'command') : null
+    if (typeof entry !== 'object' || entry === null) {
+      continue
+    }
+    const args = 'arguments' in entry ? entry.arguments : undefined
+    const command = 'command' in entry ? entry.command : undefined
     const program = Array.isArray(args)
       ? args[0]
       : typeof command === 'string'
