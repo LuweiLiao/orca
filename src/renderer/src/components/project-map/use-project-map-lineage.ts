@@ -37,6 +37,19 @@ function sameLineage(a: MapLineage, b: MapLineage): boolean {
  * fork still runs through. Follows the feeds while mounted, so a new fork's edge appears once its
  * host names the source.
  */
+/** Follows every host's status feed; the returned function stops all of them. */
+function watchLineageFeeds(
+  feeds: readonly { feed: ReturnType<typeof getStructuredAgentSessionStatusFeed> }[],
+  onChange: () => void
+): () => void {
+  const stops = feeds.flatMap(({ feed }) => [feed.subscribe(onChange), feed.activate()])
+  return () => {
+    for (const stop of stops) {
+      stop()
+    }
+  }
+}
+
 export function useProjectMapLineage(chats: ReadonlyMap<string, ProjectMapChat>): MapLineage {
   const hostsKey = useMemo(
     () =>
@@ -75,9 +88,9 @@ export function useProjectMapLineage(chats: ReadonlyMap<string, ProjectMapChat>)
             : next
       )
     }
-    const stops = feeds.flatMap(({ feed }) => [feed.subscribe(read), feed.activate()])
+    const stopWatching = watchLineageFeeds(feeds, read)
     read()
-    return () => stops.forEach((stop) => stop())
+    return stopWatching
   }, [hostsKey, sessionIds])
 
   return state
