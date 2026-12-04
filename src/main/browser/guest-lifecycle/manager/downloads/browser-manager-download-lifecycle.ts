@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events'
 import { browserDownloadDestinationReservations } from '../../../downloads/browser-download-destination'
-import { webContents } from 'electron'
+import { downloadReceivedBytes, liveDownloadRenderer } from './browser-active-download'
 import type {
   BrowserDownloadFinishedEvent,
   BrowserDownloadProgressEvent,
@@ -107,17 +107,11 @@ export abstract class BrowserManagerDownloadLifecycle extends BrowserManagerDown
 
   protected sendDownloadStarted(downloadId: string): void {
     const download = this.downloadsById.get(downloadId)
-    if (!download?.browserTabId) {
+    if (!download?.browserTabId || download.startedSent) {
       return
     }
-    if (download.startedSent) {
-      return
-    }
-    const renderer =
-      download.rendererWebContentsId === null
-        ? this.resolveRendererForBrowserTab(download.browserTabId)
-        : webContents.fromId(download.rendererWebContentsId)
-    if (!renderer || renderer.isDestroyed()) {
+    const renderer = this.downloadRenderer(download.browserTabId, download.rendererWebContentsId)
+    if (!renderer) {
       return
     }
     renderer.send(
@@ -134,13 +128,10 @@ export abstract class BrowserManagerDownloadLifecycle extends BrowserManagerDown
     if (!browserTabId) {
       return
     }
-    const owner = this.downloadsById.get(payload.downloadId)?.rendererWebContentsId
-    const renderer =
-      owner == null ? this.resolveRendererForBrowserTab(browserTabId) : webContents.fromId(owner)
-    if (!renderer || renderer.isDestroyed()) {
-      return
-    }
-    renderer.send('browser:download-progress', payload)
+    this.downloadRenderer(
+      browserTabId,
+      this.downloadsById.get(payload.downloadId)?.rendererWebContentsId
+    )?.send('browser:download-progress', payload)
   }
 
   protected sendDownloadFinished(
@@ -151,13 +142,10 @@ export abstract class BrowserManagerDownloadLifecycle extends BrowserManagerDown
       return
     }
     this.tellDownloadViewers(browserTabId, { type: 'downloadFinished', download: payload })
-    const owner = this.downloadsById.get(payload.downloadId)?.rendererWebContentsId
-    const renderer =
-      owner == null ? this.resolveRendererForBrowserTab(browserTabId) : webContents.fromId(owner)
-    if (!renderer || renderer.isDestroyed()) {
-      return
-    }
-    renderer.send('browser:download-finished', payload)
+    this.downloadRenderer(
+      browserTabId,
+      this.downloadsById.get(payload.downloadId)?.rendererWebContentsId
+    )?.send('browser:download-finished', payload)
   }
 
   protected async settleClientHostedDownload(
@@ -327,10 +315,11 @@ export abstract class BrowserManagerDownloadLifecycle extends BrowserManagerDown
   }
 
   protected getDownloadReceivedBytes(item: Electron.DownloadItem): number {
-    try {
-      return Math.max(0, item.getReceivedBytes())
-    } catch {
-      return 0
-    }
+    return downloadReceivedBytes(item)
+  }
+
+  /** The native window that started a download; other windows of the page never see it. */
+  private downloadRenderer(browserTabId: string, owner: number | null | undefined) {
+    return liveDownloadRenderer(owner, () => this.resolveRendererForBrowserTab(browserTabId))
   }
 }

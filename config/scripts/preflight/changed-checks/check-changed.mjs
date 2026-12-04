@@ -18,14 +18,13 @@ import {
 } from './check-changed-direct-tests.mjs'
 import { cmdEscapedLength, runMobileTests } from './check-changed-mobile-tests.mjs'
 import { planChangedChecks } from './check-changed-selection.mjs'
+import { chunkForCommandLine, fitsCommandLine } from './command-line-file-batches.mjs'
 import { resolveOxcCliInvocation } from '../../tool-invocation/oxc-cli-invocation.mjs'
 import { resolvePnpmCliInvocation } from '../../tool-invocation/pnpm-cli-invocation.mjs'
 
 const OUTPUT_TAIL_LINES = 200
 const HEARTBEAT_MS = 60_000
 const DEFAULT_STEP_TIMEOUT_MINUTES = 30
-// Windows caps a command line near 32K characters; past this, lint the whole tree instead.
-const MAX_PATH_ARGUMENT_CHARS = 24_000
 // Leave room under cmd.exe's 8,191-character limit for the executable, flags, and report path.
 const MAX_MOBILE_SHELL_PATH_CHARS = 6_000
 // Concurrent agents each run this gate; automatic Vitest sizing per run overloaded shared hosts.
@@ -111,33 +110,6 @@ function tail(text) {
   ].join('\n')
 }
 
-function fitsCommandLine(files) {
-  return files.reduce((total, file) => total + file.length + 1, 0) <= MAX_PATH_ARGUMENT_CHARS
-}
-
-function chunkForCommandLine(
-  files,
-  limit = MAX_PATH_ARGUMENT_CHARS,
-  measure = (file) => file.length + 1
-) {
-  /** @type {string[][]} */
-  const chunks = []
-  let length = 0
-  for (const file of files) {
-    const added = measure(file)
-    if (added > limit) {
-      throw new Error(`Test file path exceeds the command-line budget: ${file}`)
-    }
-    if (chunks.length === 0 || length + added > limit) {
-      chunks.push([])
-      length = 0
-    }
-    chunks.at(-1).push(file)
-    length += added
-  }
-  return chunks
-}
-
 export function chunkMobileTestFiles(files, platform = process.platform) {
   return platform === 'win32'
     ? chunkForCommandLine(files, MAX_MOBILE_SHELL_PATH_CHARS, (file) =>
@@ -145,7 +117,6 @@ export function chunkMobileTestFiles(files, platform = process.platform) {
       )
     : chunkForCommandLine(files)
 }
-
 // Changed tests plus tests that import a changed module; transitive fan-out stays with CI.
 function selectDirectTests(root, related, mobileOnly) {
   const direct = new Set(related.filter(isUnitTestFile))

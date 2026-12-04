@@ -7,7 +7,6 @@ import { emitPairedBotsChanged } from '@/lib/bot-host-listing'
 import { readBotChangeScopeWithItems } from '../../../../../shared/bots/bot-change-scope'
 import { emitRuntimeClientWindowEvent } from './runtime-client-window-events'
 import { applyHostWorkspaceRowEvent } from '../workspace-catalog/worktree-metadata-set-events'
-import { applyNativeChatLaunchDraftResolved } from '@/runtime/native-chat/launch-drafts/native-chat-launch-draft-runtime-resolution'
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import {
   refreshRuntimeEnvironmentCatalog,
@@ -19,7 +18,6 @@ import {
 } from '@/runtime/hosts/ssh/runtime-environment-ssh-state'
 import { subscribeRuntimeClientEvents } from '@/runtime/rpc/subscriptions/runtime-client-events'
 import { hostsBrowserPagesFor } from '@/runtime/browser/client-hosting/browser-client-host-request-answer'
-import { toRemoteRuntimePtyId } from '../../../../../shared/remote-runtime/remote-runtime-pty-id'
 import { getEnvironmentSshStateGeneration } from '@/store/slices/ssh/runtime-environment-ssh'
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
 import {
@@ -39,6 +37,7 @@ import {
   type OwnedWorktreeEvent
 } from '../../../store/host-catalog/endpoint-catalog-adoption'
 import { createRuntimeClientEventsSync } from './runtime-client-events-sync'
+import { applyForwardedRuntimeClientEvent } from './runtime-client-forwarded-events'
 import * as projectFlow from '@/components/project-map/project-flow-app'
 import { createRuntimeProjectCatalogRefreshScheduler } from '../workspace-catalog/runtime-project-catalog-refresh'
 import {
@@ -109,18 +108,7 @@ export function registerRuntimeClientIpcBridge(
     if (applyHostWorkspaceRowEvent(environmentId, event)) {
       return
     }
-    if (event.type === 'terminalSideEffects') {
-      enqueueTerminalSideEffectBatch({
-        ...event.batch,
-        ptyId: toRemoteRuntimePtyId(event.batch.ptyId, environmentId)
-      })
-      return
-    }
-    if (event.type === 'nativeChatLaunchDraftResolved') {
-      applyNativeChatLaunchDraftResolved(useAppStore.getState(), event)
-      return
-    }
-    if (projectFlow.acceptClientEvent(event)) {
+    if (applyForwardedRuntimeClientEvent(environmentId, event)) {
       return
     }
     // A paired desktop keeps its own Workspace options; it reads only the host's columns, for the host's cards.

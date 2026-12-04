@@ -196,7 +196,6 @@ export function EditorEditFileSurface({
               scrollCacheKey={pdfViewStateKey}
               focusPane={{ file: activeFile, viewStateId: viewStateScopeId }}
               editFileId={isEditorWritableView(activeFile) ? activeFile.id : null}
-              editorFileId={activeFile.id}
             />
           </div>
         </div>

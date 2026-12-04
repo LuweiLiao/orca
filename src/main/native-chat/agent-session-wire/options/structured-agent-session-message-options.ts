@@ -24,6 +24,24 @@ export async function waitsForCodexTurnOptions(
   return codexTurnOptionsDiffer(record, next.options, child, adapter)
 }
 
+/** The next message needs a fresh child: Codex turn options changed, or a Skill/MCP selection did. */
+export async function nextMessageNeedsFreshChild(
+  record: Pick<AgentSessionRecord, 'provider' | 'sessionId'> | null,
+  journal: { reads: Pick<AgentSessionJournalReads, 'messageOptions'> },
+  next: AgentJournalSubmission,
+  child: StructuredAgentSessionProviderChild,
+  adapter: Pick<
+    StructuredAgentSessionAdapter,
+    'captureMessageSteeringInputs' | 'requiresRestartForOptions'
+  >
+): Promise<boolean> {
+  return (
+    (await waitsForCodexTurnOptions(record, journal, next, child, adapter)) ||
+    (record !== null &&
+      adapter.requiresRestartForOptions?.(record.sessionId, next.options) === true)
+  )
+}
+
 export function codexTurnOptionsDiffer(
   record: Pick<AgentSessionRecord, 'provider' | 'sessionId'>,
   options: AgentSessionExecutionOptions | undefined,
