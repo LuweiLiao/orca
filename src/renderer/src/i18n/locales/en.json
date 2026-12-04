@@ -4197,7 +4197,10 @@
         }
       },
       "languageServer": {
-        "failed": "{{server}} could not start."
+        "failed": "{{server}} could not start.",
+        "desktopOnly": "Language servers need the desktop app",
+        "crashed": "{{server}} keeps stopping.",
+        "missing": "{{server}} is not installed, so code navigation is off for these files."
       }
     },
     "hooks": {
@@ -5490,7 +5493,6 @@
         "9abc59f814": "Update Available",
         "aad383aecc": "Release notes",
         "b1d867f4fb": "Your terminal sessions won't be interrupted during the update.",
-        "09a55c39b5": "Installing...",
         "ea2a41adbe": "You're on the latest version.",
         "ba5ffc949c": "Checking for updates...",
         "2c2d3e03ca": "Try Again",
@@ -16571,7 +16573,6 @@
             "425f138269": "Abort rebase",
             "d7a5942e41": "{{value0}}: {{value1}} unresolved",
             "c56ba7fa06": "Diff",
-            "94c42b252e": "MD",
             "b6922abb13": "Unable to load branch compare.",
             "715d229c86": "Branch compare unavailable",
             "97d8b03cdf": "Branch compare failed",
@@ -17574,7 +17575,6 @@
           "AiVaultSessionRow": {
             "noPreviewAvailable": "No conversation preview available",
             "recoverableBadge": "Not saved",
-            "dragToResume": "Drag to resume in a new tab",
             "resumeInNewTab": "Resume in New Tab",
             "toggleSessionDetails": "{{value0}} session details",
             "copyResumeCommand": "Copy Resume Command",
@@ -19291,8 +19291,6 @@
           "db56fcd6d2": "{{value0}} of {{value1}}"
         },
         "PdfViewer": {
-          "3e98d500d2": "PDF preview",
-          "069ff59932": "Find in PDF ({{value0}})",
           "2b6eb1ccd6": "Zoom in",
           "c0119616d6": "Fit to width",
           "fa5d096b00": "Zoom out",
@@ -19305,7 +19303,23 @@
           "annotate": "Mark a region to note",
           "annotateHint": "Drag over the page to mark what the note is about",
           "nextNote": "Next note",
-          "openNote": "Open note {{index}}"
+          "openNote": "Open note {{index}}",
+          "noOutline": "This PDF has no outline.",
+          "collapseSection": "Collapse",
+          "expandSection": "Expand",
+          "sidebar": "PDF navigation",
+          "outlineTab": "Outline",
+          "pagesTab": "Pages",
+          "goToPage": "Page {{page}}",
+          "fitPage": "Fit page",
+          "actualSize": "Actual size",
+          "hideSidebar": "Hide outline and pages",
+          "showSidebar": "Show outline and pages",
+          "zoomLevel": "Zoom level",
+          "findInPdf": "Find in PDF",
+          "pageNumber": "Page number",
+          "pageCount": "of {{count}}",
+          "staleVersion": "The latest version could not be loaded; showing the last one that did."
         },
         "ReviewNotesSendMenuContent": {
           "a49800405b": "New agent",
@@ -24633,11 +24647,11 @@
       },
       "capabilitiesEnableAll": "Enable all",
       "capabilitiesDisableAll": "Disable all",
-      "capabilitiesSearch": "Search skills, MCP and messages",
+      "capabilitiesSearch": "Search skills and MCP",
       "capabilitiesUsed": "Used",
       "capabilitiesUseThisTurn": "Use this turn",
       "capabilitiesNotReported": "No entries reported yet",
-      "capabilitiesNextTurn": "Changes apply to the next message and may refresh the prompt cache.",
+      "capabilitiesNextTurn": "Changes apply to the next message. Tool changes may refresh the prompt cache.",
       "capabilitiesReadOnly": "This host or provider reports usage only.",
       "conversationSidebar": "Skills, MCP and timeline",
       "messageTimeline": "Message timeline",
@@ -34304,6 +34318,20 @@
         "unconfirmed": "The stop was not confirmed.",
         "hostTooOld": "Its host is too old to stop it from here."
       }
+    },
+    "close": {
+      "title": "Close \"{{title}}\"?",
+      "terminalDescription": "This ends the agent running in the terminal. It cannot be reopened.",
+      "runningDescription": "The conversation is still running. Closing it stops the work in progress; you can reopen it from the map.",
+      "confirm": "Close",
+      "done": "Closed \"{{title}}\""
+    },
+    "hide": {
+      "done": "Hidden from the map"
+    },
+    "undo": {
+      "failed": "Could not undo \"{{label}}\". Is its host reachable?",
+      "action": "Undo"
     }
   },
   "growthTree": {

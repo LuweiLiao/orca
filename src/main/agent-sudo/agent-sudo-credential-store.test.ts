@@ -27,28 +27,28 @@ describe('agent sudo credential store', () => {
     rmSync(dir, { recursive: true, force: true })
   })
 
-  it('stores the password sealed, never as plaintext', () => {
-    createAgentSudoCredentialStore(dir).savePassword(' pass word ')
+  it('stores the password sealed, never as plaintext', async () => {
+    await (await createAgentSudoCredentialStore(dir)).savePassword(' pass word ')
     expect(readFileSync(join(dir, 'credential.json'), 'utf8')).not.toContain('pass word')
-    expect(createAgentSudoCredentialStore(dir).readPassword()).toBe(' pass word ')
+    expect((await createAgentSudoCredentialStore(dir)).readPassword()).toBe(' pass word ')
   })
 
-  it('refuses to save unless the OS keyring really protects it', () => {
-    const store = createAgentSudoCredentialStore(dir)
+  it('refuses to save unless the OS keyring really protects it', async () => {
+    const store = await createAgentSudoCredentialStore(dir)
     cipher.available = false
-    expect(() => store.savePassword('secret')).toThrow(/Encrypted storage is unavailable/)
+    await expect(store.savePassword('secret')).rejects.toThrow(/Encrypted storage is unavailable/)
     cipher.available = true
     cipher.gap = 'basic_text built-in key'
-    expect(() => store.savePassword('secret')).toThrow(/Encrypted storage is unavailable/)
+    await expect(store.savePassword('secret')).rejects.toThrow(/Encrypted storage is unavailable/)
     expect(store.hasPassword()).toBe(false)
   })
 
-  it('keeps the chosen mode when the password is removed', () => {
-    const store = createAgentSudoCredentialStore(dir)
-    store.saveMode('auto')
-    store.savePassword('secret')
-    store.clearPassword()
-    const reopened = createAgentSudoCredentialStore(dir)
+  it('keeps the chosen mode when the password is removed', async () => {
+    const store = await createAgentSudoCredentialStore(dir)
+    await store.saveMode('auto')
+    await store.savePassword('secret')
+    await store.clearPassword()
+    const reopened = await createAgentSudoCredentialStore(dir)
     expect(reopened.hasPassword()).toBe(false)
     expect(reopened.readMode()).toBe('auto')
   })

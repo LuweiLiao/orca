@@ -34,11 +34,11 @@ import type {
 import type { StructuredAgentSessionAtRestCommands } from '../options/structured-agent-session-at-rest-commands'
 import type { AgentSessionSlashCommand } from '../../../../shared/agent-session/agent-session-wire'
 import type { AgentSessionThreadGoalChange } from '../../../../shared/agent-session/thread-goals/agent-session-thread-goal-wire'
-import type { SubmissionRejectionFact } from '../../../../shared/agent-session/failures/agent-session-failure'
 import type { AgentSessionCloseObserver } from './structured-agent-session-adapter-stop'
 import type { StructuredAgentSessionGoneRun } from '../host/structured-agent-session-conversation-open'
 /** `unknown` (no timely, correlated answer) skips this idle stop and asks again later. */
 export type AgentSessionIdleConfirmation = 'idle' | 'busy' | 'unknown'
+type AgentSessionOptionValues = Readonly<Record<string, string>> | undefined
 
 import type { AgentJournalDispatchRejection } from '../../../../shared/agent-session/failures/agent-session-failure-words'
 import type { AgentSessionExecutionOptions } from '../../../../shared/agent-session/options/protocol/agent-session-execution-options'
@@ -49,10 +49,7 @@ import type {
 } from '../startup/structured-agent-session-startup-attempt-contract'
 import type { AgentSessionCreatePhaseRecorder } from '../../../observability/agent-session-instrumentation'
 import type { AgentSessionStartFailure } from '../startup/structured-agent-session-start-failure'
-import type {
-  StructuredAgentSessionProviderOpen,
-  StructuredAgentSessionProviderOpenResult
-} from '../startup/structured-agent-session-provider-open-contract'
+import type { StructuredAgentSessionProviderOpen } from '../startup/structured-agent-session-provider-open-contract'
 
 import type {
   StructuredAgentSessionLiveOptions,
@@ -115,58 +112,12 @@ export type AgentSessionDispatchOutcome =
   /** Unsettled calls never authorize automatic resend. */
   | { state: 'unknown'; reason: string }
 
-export type StructuredAgentSessionEndedEvent = {
-  type: 'ended'
-  sessionId: string
-  /** Log only; failure supplies user-facing wording. */
-  reason: string
-  /** Absent means provider exit without extra detail; host faults retain their own classification. */
-  failure?: SubmissionRejectionFact
-  cause: 'unexpected-exit' | 'requested-close'
-  /** An unexpected exit Orca caused by stopping the agent after its own failure; log only. */
-  closedByOrca?: true
-  deathEvidenceKind?: 'kill-delivered'
-  /** Relay connection dropped before exit was observed; exit was not proven from the agent itself. */
-  outcomeLost?: true
-  /** Execution-host observations from a requested provider close, when available. */
-  processExit?: {
-    root: 'live' | 'unverifiable' | 'exited'
-    workload: 'live' | 'unverifiable' | 'exited'
-  }
-  fence: number
-  acquisitionGeneration: string
-  /** Observed child exit supplies interrupted-turn end time. */
-  observedAt?: number
-  /** Failed startup proves none of its handed-over work ran. */
-  startupUnanswered?: true
-  /** A kept agent that had ended before this acquisition reattached it: no send reached it. */
-  endedBeforeAcquire?: true
-}
-
-/** Readiness never waits for optional option reports. */
-export type StructuredAgentSessionOptionsReportedEvent =
-  StructuredAgentSessionProviderOpenResult & {
-    type: 'options-reported'
-    sessionId: string
-    fence: number
-    acquisitionGeneration: string
-  }
-
-export type StructuredAgentSessionLifecycleEvent =
-  | StructuredAgentSessionEndedEvent
-  | StructuredAgentSessionOptionsReportedEvent
-  | StructuredAgentSessionRetiringEvent
-
-/** A logical failure stops input immediately; only a later ended event proves writer death. */
-export type StructuredAgentSessionRetiringEvent = {
-  type: 'retiring'
-  sessionId: string
-  reason: string
-  failure: SubmissionRejectionFact
-  fence: number
-  acquisitionGeneration: string
-  observedAt: number
-}
+export type {
+  StructuredAgentSessionEndedEvent,
+  StructuredAgentSessionLifecycleEvent,
+  StructuredAgentSessionOptionsReportedEvent,
+  StructuredAgentSessionRetiringEvent
+} from './structured-agent-session-lifecycle-events'
 
 export type StructuredAgentSessionProviderChildPhase = 'starting' | 'ready'
 
@@ -297,10 +248,8 @@ export type StructuredAgentSessionAdapter = AdapterControls & {
   /** Undefined preserves the client catalog when the provider reports none. */
   readCommands?(sessionId: string): AgentSessionSlashCommand[] | undefined
   refreshCommands?(sessionId: string): Promise<void>
-  requiresRestartForOptions?(
-    sessionId: string,
-    options: Readonly<Record<string, string>> | undefined
-  ): boolean
+  /** A Skill/MCP selection the running child was not started with. */
+  requiresRestartForOptions?(sessionId: string, options: AgentSessionOptionValues): boolean
   atRestCommands?: StructuredAgentSessionAtRestCommands
   /** Claim the live callback, build reply, commit journal CAS, then answer; reject unbuildable replies before commit. */
   answerPrompt(input: {

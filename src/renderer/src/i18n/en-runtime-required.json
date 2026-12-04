@@ -3743,12 +3743,6 @@
       "tfc425a57": "Multipass VM Recipes"
     }
   },
-  "projectViews": {
-    "error": {
-      "tooLargeCount_one": "This view has {{count}} item — too large to render in Orca. Narrow the view's filter on GitHub.",
-      "tooLargeCount_other": "This view has {{count}} items — too large to render in Orca. Narrow the view's filter on GitHub."
-    }
-  },
   "projectMap": {
     "group": {
       "title_one": "{{count}} delegated chat"
@@ -3761,6 +3755,12 @@
     },
     "search": {
       "messagesElsewhere_one": "{{count}} more chat matches off this map"
+    }
+  },
+  "projectViews": {
+    "error": {
+      "tooLargeCount_one": "This view has {{count}} item — too large to render in Orca. Narrow the view's filter on GitHub.",
+      "tooLargeCount_other": "This view has {{count}} items — too large to render in Orca. Narrow the view's filter on GitHub."
     }
   },
   "resourceManager": {

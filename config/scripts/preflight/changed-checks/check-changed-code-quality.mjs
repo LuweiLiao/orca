@@ -8,6 +8,7 @@ import { scanAstGrep } from '../../static-analysis/structural-scan/ast-grep-scan
 import { resolvePullRequestDiffBase } from '../../git/pr-diff-base/git-pull-request-diff-base.mjs'
 import { resolveOxlintInvocation } from '../../tool-invocation/oxlint-cli-invocation.mjs'
 import { createExistingTypeAssertionMatcher } from '../../static-analysis/type-assertion-budget/existing-type-assertions.mjs'
+import { chunkForCommandLine } from './command-line-file-batches.mjs'
 import {
   JS_PLUGINS_CONFIG,
   JS_PLUGIN_DISABLE_PATTERN,
@@ -539,20 +540,7 @@ function isSuppressedDiagnostic(diagnostic, root) {
   return files?.has(normalizedDiagnosticPath(root, diagnostic.filename)) ?? false
 }
 
-// Windows caps a command line near 32K characters; a large diff's paths must go in batches.
-const OXLINT_SCAN_BATCH_SIZE = 150
-
 function runOxlintScan(root, scan, files) {
-  const diagnostics = []
-  for (let start = 0; start < files.length; start += OXLINT_SCAN_BATCH_SIZE) {
-    diagnostics.push(
-      ...runOxlintScanBatch(root, scan, files.slice(start, start + OXLINT_SCAN_BATCH_SIZE))
-    )
-  }
-  return diagnostics
-}
-
-function runOxlintScanBatch(root, scan, files) {
   const { command, prefixArgs } = resolveOxlintInvocation(root)
   const result = spawnSync(command, [...prefixArgs, ...scan.args, '--format', 'json', ...files], {
     cwd: root,
@@ -609,21 +597,24 @@ export function main(
   const existingAssertionMatcher = createExistingTypeAssertionMatcher(baseSources)
 
   let failures = 0
+  const batches = chunkForCommandLine(files)
   for (const scan of OXLINT_SCANS) {
-    const diagnostics = runOxlintScan(root, scan, files).filter(
-      (diagnostic) =>
-        !isSuppressedDiagnostic(diagnostic, root) &&
-        !isCastingDirectiveUnusedWarning(diagnostic, root) &&
-        !isUnloadedPluginDirectiveUnusedWarning(diagnostic, root, scan.label) &&
-        diagnosticTouchesAddedLines(
-          diagnostic,
-          rangesByFile,
-          root,
-          baseBlocks,
-          movedCodeMatcher,
-          existingAssertionMatcher
-        )
-    )
+    const diagnostics = batches
+      .flatMap((batch) => runOxlintScan(root, scan, batch))
+      .filter(
+        (diagnostic) =>
+          !isSuppressedDiagnostic(diagnostic, root) &&
+          !isCastingDirectiveUnusedWarning(diagnostic, root) &&
+          !isUnloadedPluginDirectiveUnusedWarning(diagnostic, root, scan.label) &&
+          diagnosticTouchesAddedLines(
+            diagnostic,
+            rangesByFile,
+            root,
+            baseBlocks,
+            movedCodeMatcher,
+            existingAssertionMatcher
+          )
+      )
     for (const diagnostic of diagnostics) {
       printDiagnostic(diagnostic, root)
     }

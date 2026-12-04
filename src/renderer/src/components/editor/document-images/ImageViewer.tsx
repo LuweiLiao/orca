@@ -40,9 +40,8 @@ type ImageViewerProps = {
   scrollCacheKey?: string | null
   /** A writable tab's id; only then can a PDF's form fields be filled in and saved. */
   editFileId?: string | null
+  /** The editor pane this viewer fills; its tab drives a PDF's SyncTeX navigation and review notes. */
   focusPane?: ViewerFocusPane | null
-  /** The editor tab a PDF belongs to, for SyncTeX navigation and review notes. */
-  editorFileId?: string
 }
 
 export default function ImageViewer({
@@ -56,8 +55,7 @@ export default function ImageViewer({
   preferenceKey,
   scrollCacheKey = null,
   editFileId = null,
-  focusPane = null,
-  editorFileId
+  focusPane = null
 }: ImageViewerProps): JSX.Element {
   const t = useTranslate()
   const [loaded, setLoaded] = useState<{ key: string | null; size: PanZoomSize } | null>(null)
@@ -121,7 +119,7 @@ export default function ImageViewer({
           scrollCacheKey={scrollCacheKey}
           editFileId={editFileId}
           focusPane={focusPane}
-          editorFileId={editorFileId}
+          editorFileId={focusPane?.file.id}
         />
       </Suspense>
     )
