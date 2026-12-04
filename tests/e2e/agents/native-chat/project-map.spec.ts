@@ -8,9 +8,9 @@ import { waitForActiveWorktree, waitForSessionReady } from '../../desktop/render
 import { startHiddenRendererFrameCapture } from '../../desktop/electron-fixtures/hidden-renderer-frame-capture'
 import { RuntimeClient } from '../../../../src/cli/runtime/client'
 import {
-  structuredAgentSessionPaneKey,
+  chatPaneKey,
   structuredAgentSessionTabId
-} from '../../../../src/shared/agent-session/view/structured-agent-session-projection'
+} from '../../../../src/shared/agent-session/view/chat-pane-address'
 
 function sessionClient(userDataDir: string, sessionId: string): RuntimeClient {
   const previousCaller = process.env.ORCA_AGENT_SESSION_ID
@@ -26,8 +26,7 @@ function sessionClient(userDataDir: string, sessionId: string): RuntimeClient {
   }
 }
 
-const paneKeyOf = (sessionId: string): string =>
-  structuredAgentSessionPaneKey(structuredAgentSessionTabId(sessionId), sessionId)
+const paneKeyOf = (sessionId: string): string => chatPaneKey(sessionId)
 
 test('maps derived worktrees and delegated chats, and opens a chat beside its node', async ({
   orcaPage: page,
@@ -35,6 +34,7 @@ test('maps derived worktrees and delegated chats, and opens a chat beside its no
   claudeStub
 }, testInfo) => {
   test.skip(!SUPPORTED, 'the Claude stub wrapper is POSIX-only')
+  // Why: the map waits on several real chat starts and their delegation flights.
   test.setTimeout(240_000)
   await waitForSessionReady(page)
   const stopCapture = await startHiddenRendererFrameCapture(page)
@@ -322,6 +322,7 @@ test('maps derived worktrees and delegated chats, and opens a chat beside its no
         )
       )
       .toBe('completed')
+    // ast-grep-ignore: test-no-real-time-wait -- proves no flight is drawn, which only elapsed time can show.
     await page.waitForTimeout(1_500)
     expect(await flights()).toHaveLength(3)
     await expect(map.locator('[data-project-flow-particle]')).toHaveCount(0)
@@ -351,6 +352,7 @@ test('maps derived worktrees and delegated chats, and opens a chat beside its no
     await expect.poll(async () => (await flights()).length, { timeout: 15_000 }).toBe(4)
     // Let the host's own follow-up updates after that report finish, so nothing else tells the
     // window about the next task.
+    // ast-grep-ignore: test-no-real-time-wait -- host follow-ups have no signal to wait on.
     await page.waitForTimeout(3_000)
     const dispatchAgain = async (target: StartedWorker) => {
       const task = await client.call<{ task: { id: string } }>('orchestration.taskCreate', {

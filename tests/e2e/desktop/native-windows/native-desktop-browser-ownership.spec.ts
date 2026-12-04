@@ -19,6 +19,7 @@ test('shared native guests keep independent viewport identity and deliver links 
   orcaPage,
   registerPostElectronShutdownCleanup
 }, testInfo) => {
+  // Why: each test launches Electron and opens a second native window before it can act.
   test.setTimeout(180_000)
   const server = await startBrowserSplitPageServer()
   registerPostElectronShutdownCleanup(server.close)

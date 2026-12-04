@@ -12,8 +12,16 @@ import {
   serveInstallRefusalMessage
 } from '../lifecycle/serve-supervisor-install-park'
 import { UpdaterPackageRecovery } from '../linux-package/updater-package-recovery'
+import { linuxPackageNeedsManualInstall } from '../linux-package/linux-package-manual-install'
+import type { getLinuxPackageType } from '../linux-package/linux-update-package-type'
 
 export abstract class UpdaterMacInstallPreflight extends UpdaterPackageRecovery {
+  protected linuxPackageNeedsManualInstall(
+    packageType: ReturnType<typeof getLinuxPackageType>
+  ): boolean {
+    return linuxPackageNeedsManualInstall(packageType, this.updateInstallMode, this.currentStatus)
+  }
+
   protected async preflightMacInstall(pendingVersion: string): Promise<boolean> {
     if (process.platform !== 'darwin') {
       return true
