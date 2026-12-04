@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { AgentStateDot } from '@/components/agent/status/AgentStateDot'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { writeConversationReferenceDrag } from '@/lib/conversation-reference-drag'
 import { dashboardCardDisplayState } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
@@ -74,6 +74,7 @@ export function ProjectMapGroupTray({
   onOpenMember: (paneKey: string) => void
   onExpand: () => void
 }): React.JSX.Element {
+  const t = useTranslate()
   const [position] = useState(() => placeProjectMapWindow(anchor, SIZE, viewport, avoid))
   const [filter, setFilter] = useState<Filter>('all')
   const [query, setQuery] = useState('')
@@ -87,17 +88,17 @@ export function ProjectMapGroupTray({
   const filters: { id: Filter; label: string }[] = [
     {
       id: 'all',
-      label: translate('projectMap.group.filterAll', 'All {{count}}', { count: rows.length })
+      label: t('projectMap.group.filterAll', 'All {{count}}', { count: rows.length })
     },
     {
       id: 'waiting',
-      label: translate('projectMap.group.filterWaiting', 'Needs you {{count}}', {
+      label: t('projectMap.group.filterWaiting', 'Needs you {{count}}', {
         count: group.counts.waiting
       })
     },
     {
       id: 'working',
-      label: translate('projectMap.group.filterWorking', 'Working {{count}}', {
+      label: t('projectMap.group.filterWorking', 'Working {{count}}', {
         count: group.counts.working
       })
     }
@@ -122,7 +123,7 @@ export function ProjectMapGroupTray({
   return (
     <section
       role="dialog"
-      aria-label={translate('projectMap.group.trayLabel', 'Chats {{name}} delegated', {
+      aria-label={t('projectMap.group.trayLabel', 'Chats {{name}} delegated', {
         name: parentTitle
       })}
       data-project-map-window=""
@@ -145,7 +146,7 @@ export function ProjectMapGroupTray({
         <Layers aria-hidden className="project-map-node-glyph size-4 shrink-0" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[13px] leading-[18px] font-semibold">
-            {translate('projectMap.group.title', '{{count}} delegated chats', {
+            {t('projectMap.group.title', '{{count}} delegated chats', {
               count: group.childPaneKeys.length
             })}
           </span>
@@ -157,8 +158,8 @@ export function ProjectMapGroupTray({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label={translate('projectMap.group.expand', 'Show them on the map')}
-          title={translate('projectMap.group.expand', 'Show them on the map')}
+          aria-label={t('projectMap.group.expand', 'Show them on the map')}
+          title={t('projectMap.group.expand', 'Show them on the map')}
           onClick={onExpand}
         >
           <ListTree className="size-3.5" />
@@ -167,7 +168,7 @@ export function ProjectMapGroupTray({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label={translate('projectMap.window.close', 'Close')}
+          aria-label={t('projectMap.window.close', 'Close')}
           onClick={onClose}
         >
           <XIcon className="size-3.5" />
@@ -177,8 +178,8 @@ export function ProjectMapGroupTray({
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder={translate('projectMap.group.search', 'Filter by title')}
-          aria-label={translate('projectMap.group.search', 'Filter by title')}
+          placeholder={t('projectMap.group.search', 'Filter by title')}
+          aria-label={t('projectMap.group.search', 'Filter by title')}
         />
         <div role="radiogroup" className="flex gap-1">
           {filters.map((option) => (
@@ -222,7 +223,7 @@ export function ProjectMapGroupTray({
                 <AgentTypeIcon agentType={agent.card.agentType} size={12} />
                 <span className="min-w-0 flex-1 truncate">{projectMapAgentTitle(agent.card)}</span>
                 <span className="shrink-0 text-[11px] text-muted-foreground">
-                  {projectMapStateLabel(state)}
+                  {projectMapStateLabel(state, t)}
                 </span>
               </button>
             </li>
@@ -230,7 +231,7 @@ export function ProjectMapGroupTray({
         })}
         {shown.length === 0 ? (
           <li className="px-3 py-4 text-center text-[12px] text-muted-foreground">
-            {translate('projectMap.group.empty', 'No chats match.')}
+            {t('projectMap.group.empty', 'No chats match.')}
           </li>
         ) : null}
       </ul>

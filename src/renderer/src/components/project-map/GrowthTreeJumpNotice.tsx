@@ -1,12 +1,13 @@
 import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type { GrowthTreeJumpNotice as Notice } from './use-growth-tree-jump'
 
 type Props = { notice: Notice; onUnhide: () => void; onDismiss: () => void }
 
 /** Why a jump from the growth tree did not land on the node; it never fails silently. */
 export function GrowthTreeJumpNotice({ notice, onUnhide, onDismiss }: Props): React.JSX.Element {
+  const t = useTranslate()
   return (
     <div
       role="status"
@@ -15,19 +16,19 @@ export function GrowthTreeJumpNotice({ notice, onUnhide, onDismiss }: Props): Re
     >
       <span>
         {notice.kind === 'hidden'
-          ? translate('growthTree.jump.hidden', 'This conversation is hidden in the blueprint.')
-          : translate('growthTree.jump.missing', 'This conversation is not on the blueprint.')}
+          ? t('growthTree.jump.hidden', 'This conversation is hidden in the blueprint.')
+          : t('growthTree.jump.missing', 'This conversation is not on the blueprint.')}
       </span>
       {notice.kind === 'hidden' ? (
         <Button type="button" size="xs" variant="outline" onClick={onUnhide}>
-          {translate('growthTree.jump.unhide', 'Show it')}
+          {t('growthTree.jump.unhide', 'Show it')}
         </Button>
       ) : null}
       <Button
         type="button"
         variant="ghost"
         size="icon-xs"
-        aria-label={translate('growthTree.jump.dismiss', 'Dismiss')}
+        aria-label={t('growthTree.jump.dismiss', 'Dismiss')}
         onClick={onDismiss}
       >
         <X className="size-3.5" />

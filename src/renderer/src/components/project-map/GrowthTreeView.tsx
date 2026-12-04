@@ -1,6 +1,14 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import { Network } from 'lucide-react'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { GrowthTreeDock } from './GrowthTreeDock'
 import { GrowthTreeReplayBar } from './GrowthTreeReplayBar'
 import { GrowthTreeToolbar } from './GrowthTreeToolbar'
@@ -60,6 +68,7 @@ export function GrowthTreeView({
   bus,
   renderOverlay
 }: Props): React.JSX.Element {
+  const t = useTranslate()
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set())
   const [filter, setFilter] = useState(GROWTH_EMPTY_FILTER)
   const [cursor, setCursor] = useState<string | null>(null)
@@ -178,11 +187,15 @@ export function GrowthTreeView({
   })
 
   // A selection made elsewhere (the blueprint, a pin) is brought into view.
-  useEffect(() => {
-    if (selected && layout.rows.has(selected)) {
-      setPendingReveal(selected)
+  const revealSelection = useEffectEvent((id: string) => {
+    if (layout.rows.has(id)) {
+      setPendingReveal(id)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  })
+  useEffect(() => {
+    if (selected) {
+      revealSelection(selected)
+    }
   }, [selected])
 
   const windowStart = growthWindowStart(filter.window, tree.now)
@@ -229,7 +242,7 @@ export function GrowthTreeView({
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="flex max-w-80 flex-col items-center gap-2 text-center text-sm text-muted-foreground">
                 <Network aria-hidden className="size-6" />
-                {translate(
+                {t(
                   'growthTree.empty',
                   'Conversations appear here once a project has run an agent.'
                 )}

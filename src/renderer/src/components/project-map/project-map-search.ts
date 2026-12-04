@@ -1,6 +1,7 @@
 import { dashboardCardDisplayState } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
 import type { ProjectMapGraph } from './project-map-graph'
 import { projectMapAgentTitle, projectMapStateLabel } from './project-map-labels'
+import type { Translate } from '../../i18n/use-translate'
 
 export type ProjectMapSearchHit = {
   /** The node to show: a workspace's id or a chat's pane key. */
@@ -19,7 +20,8 @@ type Candidate = ProjectMapSearchHit & { fields: string[] }
 
 function candidates(
   graph: ProjectMapGraph,
-  branchOf: (worktreeId: string) => string | null
+  branchOf: (worktreeId: string) => string | null,
+  t?: Translate
 ): Candidate[] {
   const workspaces = [...graph.workspaces.values()].map<Candidate>((workspace) => {
     const branch = branchOf(workspace.worktreeId)
@@ -46,7 +48,7 @@ function candidates(
         card.task,
         card.worktreeName,
         branchOf(card.worktreeId) ?? '',
-        agent.history ? '' : projectMapStateLabel(dashboardCardDisplayState(card))
+        agent.history ? '' : projectMapStateLabel(dashboardCardDisplayState(card), t)
       ]
     }
   })
@@ -57,14 +59,15 @@ function candidates(
 export function searchProjectMap(
   graph: ProjectMapGraph,
   query: string,
-  branchOf: (worktreeId: string) => string | null
+  branchOf: (worktreeId: string) => string | null,
+  t?: Translate
 ): ProjectMapSearchHit[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   if (words.length === 0) {
     return []
   }
   const ranked: { hit: ProjectMapSearchHit; rank: number }[] = []
-  for (const { fields, ...hit } of candidates(graph, branchOf)) {
+  for (const { fields, ...hit } of candidates(graph, branchOf, t)) {
     const haystack = fields.map((field) => field.toLowerCase())
     if (!words.every((word) => haystack.some((field) => field.includes(word)))) {
       continue
