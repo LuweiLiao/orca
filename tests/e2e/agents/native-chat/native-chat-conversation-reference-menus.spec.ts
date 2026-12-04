@@ -6,9 +6,13 @@ import { expect } from '@stablyai/playwright-test'
 import {
   ensureTerminalVisible,
   waitForActiveWorktree,
-  waitForSessionReady
+  waitForSessionReady,
+  waitForStartupWorktreeRefresh
 } from '../../desktop/renderer-probes/store'
-import { waitForActivePaneHookDescriptor } from '../../terminal/input/terminal-active-pane'
+import {
+  discoverActivePtyId,
+  waitForActivePaneHookDescriptor
+} from '../../terminal/input/terminal-active-pane'
 import { waitForActiveTerminalManager } from '../../terminal/layout/terminal-pane-operations'
 import { claudeTranscriptLines } from '../session-fixtures/native-chat-transcript-fixture'
 
@@ -19,6 +23,7 @@ test('real sidebar and history menus insert readable references without sending 
   // Why: the history panel scans saved sessions before a reference can be made.
   test.setTimeout(180_000)
   await waitForSessionReady(orcaPage)
+  await waitForStartupWorktreeRefresh(orcaPage)
   await electronApp.evaluate(({ BrowserWindow }) => {
     for (const window of BrowserWindow.getAllWindows()) {
       window.setSize(1440, 960)
@@ -27,6 +32,7 @@ test('real sidebar and history menus insert readable references without sending 
   await waitForActiveWorktree(orcaPage)
   await ensureTerminalVisible(orcaPage)
   await waitForActiveTerminalManager(orcaPage, 30_000)
+  await discoverActivePtyId(orcaPage)
   const descriptor = await waitForActivePaneHookDescriptor(orcaPage)
   const [tabId] = descriptor.paneKey.split(':')
   const home = await electronApp.evaluate(({ app }) => app.getPath('home'))
@@ -46,8 +52,18 @@ test('real sidebar and history menus insert readable references without sending 
       if (!store) {
         throw new Error('Store unavailable')
       }
-      await store.getState().updateSettingsOrThrow({ uiLanguage: 'en', theme: 'dark' })
-      store.setState({ sidebarOpen: true, agentActivityDisplayMode: 'compact' })
+      await store.getState().updateSettingsOrThrow({
+        uiLanguage: 'en',
+        theme: 'dark',
+        compactWorktreeCards: false
+      })
+      store.setState((state) => ({
+        sidebarOpen: true,
+        agentActivityDisplayMode: 'compact',
+        worktreeCardProperties: [
+          ...new Set([...state.worktreeCardProperties, 'inline-agents' as const])
+        ]
+      }))
       const state = store.getState()
       state.setAgentStatus(
         paneKey,
@@ -92,9 +108,14 @@ test('real sidebar and history menus insert readable references without sending 
   const initialTabs = await orcaPage.evaluate(
     () => Object.values(window.__store?.getState().unifiedTabsByWorktree ?? {}).flat().length
   )
-  const sidebarRow = orcaPage.locator('.compact-agent-row').filter({ hasText: sourceTitle }).first()
+  const activeCard = orcaPage.locator('[data-worktree-card-active]')
+  const sidebarRow = activeCard.locator('.compact-agent-row').filter({ hasText: sourceTitle })
+  const expandAgents = activeCard.locator(
+    '.compact-agent-summary-button[aria-expanded="false"], [data-worktree-agent-mark-stack][aria-expanded="false"]'
+  )
+  await expect(sidebarRow.or(expandAgents).first()).toBeVisible()
   if (!(await sidebarRow.isVisible())) {
-    await orcaPage.locator('.compact-agent-summary-button[aria-expanded="false"]').first().click()
+    await expandAgents.click()
   }
   await sidebarRow.click({ button: 'right' })
   await expect(
