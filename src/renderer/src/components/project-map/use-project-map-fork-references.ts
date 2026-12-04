@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { readConversationReferenceDrag } from '@/lib/conversation-reference-drag'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import {
@@ -19,6 +19,7 @@ export function useProjectMapForkReferences(
   hostId: ExecutionHostId | null | undefined,
   onError: (message: string | null) => void
 ) {
+  const t = useTranslate()
   const [references, setReferences] = useState<ConversationReference[]>([])
   const [dropping, setDropping] = useState(false)
   const target = structuredAgentSessionTargetForHost(hostId)
@@ -34,7 +35,7 @@ export function useProjectMapForkReferences(
     const environment = target?.kind === 'environment' ? target.environmentId : undefined
     if (environment && dropped.executionHostId !== toRuntimeExecutionHostId(environment)) {
       onError(
-        translate(
+        t(
           'components.native-chat.conversationReference.differentHost',
           'This agent cannot reach the conversation on its source host. Open the chat on that host to reference it.'
         )

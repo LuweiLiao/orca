@@ -1,5 +1,5 @@
 import { Quote } from 'lucide-react'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type { ProjectMapNodeReferences } from './project-map-node-references'
 
 /** How many conversations its messages referenced; the folded ones draw only while selected. */
@@ -8,12 +8,13 @@ export function ProjectMapReferenceCount({
 }: {
   references: ProjectMapNodeReferences
 }): React.JSX.Element {
+  const t = useTranslate()
   const label = [
-    translate('projectMap.node.referenceCount', 'Referenced {{count}} conversations', {
+    t('projectMap.node.referenceCount', 'Referenced {{count}} conversations', {
       count: references.count
     }),
     references.folded > 0
-      ? translate(
+      ? t(
           'projectMap.node.referenceFolded',
           '{{count}} of them are elsewhere or to the right; select to see them',
           { count: references.folded }

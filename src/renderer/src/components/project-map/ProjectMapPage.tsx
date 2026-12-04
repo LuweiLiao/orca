@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore
+} from 'react'
 import {
   projectMapClosedChats,
   subscribeToProjectMapClosedChats
@@ -15,7 +23,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { useLiveDashboardSnapshot } from '@/components/dashboard/snapshot/useLiveDashboardSnapshot'
 import { revealDashboardAgent } from '@/components/dashboard/navigation/reveal-dashboard-agent'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
@@ -49,12 +57,15 @@ import './project-map.css'
 const ALL_PROJECTS = '__all__'
 
 export default function ProjectMapPage(): React.JSX.Element {
+  const t = useTranslate()
   const snapshot = useLiveDashboardSnapshot()
   const activeRepoId = useAppStore((s) => s.activeRepoId)
   const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
+  // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the map draws every chat in the fleet, so it needs every entry.
   const orchestration = useAppStore((s) => s.runtimeAgentOrchestrationByPaneKey)
   useProjectFlowDispatchSignals(orchestration, appFlowSignalBus)
   const sessions = useMemo(() => projectMapChatSessions(orchestration), [orchestration])
+  // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the map draws every chat in the fleet, so it needs every entry.
   const tabsByWorktree = useAppStore((s) => s.unifiedTabsByWorktree)
   const chats = useMemo(
     () => projectMapChatsByPaneKey(snapshot.cards, tabsByWorktree, sessions),
@@ -145,18 +156,20 @@ export default function ProjectMapPage(): React.JSX.Element {
     [contentHeight, contentWidth]
   )
   const viewport = useProjectMapViewport(contentSize)
-  const { fit } = viewport
+  const { fit, attachViewport } = viewport
   const viewportReady = viewport.size.width > 0
   // Fit once per project; later status refreshes keep the user's pan and zoom.
   const fittedProject = useRef<string | null>(null)
+  const fitUnlessJumping = useEffectEvent(() => {
+    if (!growthJump.pending && !growthJump.locate) {
+      fit()
+    }
+  })
   useEffect(() => {
     if (viewportReady && projectId && !growing && fittedProject.current !== projectId) {
       fittedProject.current = projectId
-      if (!growthJump.pending && !growthJump.locate) {
-        fit()
-      }
+      fitUnlessJumping()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [growing, projectId, viewportReady])
 
   const openAgent = useCallback((agent: ProjectMapAgent) => {
@@ -214,7 +227,7 @@ export default function ProjectMapPage(): React.JSX.Element {
         style={{ paddingRight: 'max(1.25rem, var(--window-controls-width, 0px))' }}
       >
         <h1 className="truncate text-base leading-8 font-semibold">
-          {translate('projectMap.title', 'Project Map')}
+          {t('projectMap.title', 'Project Map')}
         </h1>
         <ToggleGroup
           type="single"
@@ -227,15 +240,15 @@ export default function ProjectMapPage(): React.JSX.Element {
           }}
           variant="segmented"
           size="xs"
-          aria-label={translate('growthTree.view.label', 'Map view')}
+          aria-label={t('growthTree.view.label', 'Map view')}
         >
           <ToggleGroupItem value="blueprint">
             <Network />
-            {translate('growthTree.view.blueprint', 'Blueprint')}
+            {t('growthTree.view.blueprint', 'Blueprint')}
           </ToggleGroupItem>
           <ToggleGroupItem value="growth">
             <GitBranch />
-            {translate('growthTree.view.growth', 'Growth tree')}
+            {t('growthTree.view.growth', 'Growth tree')}
           </ToggleGroupItem>
         </ToggleGroup>
         {projects.length > 0 ? (
@@ -246,14 +259,14 @@ export default function ProjectMapPage(): React.JSX.Element {
             <SelectTrigger
               size="sm"
               className="min-w-36"
-              aria-label={translate('projectMap.project', 'Project')}
+              aria-label={t('projectMap.project', 'Project')}
             >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {growing ? (
                 <SelectItem value={ALL_PROJECTS}>
-                  {translate('growthTree.allProjects', 'All projects')}
+                  {t('growthTree.allProjects', 'All projects')}
                 </SelectItem>
               ) : null}
               {projects.map((candidate) => (
@@ -266,7 +279,7 @@ export default function ProjectMapPage(): React.JSX.Element {
         ) : null}
         {project && !growing ? (
           <span className="truncate text-xs text-muted-foreground tabular-nums">
-            {translate('projectMap.stats', '{{workspaces}} workspaces · {{agents}} conversations', {
+            {t('projectMap.stats', '{{workspaces}} workspaces · {{agents}} conversations', {
               workspaces: project.workspaceCount,
               agents: project.agentCount
             })}
@@ -278,7 +291,7 @@ export default function ProjectMapPage(): React.JSX.Element {
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label={translate('projectMap.search.open', 'Search the map')}
+            aria-label={t('projectMap.search.open', 'Search the map')}
             aria-pressed={searchOpen}
             onClick={() => setSearchOpen((open) => !open)}
           >
@@ -288,7 +301,7 @@ export default function ProjectMapPage(): React.JSX.Element {
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label={translate('projectMap.zoomOut', 'Zoom out')}
+            aria-label={t('projectMap.zoomOut', 'Zoom out')}
             onClick={() => viewport.zoomBy(1 / 1.2)}
           >
             <Minus className="size-3.5" />
@@ -300,7 +313,7 @@ export default function ProjectMapPage(): React.JSX.Element {
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label={translate('projectMap.zoomIn', 'Zoom in')}
+            aria-label={t('projectMap.zoomIn', 'Zoom in')}
             onClick={() => viewport.zoomBy(1.2)}
           >
             <Plus className="size-3.5" />
@@ -309,7 +322,7 @@ export default function ProjectMapPage(): React.JSX.Element {
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label={translate('projectMap.fit', 'Fit to view')}
+            aria-label={t('projectMap.fit', 'Fit to view')}
             onClick={fit}
           >
             <Scan className="size-3.5" />
@@ -367,15 +380,12 @@ export default function ProjectMapPage(): React.JSX.Element {
         />
       ) : (
         <div
-          ref={viewport.viewportRef}
+          ref={attachViewport}
           className="project-map-viewport flex min-h-0 flex-1 items-center justify-center"
         >
           <div className="flex max-w-80 flex-col items-center gap-2 text-center text-sm text-muted-foreground">
             <Network aria-hidden className="size-6" />
-            {translate(
-              'projectMap.empty',
-              'Add a project to see its workspaces and conversations here.'
-            )}
+            {t('projectMap.empty', 'Add a project to see its workspaces and conversations here.')}
           </div>
         </div>
       )}

@@ -39,9 +39,7 @@ export function useProjectMapLocate({ layout, viewport, shownAs, select }: Locat
       select(shown)
       setMatch((current) => ({ id: shown, flash: (current?.flash ?? 0) + 1 }))
     },
-    // shownAs is rebuilt every render and reads only layout and the collapsed view.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [centerOn, layout, select]
+    [centerOn, layout, select, shownAs]
   )
   return { locate, match }
 }
