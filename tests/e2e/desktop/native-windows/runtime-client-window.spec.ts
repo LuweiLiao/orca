@@ -74,6 +74,7 @@ test('four complete native windows keep terminals and workspace selections after
   electronApp,
   orcaPage
 }, testInfo) => {
+  // Why: each test launches Electron and opens a second native window before it can act.
   test.setTimeout(240_000)
   const ids = await orcaPage.evaluate(() => {
     const state = window.__store?.getState()
@@ -123,6 +124,7 @@ test('four complete native windows keep terminals and workspace selections after
 test('restores only open native windows with their own selections and bounds', async ({
   testRepoPath
 }, testInfo) => {
+  // Why: each test launches Electron and opens a second native window before it can act.
   test.setTimeout(300_000)
   const session = createRestartSession(testInfo)
   let activeApp: ElectronApplication | null = null
@@ -224,6 +226,7 @@ test('keeps a browser page usable in a surviving native window', async ({
   electronApp,
   orcaPage
 }, testInfo) => {
+  // Why: each test launches Electron and opens a second native window before it can act.
   test.setTimeout(180_000)
   const target = await orcaPage.evaluate(() => {
     const state = window.__store?.getState()

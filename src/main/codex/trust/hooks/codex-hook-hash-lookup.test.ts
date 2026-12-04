@@ -11,7 +11,7 @@ import {
   startCodexHookHashLookup
 } from './codex-hook-hash-lookup'
 import { getCodexHookTrustMemoPath, memoizeCodexHookAnswer } from './codex-hook-trust-memo'
-import { fingerprintCodexSync } from './codex-hook-trust-derivation'
+import { fingerprintCodexSync } from './codex-binary-version'
 import { buildCodexHookCommand } from '../../hooks/definitions/codex-hook-command-form'
 import { getManagedScriptPath } from '../../hooks/definitions/codex-hook-definition'
 
