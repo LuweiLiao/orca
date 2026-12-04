@@ -40,8 +40,11 @@ import {
   createBotUsageLimitHoldChecker,
   type BotUsageLimitHoldHost
 } from './workspace-cleanup-bot-usage-limit'
+import { installRealWorkerThreadChildProcesses } from '../../worker-thread-child-process/worker-thread-child-process-real.test-fixtures'
 import { collectWorkspaceCleanupWorkspaces } from './workspace-cleanup-run-evidence'
 import { decideWorkspaceCleanups } from './workspace-cleanup-removal-step'
+
+installRealWorkerThreadChildProcesses()
 
 const NOW = 1_800_000_000_000
 const OLD_ACTIVITY = NOW - WORKSPACE_CLEANUP_RULE_GRACE_MS - 60_000
@@ -100,7 +103,13 @@ function createFeatureWorktree(branch: string): {
     badgeColor: '#000',
     addedAt: 0
   }
-  return { repo, worktreePath, worktreeId: `${repo.id}::${worktreePath}`, headOid }
+  const gitWorktreePath = git(worktreePath, ['rev-parse', '--show-toplevel'])
+  return {
+    repo,
+    worktreePath: gitWorktreePath,
+    worktreeId: `${repo.id}::${gitWorktreePath}`,
+    headOid
+  }
 }
 
 function makePR(overrides: Partial<PRInfo> = {}): PRInfo {
