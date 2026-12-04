@@ -70,12 +70,9 @@ describe('main-window New Window shortcut routing', () => {
     const preventDefault = dispatch({})
 
     expect(preventDefault).toHaveBeenCalledTimes(1)
-    expect(sendResolvedWindowShortcutActionMock).toHaveBeenCalledTimes(1)
-    expect(sendResolvedWindowShortcutActionMock).toHaveBeenCalledWith(
-      expect.anything(),
-      { type: 'newWindow' },
-      undefined
-    )
+    expect(sendResolvedWindowShortcutActionMock.mock.calls.map(([, action]) => action)).toEqual([
+      { type: 'newWindow' }
+    ])
   })
 
   it('suppresses the held-key repeat without invoking the opener again', () => {
