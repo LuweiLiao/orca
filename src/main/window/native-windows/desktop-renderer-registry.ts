@@ -3,15 +3,23 @@ import type { WebContents } from 'electron'
 const renderers = new Map<number, WebContents>()
 const rendererIds = new WeakMap<WebContents, number>()
 const windowIds = new WeakMap<WebContents, string>()
+const windowVisibility = new WeakMap<WebContents, () => boolean>()
 let focusedRenderer: (() => WebContents | null) | null = null
 
 export function setDesktopRendererFocusResolver(resolve: (() => WebContents | null) | null): void {
   focusedRenderer = resolve
 }
 
-export function registerDesktopRenderer(renderer: WebContents, windowId?: string): void {
+export function registerDesktopRenderer(
+  renderer: WebContents,
+  windowId?: string,
+  isVisible?: () => boolean
+): void {
   if (windowId) {
     windowIds.set(renderer, windowId)
+  }
+  if (isVisible) {
+    windowVisibility.set(renderer, isVisible)
   }
   if (rendererIds.has(renderer)) {
     return
@@ -28,6 +36,7 @@ export function unregisterDesktopRenderer(renderer: WebContents): void {
   }
   rendererIds.delete(renderer)
   windowIds.delete(renderer)
+  windowVisibility.delete(renderer)
 }
 
 export function desktopWindowId(renderer?: WebContents): string | null {
@@ -76,4 +85,8 @@ export function preferredDesktopRenderer(excludedId?: number): WebContents | nul
 
 export function hasDesktopRenderers(): boolean {
   return renderers.size > 0
+}
+
+export function hasVisibleDesktopRenderer(): boolean {
+  return listDesktopRenderers().some((renderer) => windowVisibility.get(renderer)?.() === true)
 }

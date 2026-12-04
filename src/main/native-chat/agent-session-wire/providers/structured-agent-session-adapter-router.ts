@@ -42,7 +42,7 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
     if (this.allAdaptersClosed) {
       throw new Error('structured session adapter router is closed')
     }
-    const registration = this.requireAgent(input.identity)
+    const registration = this.requireAgent(input.identity.agent)
     return acquireSessionRoute(input, registration, this.routes, () => this.allAdaptersClosed)
   }
 
@@ -259,7 +259,7 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
   }
 
   generateText: NonNullable<Adapter['generateText']> = (input) => {
-    const { adapter } = this.requireAgent(input)
+    const { adapter } = this.requireAgent(input.agent)
     if (!adapter.generateText) {
       return Promise.reject(new Error(`${input.agent} cannot run an independent text task`))
     }
@@ -267,7 +267,7 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
   }
 
   copyConversation: NonNullable<Adapter['copyConversation']> = (input) => {
-    const { adapter } = this.requireAgent(input.identity)
+    const { adapter } = this.requireAgent(input.identity.agent)
     if (!adapter.copyConversation) {
       return Promise.reject(new Error(`${input.identity.agent} cannot copy a conversation`))
     }
@@ -368,12 +368,10 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
     return route?.state === 'live' ? route.registration.adapter : null
   }
 
-  private requireAgent(
-    identity: Pick<AgentSessionJournalIdentity, 'agent'>
-  ): StructuredAgentRegistration {
-    const registration = this.agents.registration(identity.agent)
+  private requireAgent(agent: AgentSessionJournalIdentity['agent']): StructuredAgentRegistration {
+    const registration = this.agents.registration(agent)
     if (!registration) {
-      throw new Error(`structured sessions do not support ${identity.agent}`)
+      throw new Error(`structured sessions do not support ${agent}`)
     }
     return registration
   }
