@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode, type RefObject } from 'react'
+import { useRefElement } from '@/lib/use-ref-element'
 import { useTranslation } from 'react-i18next'
 import { MessageSquare, Pencil, RotateCw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -32,6 +33,7 @@ export function useNativeChatAnnotationReview({
   messageListRef?: RefObject<NativeChatAnnotationNavigation | null>
 }) {
   useTranslation()
+  const portalRoot = useRefElement(rootRef)
   const review = useNativeChatAnnotations(scopeKey)
   const editor = review.editor
   const highlightNotes = useMemo(
@@ -110,7 +112,7 @@ export function useNativeChatAnnotationReview({
                 </Button>
               </PopoverTrigger>
               <PopoverContent
-                portalContainer={rootRef.current}
+                portalContainer={portalRoot}
                 aria-label={copy.title}
                 role="region"
                 align="start"
