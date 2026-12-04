@@ -265,7 +265,10 @@ test('conversation annotations preserve quotes, highlight passages and collect e
   await expect(root.getByRole('status')).toContainText('Annotations could not be saved')
   await orcaPage.screenshot({ path: testInfo.outputPath('annotations-migration-refused.png') })
   await orcaPage.evaluate(() => {
-    const restore: unknown = Reflect.get(window, '__restoreAnnotationMigrationStorage')
+    const restore =
+      '__restoreAnnotationMigrationStorage' in window
+        ? window.__restoreAnnotationMigrationStorage
+        : undefined
     if (typeof restore !== 'function') {
       throw new Error('Storage restore unavailable')
     }

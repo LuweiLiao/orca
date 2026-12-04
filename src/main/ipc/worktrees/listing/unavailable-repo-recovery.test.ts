@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { mkdir, mkdtemp, readdir, realpath, rename, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, realpath, rename, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -176,8 +176,13 @@ it('re-lists the repo and resyncs Files when a missing drive appears', async () 
     })
     expect(await filesWatch?.(request, { worktreePath: racePath })).toBe('deferred')
     await rename(raceOffline, racePath)
-    await rename(drive, mountDirectory)
-    await rename(offline, drive)
+    if (process.platform === 'win32') {
+      // A live directory watch holds the mount point open on Windows.
+      await cp(offline, drive, { recursive: true })
+    } else {
+      await rename(drive, mountDirectory)
+      await rename(offline, drive)
+    }
     await vi.waitFor(
       () => {
         expect(sender.send).toHaveBeenCalledWith('worktrees:changed', { repoId: repo.id })
@@ -195,8 +200,11 @@ it('re-lists the repo and resyncs Files when a missing drive appears', async () 
     expect(await list()).toMatchObject({
       authoritative: true,
       worktrees: expect.arrayContaining([
-        expect.objectContaining({ path: repoPath }),
-        expect.objectContaining({ path: linkedPath, branch: 'refs/heads/task' })
+        expect.objectContaining({ path: repoPath.replaceAll('\\', '/') }),
+        expect.objectContaining({
+          path: linkedPath.replaceAll('\\', '/'),
+          branch: 'refs/heads/task'
+        })
       ])
     })
     expect(await readdir(repoPath)).toContain('README.md')
