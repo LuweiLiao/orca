@@ -185,7 +185,8 @@ export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
       this.currentStatus.state === 'available' &&
       this.activeUpdateSource === 'release' &&
       !this.isPinnedBuildActive &&
-      !isExternallyManagedLinuxInstall()
+      // The offer already carries the package-manager verdict; no second probe on this path.
+      !this.currentStatus.externallyManaged
     )
   }
 
