@@ -3,7 +3,7 @@ import { hasAutomaticInstallBlockingWork } from '../../../../updater/lifecycle/a
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import {
   createBoundRun,
   createRuntime,
@@ -76,9 +76,17 @@ describe('orchestration mailbox crash recovery', () => {
   it('does not replay Enter when Enter was accepted before settlement', async () => {
     vi.useFakeTimers()
     const directory = mkdtempSync(join(tmpdir(), 'orca-mailbox-enter-crash-'))
-    temporaryDirectories.push(directory)
     const dbPath = join(directory, 'orchestration.db')
     const firstDb = new OrchestrationDb(dbPath)
+    let enterAccepted = false
+    let restartedDb: OrchestrationDb | undefined
+    onTestFinished(() => {
+      if (!enterAccepted) {
+        firstDb.close()
+      }
+      restartedDb?.close()
+      rmSync(directory, { recursive: true, force: true })
+    })
     const first = await createRuntime(firstDb)
     const run = createBoundRun(firstDb, 'Enter crash Run')
     const message = insertDirectRunMessage(firstDb, run.id, 'Visible before Enter crash')
@@ -88,6 +96,7 @@ describe('orchestration mailbox crash recovery', () => {
       recordWrite(ptyId, data)
       if (data === '\r') {
         firstDb.close()
+        enterAccepted = true
       }
       return true
     })
@@ -99,11 +108,11 @@ describe('orchestration mailbox crash recovery', () => {
     })
 
     await driveToLiveIdle(first.runtime)
-    await vi.advanceTimersByTimeAsync(500)
     expect(pointerCount(first.write)).toBe(1)
+    await vi.waitFor(() => expect(enterAccepted).toBe(true), { timeout: 3_000 })
     expect(first.write.mock.calls.filter(([, payload]) => payload === '\r')).toHaveLength(1)
 
-    const restartedDb = new OrchestrationDb(dbPath)
+    restartedDb = new OrchestrationDb(dbPath)
     expect(restartedDb.getMessageById(message.id)).toMatchObject({
       read: 0,
       delivered_at: null,
@@ -117,6 +126,5 @@ describe('orchestration mailbox crash recovery', () => {
     expect(pointerCount(restarted.write)).toBe(0)
     expect(restarted.write.mock.calls.filter(([, payload]) => payload === '\r')).toHaveLength(0)
     expect(checked.messages).toEqual([expect.objectContaining({ id: message.id })])
-    restartedDb.close()
   })
 })
