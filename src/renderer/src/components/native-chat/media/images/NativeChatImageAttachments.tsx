@@ -33,6 +33,7 @@ import {
   TRANSCRIPT_IMAGE_ACCESS,
   transcriptImageIdentity,
   transcriptImageLocalRawSrc,
+  transcriptImageSource,
   useTranscriptImageSrc,
   type ImageRef
 } from './transcript-image-source'
@@ -126,7 +127,7 @@ function galleryAttachment(
   runtimeContext: RuntimeFileOperationArgs | null | undefined,
   loadedRemoteUrls: ReadonlySet<string>
 ): NativeChatGalleryImage | null {
-  const source = block.url?.trim() || block.path
+  const source = transcriptImageSource(block, runtimeContext)
   const label = nativeChatImageLabel(block)
   if (!source) {
     return null
@@ -153,7 +154,7 @@ function galleryAttachment(
         source: {
           kind: 'local',
           rawSrc,
-          filePath: block.path ?? source,
+          filePath: source,
           connectionId: runtimeContext.connectionId,
           runtimeContext,
           access: TRANSCRIPT_IMAGE_ACCESS
