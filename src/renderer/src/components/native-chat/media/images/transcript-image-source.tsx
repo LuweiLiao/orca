@@ -20,7 +20,7 @@ export function renderableImageSource(source: string | undefined): boolean {
 }
 
 /** A relative path names a file in the chat's working directory, the same one its viewer reads. */
-function transcriptImageSource(
+export function transcriptImageSource(
   block: ImageRef,
   runtimeContext: RuntimeFileOperationArgs | null | undefined
 ): string | undefined {

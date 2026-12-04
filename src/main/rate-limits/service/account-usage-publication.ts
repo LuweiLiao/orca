@@ -1,4 +1,4 @@
-import { BrowserWindow } from 'electron'
+import type { BrowserWindow } from 'electron'
 import {
   accountUsageUpdateKey,
   setAccountUsageUpdate,
@@ -6,7 +6,8 @@ import {
 } from '../../../shared/agent-usage/rate-limits/rate-limit-usage-updates'
 import {
   broadcastDesktopRendererEvent,
-  listDesktopRenderers
+  hasDesktopRenderers,
+  hasVisibleDesktopRenderer
 } from '../../window/native-windows/desktop-renderer-registry'
 
 function isVisibleWindow(window: BrowserWindow | null): boolean {
@@ -86,7 +87,7 @@ export class AccountUsagePublication {
         // One failing listener must not interrupt delivery.
       }
     }
-    if ((window && !window.isDestroyed()) || listDesktopRenderers().length > 0) {
+    if ((window && !window.isDestroyed()) || hasDesktopRenderers()) {
       for (const update of updates) {
         setAccountUsageUpdate(this.desktop, update)
       }
@@ -95,13 +96,7 @@ export class AccountUsagePublication {
   }
 
   flushDesktop(window: BrowserWindow | null): void {
-    if (
-      this.desktop.size &&
-      (isVisibleWindow(window) ||
-        listDesktopRenderers().some((renderer) =>
-          isVisibleWindow(BrowserWindow.fromWebContents(renderer))
-        ))
-    ) {
+    if (this.desktop.size && (isVisibleWindow(window) || hasVisibleDesktopRenderer())) {
       const updates = [...this.desktop.values()]
       this.clearDesktop()
       if (

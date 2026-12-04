@@ -389,7 +389,10 @@ export function nativeChatMessagesShareTranscriptRow(
 export const NATIVE_CHAT_TURN_LIFECYCLE_STATES = ['working', 'completed', 'interrupted'] as const
 export type NativeChatTurnLifecycleState = (typeof NATIVE_CHAT_TURN_LIFECYCLE_STATES)[number]
 
-export const NATIVE_CHAT_INTERRUPTED_STATUS_TEXT = 'Conversation interrupted'
+export {
+  NATIVE_CHAT_INTERRUPTED_STATUS_TEXT,
+  isInterruptedStatusMessage
+} from './native-chat-interrupted-status'
 
 /** Replay-safe provider completion/interruption evidence recovered from transcripts, unlike assistant prose. */
 export type NativeChatTurnLifecycle = {
@@ -429,16 +432,6 @@ export function isToolCallBlock(block: NativeChatBlock): block is NativeChatTool
 
 export function isToolResultBlock(block: NativeChatBlock): block is NativeChatToolResultBlock {
   return block.type === 'tool-result'
-}
-
-/** Provider-authored Claude interruptedMessageId/Codex turn_aborted rows abandon in-flight tool calls without results. */
-export function isInterruptedStatusMessage(message: NativeChatMessage): boolean {
-  return (
-    message.role === 'system' &&
-    message.blocks.some(
-      (block) => block.type === 'text' && block.text === NATIVE_CHAT_INTERRUPTED_STATUS_TEXT
-    )
-  )
 }
 
 export function isImageRefBlock(block: NativeChatBlock): block is NativeChatImageRefBlock {

@@ -142,7 +142,7 @@ export function useNativeChatTextDelegation(args: {
     }
   }, [draftScopeKey, signature])
 
-  const [owner] = useState(() => ({}))
+  const [owner] = useState(() => Symbol())
   const cards = resolution.kind === 'ready' ? resolution.cards : null
   useEffect(() => {
     if (!cards) {

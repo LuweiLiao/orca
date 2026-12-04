@@ -24,10 +24,15 @@ async function destinationPage(
     if (typeof ref === 'number') {
       return ref + 1
     }
-    const num: unknown = typeof ref === 'object' && ref !== null ? Reflect.get(ref, 'num') : null
-    const gen: unknown = typeof ref === 'object' && ref !== null ? Reflect.get(ref, 'gen') : null
-    if (typeof num === 'number' && typeof gen === 'number') {
-      return (await doc.getPageIndex({ num, gen })) + 1
+    if (
+      ref !== null &&
+      typeof ref === 'object' &&
+      'num' in ref &&
+      typeof ref.num === 'number' &&
+      'gen' in ref &&
+      typeof ref.gen === 'number'
+    ) {
+      return (await doc.getPageIndex({ num: ref.num, gen: ref.gen })) + 1
     }
   } catch {
     // A broken destination only loses its "current section" mark.
@@ -44,13 +49,13 @@ function readOutlineNodes(value: unknown): PdfOutlineNode[] {
     if (typeof item !== 'object' || item === null) {
       return []
     }
-    const title: unknown = Reflect.get(item, 'title')
-    const dest: unknown = Reflect.get(item, 'dest')
+    const title = 'title' in item ? item.title : undefined
+    const dest = 'dest' in item ? item.dest : undefined
     return [
       {
         title: typeof title === 'string' ? title : '',
         dest: typeof dest === 'string' || Array.isArray(dest) ? dest : null,
-        items: readOutlineNodes(Reflect.get(item, 'items'))
+        items: readOutlineNodes('items' in item ? item.items : undefined)
       }
     ]
   })
