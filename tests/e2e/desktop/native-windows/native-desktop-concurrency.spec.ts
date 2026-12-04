@@ -13,6 +13,7 @@ test('an unsaved rename and reorder survive a peer saving to the same workspace 
   electronApp,
   orcaPage
 }) => {
+  // Why: each test launches Electron and opens a second native window before it can act.
   test.setTimeout(180_000)
   const workspace = await orcaPage.evaluate(() => {
     const state = window.__store?.getState()
@@ -203,6 +204,7 @@ test('the same saved browser page stays registered in both native windows throug
   orcaPage,
   registerPostElectronShutdownCleanup
 }, testInfo) => {
+  // Why: each test launches Electron and opens a second native window before it can act.
   test.setTimeout(180_000)
   const server = await startBrowserSplitPageServer()
   registerPostElectronShutdownCleanup(server.close)

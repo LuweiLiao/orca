@@ -17,10 +17,9 @@ import {
 } from './dashboard-card-context'
 import {
   collectActiveDashboardWorkspaces,
-  dashboardCardMapWorkspaceMetadata,
+  dashboardMapWorkspace,
   type ActiveDashboardWorkspace
 } from './dashboard-snapshot-workspaces'
-import { boundedLabel } from './dashboard-card-labels'
 import { buildDashboardSnapshotCard } from './dashboard-snapshot-card'
 import { replaceDashboardCards } from './dashboard-card-changes'
 import { buildDashboardSnapshotFilterOptions } from './dashboard-snapshot-filter-options'
@@ -143,26 +142,7 @@ export function buildDashboardSnapshot(
         ? resolveDashboardCardContext(state, repo, worktree, t)
         : undefined
     if (!previous && workspaces && workspaces.length < DASHBOARD_MAX_MAP_WORKSPACES) {
-      const hostMetadata = dashboardCardMapWorkspaceMetadata(
-        workspace,
-        null,
-        undefined,
-        clientHost.platform
-      )
-      workspaces.push({
-        repoId: workspace.projectId,
-        worktreeId,
-        repoName: boundedLabel(workspace.projectName),
-        worktreeName: boundedLabel(worktree.displayName),
-        ...(worktree.parentWorktreeId ? { parentWorktreeId: worktree.parentWorktreeId } : {}),
-        ...(worktree.createdAt ? { createdAt: worktree.createdAt } : {}),
-        ...hostMetadata,
-        workspaceStatusId: context?.workspaceStatus.id,
-        workspaceStatusLabel: context?.workspaceStatus.label,
-        workspaceStatusColor: context?.workspaceStatus.color,
-        hasReview: context?.hasReview,
-        review: context?.review
-      })
+      workspaces.push(dashboardMapWorkspace(workspace, context, clientHost.platform))
     }
 
     for (const row of rows) {
