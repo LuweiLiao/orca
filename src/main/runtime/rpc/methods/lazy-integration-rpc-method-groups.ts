@@ -78,6 +78,23 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
   ),
   prefixRpcMethodGroup(['skills.'], async () => (await import('./skills/skills')).SKILL_METHODS),
   prefixRpcMethodGroup(
+    ['conversation.'],
+    async () => (await import('./history/conversation')).CONVERSATION_METHODS
+  ),
+  prefixRpcMethodGroup(
+    [],
+    async () =>
+      (await import('./structured-sessions/attachments/structured-agent-session-images'))
+        .STRUCTURED_AGENT_SESSION_IMAGE_METHODS,
+    {
+      exactNames: [
+        'agentSession.showImage',
+        'agentSession.imageStatus',
+        'agentSession.imageRendered'
+      ]
+    }
+  ),
+  prefixRpcMethodGroup(
     ['projectFlow.'],
     async () => (await import('./project-flow-history')).PROJECT_FLOW_HISTORY_METHODS
   ),

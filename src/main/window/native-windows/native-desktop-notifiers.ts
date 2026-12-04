@@ -81,8 +81,9 @@ function routingTabId(method: string, args: unknown[]): string | null {
 }
 
 function invoke(notifier: RuntimeNotifier, method: string, args: unknown[]): unknown {
-  const notify: unknown = Reflect.get(notifier, method)
-  return typeof notify === 'function' ? Reflect.apply(notify, notifier, args) : undefined
+  const methods: Record<string, unknown> = notifier
+  const notify = methods[method]
+  return typeof notify === 'function' ? notify.apply(notifier, args) : undefined
 }
 
 // Why: these report success/failure as a boolean return, mirroring a dropped renderer send
@@ -127,10 +128,11 @@ export function registerNativeDesktopNotifier(
       runtime.setNotifier(null)
       return
     }
+    const methods: Record<PropertyKey, unknown> = target
     runtime.setNotifier(
       new Proxy(target, {
         get: (_target, method) => {
-          const callback: unknown = Reflect.get(target, method)
+          const callback = methods[method]
           if (typeof callback !== 'function' || typeof method !== 'string') {
             return callback
           }

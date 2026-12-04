@@ -20,7 +20,7 @@ vi.mock('electron', () => ({
 }))
 vi.mock('../../browser/guest-lifecycle/manager/browser-manager', () => ({
   browserManager: {
-    getGuestWebContentsId: () => null,
+    getGuestWebContentsIdForRenderer: () => null,
     getAuthorizedGuest: () => null,
     getWorkspaceIdForPage: () => null,
     getWorktreeIdForTab: () => null,

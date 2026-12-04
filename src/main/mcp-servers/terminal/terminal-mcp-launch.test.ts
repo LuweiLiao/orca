@@ -125,6 +125,23 @@ const launch = (agent: TuiAgent, command: string): TerminalMcpLaunchInput => ({
   codexHome: null
 })
 
+function commandTokens(command: string | undefined): string[] {
+  const parsed = tokenizeStartupCommand(command ?? '', 'posix')
+  if (!parsed.ok) {
+    throw new Error('Expected a valid POSIX startup command')
+  }
+  return parsed.tokens
+}
+
+function mcpLaunchFile(command: string | undefined): string {
+  const prefix = '--mcp-config='
+  const flag = commandTokens(command).find((token) => token.startsWith(prefix))
+  if (!flag) {
+    throw new Error('Expected a configured MCP launch file')
+  }
+  return flag.slice(prefix.length)
+}
+
 describe('the host list in an agent terminal', () => {
   it('gives an Agent Teams lead the config after its claude-teams subcommand, which forwards it to claude', async () => {
     const hostFolder = await hostList()
@@ -184,14 +201,13 @@ describe('the host list in an agent terminal', () => {
     const input = launch('claude', 'claude --foo')
     const { command } = await withTerminalMcpServers(input, { relay, hostFolder })
 
-    const file = /--mcp-config=([^' ]+)/.exec(command ?? '')?.[1]
-    expect(file).toBeDefined()
+    const file = mcpLaunchFile(command)
     expect(command).not.toContain(TOKEN)
     expect(command).not.toContain('hunter2')
     if (process.platform !== 'win32') {
-      expect(statSync(file!).mode & 0o777).toBe(0o600)
+      expect(statSync(file).mode & 0o777).toBe(0o600)
     }
-    const config = readFileSync(file!, 'utf8')
+    const config = readFileSync(file, 'utf8')
     expect(config).not.toContain(TOKEN)
     expect(config).not.toContain('hunter2')
     expect(JSON.parse(config).mcpServers).toEqual({
@@ -243,8 +259,7 @@ describe('the host list in an agent terminal', () => {
     ])
     const input = launch('claude', 'claude')
     const { command } = await withTerminalMcpServers(input, { relay, hostFolder: folder })
-    const file = /--mcp-config=([^' ]+)/.exec(command ?? '')?.[1]
-    const config = readFileSync(file!, 'utf8')
+    const config = readFileSync(mcpLaunchFile(command), 'utf8')
     expect(JSON.parse(config).mcpServers).toEqual({
       pg: {
         type: 'http',
@@ -365,7 +380,14 @@ describe('the host list in an agent terminal', () => {
     const hostFolder = await hostList()
     const input = launch('claude', "cd '/work/sub dir' && claude --resume sess-1")
     const { command, pane } = await withTerminalMcpServers(input, { relay, hostFolder })
-    expect(command).toMatch(/^cd '\/work\/sub dir' && claude '--mcp-config=[^']+' --resume sess-1$/)
+    const prefix = "cd '/work/sub dir' && "
+    expect(command?.startsWith(prefix)).toBe(true)
+    expect(commandTokens(command?.slice(prefix.length))).toEqual([
+      'claude',
+      expect.stringMatching(/^--mcp-config=.+\.json$/),
+      '--resume',
+      'sess-1'
+    ])
     expect(pane?.fingerprint).toEqual(expect.any(String))
     expect(pane?.launchFile).toMatch(/^claude-[0-9a-f]+\.json$/)
   })

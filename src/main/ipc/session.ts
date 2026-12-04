@@ -239,7 +239,14 @@ export function registerSessionHandlers(store: Store, runtime: OrcaRuntimeServic
   ipcMain.handle(
     'session:patch',
     (event, args: WorkspaceSessionPatch, hostId?: string | null, view?: unknown) => {
-      patchWindowSession(() => args, hostId, undefined, null, parseWindowViewRecord(view), event?.sender)
+      patchWindowSession(
+        () => args,
+        hostId,
+        undefined,
+        null,
+        parseWindowViewRecord(view),
+        event?.sender
+      )
     }
   )
 
@@ -265,10 +272,7 @@ export function registerSessionHandlers(store: Store, runtime: OrcaRuntimeServic
         return result
       }
       // Normalization, fences and main's sleep records can store something else, saved or not.
-      const differ = storedDifferently(
-        desktopWindowSession(store, event?.sender, hostId),
-        args
-      )
+      const differ = storedDifferently(desktopWindowSession(store, event?.sender, hostId), args)
       // View facts main did not keep go again too: their layout fields never reach the comparison above.
       const normalizedEntries: Record<string, string[]> = { ...differ.entries }
       for (const [field, keys] of Object.entries(unkept ?? {})) {
