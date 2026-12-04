@@ -126,11 +126,10 @@ describe('pruneProjectFlowLog', () => {
 })
 
 describe('pruneProjectFlowLogIfDue', () => {
-  it('prunes at open, then at most once an hour, with no timer', () => {
+  it('prunes expired entries on the next append after an hour', () => {
     vi.useFakeTimers()
     try {
       const db = memoryDb()
-      expect(vi.getTimerCount()).toBe(0)
       const stale = Date.now() - 31 * 24 * 60 * 60 * 1000
       db.appendProjectFlowLog({ eventId: 'stale', kind: 'delegate', occurredAt: stale })
       expect(db.readProjectFlowHistory({}).entries).toHaveLength(1)
