@@ -365,6 +365,9 @@ export function NativeChatMessageList({
     onRevealDiff: navigation.revealDiff
   })
 
+  const olderHistoryRow = showOlderHistory ? (
+    <NativeChatOlderHistoryRow olderHistory={olderHistory} loadingEarlier={paging} />
+  ) : null
   return (
     <NativeChatBotHomeScope kickoff={botHome} isVisible={isVisible}>
       <NativeChatPullRequestChangeContext.Provider value={openedPullRequests.latestChangeKey}>
@@ -396,14 +399,7 @@ export function NativeChatMessageList({
             railListEnabled={isVisible}
             newRowsMarked={newRows.marker !== undefined}
             inSheet={scope.inSheet}
-            olderHistory={
-              showOlderHistory ? (
-                <NativeChatOlderHistoryRow
-                  olderHistory={olderHistory}
-                  loadingEarlier={paging}
-                />
-              ) : null
-            }
+            olderHistory={olderHistoryRow}
           >
             <NativeChatTranscriptColumn
               ref={measureContent}

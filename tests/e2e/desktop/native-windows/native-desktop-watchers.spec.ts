@@ -35,6 +35,7 @@ test('a surviving native window observes external git init for a folder project'
   orcaPage,
   registerPostElectronShutdownCleanup
 }, testInfo) => {
+  // Why: each test launches Electron and opens a second native window before it can act.
   test.setTimeout(120_000)
   await orcaPage.evaluate(() => {
     void window.__store?.getState().updateSettings({ uiLanguage: 'en' })
@@ -89,6 +90,7 @@ test('a surviving native window receives external worktree and git metadata chan
   seededRepoPath,
   registerPostElectronShutdownCleanup
 }) => {
+  // Why: each test launches Electron and opens a second native window before it can act.
   test.setTimeout(120_000)
   const parent = realpathSync(mkdtempSync(join(tmpdir(), 'orca-native-external-')))
   const external = join(parent, 'worktree')

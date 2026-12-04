@@ -540,7 +540,11 @@ export function main(
     const groups = scan.args.includes('--type-aware')
       ? typeAwareScanGroups(root, files)
       : [{ files, env: process.env }]
-    const found = groups.flatMap((group) => runOxlintScan(root, scan, group.files, root, group.env))
+    const found = groups.flatMap((group) =>
+      chunkForCommandLine(group.files).flatMap((batch) =>
+        runOxlintScan(root, scan, batch, root, group.env)
+      )
+    )
     const diagnostics = found.filter(
       (diagnostic) =>
         !isSuppressedDiagnostic(diagnostic, root) &&

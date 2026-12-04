@@ -19,8 +19,6 @@ import { CODEX_VERSION_SCRATCH_PREFIX, pairProbeRuntime } from './codex-binary-v
 import { normalizeCodexHookTrustLookupKey as normalizeHookTrustKeyForLookup } from '../identity/codex-trust-identity'
 import { upsertProjectTrustContent as upsertProjectTrustLevelInContent } from '../toml/config-toml-project-trust'
 
-export { fingerprintCodex, fingerprintCodexSync, probeCodexVersion } from './codex-binary-version'
-
 /** Absent: unlisted event; null: listed by pre-0.129 Codex without hook approvals. */
 export type CodexHookHashes = Readonly<Partial<Record<CodexEventLabel, string | null>>>
 
