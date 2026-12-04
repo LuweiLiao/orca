@@ -1,3 +1,4 @@
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import {
   editor as monacoEditor,
   type Uri,
@@ -19,7 +20,7 @@ const PRELOAD_MAX_CHARS = 2_000_000
 const PREVIEW_SWEEP_MS = 60_000
 
 const previewModels = new Set<editor.ITextModel>()
-let sweepTimer: ReturnType<typeof setInterval> | null = null
+let stopSweep: (() => void) | null = null
 
 function sweepPreviews(): void {
   const shown = new Set(monacoEditor.getEditors().map((instance) => instance.getModel()))
@@ -31,9 +32,9 @@ function sweepPreviews(): void {
       }
     }
   }
-  if (previewModels.size === 0 && sweepTimer) {
-    clearInterval(sweepTimer)
-    sweepTimer = null
+  if (previewModels.size === 0 && stopSweep) {
+    stopSweep()
+    stopSweep = null
   }
 }
 
@@ -60,7 +61,10 @@ export async function preloadLocationModels(uris: readonly Uri[]): Promise<void>
           return
         }
         previewModels.add(monacoEditor.createModel(file.content, detectLanguage(uri.fsPath), uri))
-        sweepTimer ??= setInterval(sweepPreviews, PREVIEW_SWEEP_MS)
+        stopSweep ??= installWindowVisibilityInterval({
+          run: sweepPreviews,
+          intervalMs: PREVIEW_SWEEP_MS
+        })
       } catch {
         // An unreadable target just previews empty; jumping to it still opens a tab.
       }
