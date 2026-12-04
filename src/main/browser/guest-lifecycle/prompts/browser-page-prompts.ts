@@ -9,7 +9,6 @@ import type {
   BrowserPagePromptResult,
   BrowserStreamedPagePromptKind
 } from '../../../../shared/browser/prompts/browser-page-prompt'
-import { BROWSER_SITE_PERMISSION_LOCAL_FILES_ORIGIN } from '../../../../shared/browser/site-settings/browser-site-permission'
 import { isBrowserPagePromptQuiet, quietBrowserPagePrompts } from './browser-page-prompt-quiet'
 import {
   closeStreamedBrowserPagePrompt,
@@ -60,24 +59,7 @@ export type BrowserPagePromptOpening = 'prompting' | 'refused' | 'no-window'
 
 const pendingPrompts = new Map<string, PendingPrompt>()
 
-export function browserPagePromptOrigin(rawUrl: string | null): string | null {
-  if (!rawUrl) {
-    return null
-  }
-  try {
-    const { origin } = new URL(rawUrl)
-    return origin === 'null' ? null : origin
-  } catch {
-    return null
-  }
-}
-
-/** Returns null for opaque sites; local files share one permission origin. */
-export function browserSitePermissionOrigin(rawUrl: string | null): string | null {
-  return rawUrl?.startsWith('file:')
-    ? BROWSER_SITE_PERMISSION_LOCAL_FILES_ORIGIN
-    : browserPagePromptOrigin(rawUrl)
-}
+export { browserPagePromptOrigin, browserSitePermissionOrigin } from './browser-page-prompt-origin'
 
 function takePending(requestId: string): PendingPrompt | null {
   const pending = pendingPrompts.get(requestId)
