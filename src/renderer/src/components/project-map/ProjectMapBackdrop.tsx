@@ -1,4 +1,4 @@
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type { ProjectMapLayout } from './project-map-layout'
 
 /** Workspace lanes, the strip for workspaces with nothing in them, and the wires between nodes. */
@@ -11,6 +11,7 @@ export function ProjectMapBackdrop({
   activeWorktreeId: string | null
   selectedShown: string | null
 }): React.JSX.Element {
+  const t = useTranslate()
   return (
     <>
       {layout.lanes.map((lane) => (
@@ -38,7 +39,7 @@ export function ProjectMapBackdrop({
           }}
         >
           <span className="absolute top-1.5 left-3 text-[11px] font-semibold tracking-wide text-muted-foreground">
-            {translate('projectMap.looseGroup', 'No lineage or conversations')}
+            {t('projectMap.looseGroup', 'No lineage or conversations')}
           </span>
         </div>
       ) : null}
