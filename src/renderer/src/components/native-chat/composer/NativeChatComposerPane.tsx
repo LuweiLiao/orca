@@ -32,7 +32,7 @@ import { useNativeChatComposerCommandPicker } from './pickers/use-native-chat-co
 import { useUploadNotices as useUp } from '../attachments/uploads/native-chat-upload-refusal-copy'
 import type * as C from './native-chat-composer-types'
 import { nativeChatComposerTargetKey } from './submit/native-chat-composer-target'
-import { useNativeChatOrchestrationInsert } from '../orchestration-cards/use-native-chat-orchestration-insert'
+import { useNativeChatOrchestrationFieldProps } from '../orchestration-cards/use-native-chat-orchestration-insert'
 
 type ComposerHandle = C.NativeChatComposerHandle
 
@@ -95,7 +95,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       draft
     )
     const { textareaRef } = useNativeChatComposerAppMenuSelection(imeEnterGesture.isComposing)
-    const insertOrchestration = useNativeChatOrchestrationInsert(textareaRef, setCaret)
+    const pane = { terminalTabId, structuredTransport }
+    const orchestration = useNativeChatOrchestrationFieldProps(textareaRef, setCaret, pane)
     const recall = useNativeChatComposerRecall({
       draft,
       source: recallSource,
@@ -412,15 +413,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             contextUsage={contextUsage}
             sessionOptionsPickerRequest={structuredTransport?.optionPickerRequest ?? null}
             harnessSwitch={structuredTransport?.harnessSwitch ?? null}
-            {...{
-              agent,
-              launchPrompt,
-              workspaceFooter,
-              imageAttachments,
-              terminalTabId,
-              structuredTransport
-            }}
-            onInsertOrchestrationInstruction={insertOrchestration}
+            {...{ agent, launchPrompt, workspaceFooter, imageAttachments }}
+            {...orchestration}
             {...fieldOverrides}
           />
         </NativeChatComposerRoomProvider>

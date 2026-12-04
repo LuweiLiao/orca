@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
@@ -49,16 +49,16 @@ describe('codex delete target and routing', () => {
   })
 
   it('finds the home that owns a live or archived rollout and no other', () => {
-    expect(codexHomeContainingFile(['/homes/a', '/homes/b'], `/homes/b/${ROLLOUT}`)).toBe(
-      '/homes/b'
-    )
+    const homeA = resolve('/homes/a')
+    const homeB = resolve('/homes/b')
+    expect(codexHomeContainingFile([homeA, homeB], join(homeB, ROLLOUT))).toBe(homeB)
     expect(
       codexHomeContainingFile(
-        ['/homes/a'],
-        `/homes/a/archived_sessions/rollout-2026-11-18T10-00-00-${THREAD_ID}.jsonl`
+        [homeA],
+        join(homeA, 'archived_sessions', `rollout-2026-11-18T10-00-00-${THREAD_ID}.jsonl`)
       )
-    ).toBe('/homes/a')
-    expect(codexHomeContainingFile(['/homes/a'], '/elsewhere/sessions/x.jsonl')).toBeNull()
+    ).toBe(homeA)
+    expect(codexHomeContainingFile([homeA], resolve('/elsewhere/sessions/x.jsonl'))).toBeNull()
   })
 
   it('maps a WSL rollout into a known distro home and rejects traversal or unknown distros', () => {

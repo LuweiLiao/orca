@@ -1,15 +1,18 @@
 import * as z from 'zod'
+import { lazyZodSchema } from './schema/lazy-zod-schema'
 
 export const ORCHESTRATION_REFERENCE_NODE = 'nativeChatOrchestration'
 
-export const OrchestrationAgentSelectionSchema = z.object({
-  agent: z.string().min(1).max(128),
-  label: z.string().min(1).max(256),
-  count: z.number().int().min(1).max(99),
-  task: z.string(),
-  model: z.object({ id: z.string().min(1), label: z.string() }).optional(),
-  effort: z.string().min(1).optional()
-})
+export const OrchestrationAgentSelectionSchema = lazyZodSchema(() =>
+  z.object({
+    agent: z.string().min(1).max(128),
+    label: z.string().min(1).max(256),
+    count: z.number().int().min(1).max(99),
+    task: z.string(),
+    model: z.object({ id: z.string().min(1), label: z.string() }).optional(),
+    effort: z.string().min(1).optional()
+  })
+)
 
 export type OrchestrationAgentSelection = z.infer<typeof OrchestrationAgentSelectionSchema>
 
