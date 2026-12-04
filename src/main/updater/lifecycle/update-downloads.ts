@@ -139,7 +139,8 @@ export class UpdateDownloads {
       status.current.state === 'available' &&
       feed.source === 'release' &&
       !feed.isPinnedBuild &&
-      !isExternallyManagedLinuxInstall()
+      // The offer already carries the package-manager verdict; no second probe on this path.
+      !status.current.externallyManaged
     )
   }
 

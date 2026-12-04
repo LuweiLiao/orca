@@ -10,6 +10,7 @@ test('a peer closing its clean editor leaves another window draft open and savea
   orcaPage,
   testRepoPath
 }, testInfo) => {
+  // Why: each test launches Electron and opens a second native window before it can act.
   test.setTimeout(180_000)
   await waitForSessionReady(orcaPage)
   await orcaPage.emulateMedia({ reducedMotion: 'reduce' })
@@ -106,6 +107,7 @@ test('an additional native window saves an edited file after the first window cl
   orcaPage,
   testRepoPath
 }, testInfo) => {
+  // Why: each test launches Electron and opens a second native window before it can act.
   test.setTimeout(180_000)
   const known = new Set(electronApp.windows())
   expect(await orcaPage.evaluate(() => window.api.ui.openRuntimeClientWindow())).toEqual({

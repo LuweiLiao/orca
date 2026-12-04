@@ -24,6 +24,7 @@ test('both native windows receive browser profile changes before and after peer 
   electronApp,
   orcaPage
 }) => {
+  // Why: each test launches Electron and opens a second native window before it can act.
   test.setTimeout(180_000)
   const peer = await peerNativeWindow(electronApp, orcaPage)
   const profiles: string[] = []
