@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Input } from '@/components/ui/input'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type { ProjectMapNodeBox } from './project-map-layout'
 
 const TITLE_LEFT = 32
@@ -22,6 +22,7 @@ export function ProjectMapRenameInput({
   onCommit,
   onCancel
 }: Props): React.JSX.Element {
+  const t = useTranslate()
   const resolved = useRef(false)
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -66,7 +67,7 @@ export function ProjectMapRenameInput({
       <Input
         ref={ref}
         defaultValue={title}
-        aria-label={translate('projectMap.rename.label', 'Conversation name')}
+        aria-label={t('projectMap.rename.label', 'Conversation name')}
         density="compact"
         onBlur={() => finish(true)}
         onKeyDown={(event) => {

@@ -10,6 +10,7 @@ import {
   projectMapSearchProjectKey,
   type ProjectMapMessageSearch
 } from './project-map-message-search'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 // Short queries match nearly every message; titles already cover them.
 const MIN_QUERY = 2
@@ -22,7 +23,7 @@ export function useProjectMapMessageSearch(
   graph: ProjectMapGraph,
   query: string
 ): ProjectMapMessageSearch & { searching: boolean; loading: boolean } {
-  const worktrees = useAppStore((s) => s.worktreesByRepo[graph.projectId])
+  const worktrees = useAppStore((s) => selectWorktreesByRepo(s)[graph.projectId])
   const projectKey = useMemo(
     () => projectMapSearchProjectKey(graph.projectId, worktrees ?? []),
     [graph.projectId, worktrees]
