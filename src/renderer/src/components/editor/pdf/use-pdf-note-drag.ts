@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef, useState } from 'react'
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { PDFViewer as PdfJsViewer } from 'pdfjs-dist/web/pdf_viewer.mjs'
 import type { SynctexRect } from './pdf-synctex-parser'
 import {
@@ -38,7 +38,9 @@ export function usePdfNoteDrag({
 }): PdfNoteDrag | null {
   const [drag, setDrag] = useState<PdfNoteDrag | null>(null)
   const callbacks = useRef({ canStart, onStart, onRegion })
-  callbacks.current = { canStart, onStart, onRegion }
+  useLayoutEffect(() => {
+    callbacks.current = { canStart, onStart, onRegion }
+  })
 
   useEffect(() => {
     const container = containerRef.current
