@@ -224,9 +224,10 @@
 /* With the conversation sidebar holding its column, the docks and composer below the transcript
    (and the task list docked inside it) centre in the width it leaves; the Find bar moves clear. */
 @container native-chat (min-width: 48rem) {
+  /* [class] keeps Blink from restyling the whole subtree for the :has(); every dock carries classes. */
   [data-native-chat-root]:has([data-native-chat-sidebar-open='true'])
     > :has([data-native-chat-sidebar-open='true'])
-    ~ *,
+    ~ [class],
   [data-native-chat-sidebar-open='true'] ~ * {
     margin-right: calc(var(--spacing) * 72);
   }
