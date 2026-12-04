@@ -130,7 +130,7 @@ export class NativeDesktopWindowGraphs {
       rendererGeneration: this.epoch
     }
     const grids: NonNullable<RuntimeRendererSyncWindowGraph['terminalGroupGridSizes']> = {}
-    const activeGroups: NonNullable<RuntimeRendererSyncWindowGraph['activeGroupByWorkspace']> = {}
+    const views: NonNullable<RuntimeRendererSyncWindowGraph['viewByWorkspace']> = {}
     for (const entry of this.windows.values()) {
       latest = entry.graph
       for (const tab of entry.graph.tabs) {
@@ -148,7 +148,7 @@ export class NativeDesktopWindowGraphs {
         snapshots.set(key, { ...snapshot, tabs: [...rows.values()] })
       }
       Object.assign(grids, entry.graph.terminalGroupGridSizes)
-      Object.assign(activeGroups, entry.graph.activeGroupByWorkspace)
+      Object.assign(views, entry.graph.viewByWorkspace)
     }
     this.version += 1
     return this.runtime.syncWindowGraph(NATIVE_DESKTOP_GRAPH_ID, {
@@ -157,7 +157,7 @@ export class NativeDesktopWindowGraphs {
       tabs: [...tabs.values()],
       leaves: [...leaves.values()],
       terminalGroupGridSizes: grids,
-      activeGroupByWorkspace: activeGroups,
+      viewByWorkspace: views,
       mobileSessionTabs: [...snapshots.values()].map((snapshot) => ({
         ...snapshot,
         publicationEpoch: this.epoch,
