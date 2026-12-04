@@ -1,3 +1,4 @@
+import { translate } from '@/i18n/i18n'
 import type { LanguageServerId } from '../../../../shared/language-server-types'
 import {
   createLanguageServerConnection,
@@ -83,7 +84,14 @@ export async function startLanguageServerClient(args: {
   const api = window.api?.languageServer
   const started = api ? await api.start({ serverId: args.serverId, rootPath: args.rootPath }) : null
   if (!started) {
-    return { ok: false, reason: 'failed', message: 'Language servers need the desktop app' }
+    return {
+      ok: false,
+      reason: 'failed',
+      message: translate(
+        'auto.lib.languageServer.desktopOnly',
+        'Language servers need the desktop app'
+      )
+    }
   }
   if (!started.ok) {
     return started

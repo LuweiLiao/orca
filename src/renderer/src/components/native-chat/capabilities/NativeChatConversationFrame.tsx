@@ -3,7 +3,7 @@ import { PanelRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
 import type { NativeChatCapabilityControls } from './NativeChatCapabilityList'
 import type { NativeChatMessageRailState } from '../viewport/rail/use-native-chat-message-rail'
@@ -30,8 +30,9 @@ export function NativeChatConversationFrame({
   onReveal: (messageId: string) => void
   children: (sidebarOpen: boolean) => ReactNode
 }): React.JSX.Element {
+  const t = useTranslate()
   const [open, setOpen] = useState(false)
-  const label = translate('components.native-chat.conversationSidebar', 'Skills, MCP and timeline')
+  const label = t('components.native-chat.conversationSidebar', 'Skills, MCP and timeline')
   if (!shown) {
     return <>{children(false)}</>
   }

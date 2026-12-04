@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react'
+import { recomputeOn } from '@/lib/recompute-on'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
 import type { AgentStatusOrchestrationContext } from '../../../../../shared/agent-status/contracts/agent-status-types'
@@ -93,12 +94,15 @@ export function hiddenWorkerTabIds(state: WorkerTabInputs): ReadonlySet<string> 
 export function useHiddenWorkerTabIds(): ReadonlySet<string> {
   const workers = useAppStore(selectWorkerTabIds)
   const version = useSyncExternalStore(subscribeRevealed, readRevealedVersion, readRevealedVersion)
-  return useMemo(() => {
-    void version
-    return workers.size === 0 || revealedWorkerTabIds.size === 0
-      ? workers
-      : new Set([...workers].filter((id) => !revealedWorkerTabIds.has(id)))
-  }, [workers, version])
+  return useMemo(
+    () =>
+      recomputeOn([version], () =>
+        workers.size === 0 || revealedWorkerTabIds.size === 0
+          ? workers
+          : new Set([...workers].filter((id) => !revealedWorkerTabIds.has(id)))
+      ),
+    [workers, version]
+  )
 }
 
 export function resetRevealedWorkerTabsForTests(): void {
