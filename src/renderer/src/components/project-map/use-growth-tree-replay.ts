@@ -21,6 +21,7 @@ import {
   type GrowthReplaySpeed
 } from './growth-tree-replay'
 import type { GrowthTree } from './growth-tree-types'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 function lookupFrom(
   contexts: Readonly<Record<string, AgentStatusOrchestrationContext>>
@@ -32,9 +33,9 @@ function lookupFrom(
     paneOfDispatch: (dispatchId) => contextOf(dispatchId)?.[0] ?? null,
     coordinatorPaneOfDispatch: (dispatchId) => contextOf(dispatchId)?.[1].parentPaneKey ?? null,
     workspaceOfPullRequest: (repoId, prNumber) =>
-      useAppStore
-        .getState()
-        .worktreesByRepo[repoId]?.find((worktree) => worktree.linkedPR === prNumber)?.id ?? null,
+      selectWorktreesByRepo(useAppStore.getState())[repoId]?.find(
+        (worktree) => worktree.linkedPR === prNumber
+      )?.id ?? null,
     parentWorkspaceOf: (workspaceId) =>
       useAppStore.getState().worktreeLineageById[workspaceId]?.parentWorktreeId ?? null
   }
@@ -48,6 +49,7 @@ type Options = { tree: GrowthTree; enabled: boolean; bus: FlowSignalBus }
  */
 export function useGrowthTreeReplay({ tree, enabled, bus }: Options) {
   const environments = useAppStore((s) => s.runtimeEnvironments)
+  // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- replay places every recorded dispatch, across the whole fleet.
   const contexts = useAppStore((s) => s.runtimeAgentOrchestrationByPaneKey)
   const reducedMotion = usePrefersReducedMotion()
   const [timeline, setTimeline] = useState<ProjectFlowTimeline | null>(null)

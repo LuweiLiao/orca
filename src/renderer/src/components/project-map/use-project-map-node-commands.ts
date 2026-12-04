@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
 import { forgetProjectMapClosedChat } from '@/lib/project-map-closed-by-map'
 import { hideProjectMapKeys, showProjectMapKeys } from '@/lib/project-map-hidden'
@@ -26,6 +26,7 @@ export type ProjectMapNodeCommands = {
 /** Close, hide and remove, each with the confirmation and the undo it owes. */
 export function useProjectMapNodeCommands(graph: ProjectMapGraph): ProjectMapNodeCommands {
   const confirm = useConfirmationDialog()
+  const t = useTranslate()
   return useMemo(
     () => ({
       close: async (agent) => {
@@ -34,18 +35,18 @@ export function useProjectMapNodeCommands(graph: ProjectMapGraph): ProjectMapNod
         if (
           kind &&
           !(await confirm({
-            title: translate('projectMap.close.title', 'Close "{{title}}"?', { title }),
+            title: t('projectMap.close.title', 'Close "{{title}}"?', { title }),
             description:
               kind === 'terminal'
-                ? translate(
+                ? t(
                     'projectMap.close.terminalDescription',
                     'This ends the agent running in the terminal. It cannot be reopened.'
                   )
-                : translate(
+                : t(
                     'projectMap.close.runningDescription',
                     'The conversation is still running. Closing it stops the work in progress; you can reopen it from the map.'
                   ),
-            confirmLabel: translate('projectMap.close.confirm', 'Close'),
+            confirmLabel: t('projectMap.close.confirm', 'Close'),
             confirmVariant: 'destructive'
           }))
         ) {
@@ -55,7 +56,7 @@ export function useProjectMapNodeCommands(graph: ProjectMapGraph): ProjectMapNod
         if (closed?.reopen) {
           pushProjectMapUndoWithToast(
             { label: title, undo: closed.reopen },
-            translate('projectMap.close.done', 'Closed "{{title}}"', { title })
+            t('projectMap.close.done', 'Closed "{{title}}"', { title })
           )
         }
       },
@@ -64,7 +65,7 @@ export function useProjectMapNodeCommands(graph: ProjectMapGraph): ProjectMapNod
         hideProjectMapKeys(keys)
         pushProjectMapUndoWithToast(
           { label: projectMapAgentTitle(agent.card), undo: () => showProjectMapKeys(keys) },
-          translate('projectMap.hide.done', 'Hidden from the map')
+          t('projectMap.hide.done', 'Hidden from the map')
         )
       },
       showHidden: () => showProjectMapKeys(graph.hiddenKeys ?? []),
@@ -77,7 +78,7 @@ export function useProjectMapNodeCommands(graph: ProjectMapGraph): ProjectMapNod
         }
       }
     }),
-    [confirm, graph]
+    [confirm, graph, t]
   )
 }
 
