@@ -34,7 +34,8 @@ export function useProjectMapOpenWindows(
   const [windows, setWindows] = useState<readonly ProjectMapOpenWindow[]>([])
   const nextZ = useRef(1)
   const raise = useCallback((id: string) => {
-    const z = nextZ.current++
+    const z = nextZ.current
+    nextZ.current = z + 1
     setWindows((current) => {
       const top = Math.max(0, ...current.map((entry) => entry.z))
       const target = current.find((entry) => entry.id === id)
@@ -47,7 +48,8 @@ export function useProjectMapOpenWindows(
     (id: string) => {
       setSelectedId(id)
       const avoid = openWindowRects(viewport)
-      const z = nextZ.current++
+      const z = nextZ.current
+      nextZ.current = z + 1
       setWindows((current) =>
         current.some((entry) => entry.id === id)
           ? current.map((entry) => (entry.id === id ? { ...entry, z } : entry))

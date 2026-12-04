@@ -21,6 +21,7 @@ import {
 import { useAppStore } from '@/store'
 import { referenceConversationInFocusedChat } from '@/components/native-chat/conversation-reference-insertion'
 import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -174,10 +175,13 @@ export function ProjectMapCanvasMenu({
   rowMoves,
   children
 }: Props): React.JSX.Element {
-  const unifiedTabs = useAppStore((s) => s.unifiedTabsByWorktree)
+  const t = useTranslate()
   const [targetId, setTargetId] = useState<string | null>(null)
   const agent = targetId ? graph.agents.get(targetId) : undefined
   const forkable = useProjectMapForkable(agent)
+  const agentHasTab = useAppStore((s) =>
+    agent ? projectMapAgentHasTab(s.unifiedTabsByWorktree, agent.card) : false
+  )
   const group = targetId ? collapsed.groups.get(targetId) : undefined
   const members = group
     ? group.memberPaneKeys.flatMap((paneKey) => graph.agents.get(paneKey) ?? [])
@@ -239,7 +243,7 @@ export function ProjectMapCanvasMenu({
       >
         {agent ? (
           projectMapAgentActions(agent, {
-            hasTab: projectMapAgentHasTab(unifiedTabs, agent.card),
+            hasTab: agentHasTab,
             hostTooOld: !forkable,
             rowMoves: {
               up: rowMoves.can(agent.card.paneKey, 'up'),
@@ -252,7 +256,7 @@ export function ProjectMapCanvasMenu({
               action={action}
               label={
                 agent.history && action.id === 'open-tab'
-                  ? translate('projectMap.menu.reopen', 'Reopen')
+                  ? t('projectMap.menu.reopen', 'Reopen')
                   : AGENT_LABELS[action.id]()
               }
               Icon={agent.history && action.id === 'open-tab' ? RotateCcw : AGENT_ICONS[action.id]}
@@ -265,7 +269,7 @@ export function ProjectMapCanvasMenu({
             <MenuItem
               key={action.id}
               action={action}
-              label={translate('projectMap.menu.markAllRead', 'Mark all as read')}
+              label={t('projectMap.menu.markAllRead', 'Mark all as read')}
               Icon={BookMarked}
               onSelect={() =>
                 useAppStore.getState().acknowledgeAgents(
@@ -282,11 +286,11 @@ export function ProjectMapCanvasMenu({
           <>
             <ContextMenuItem data-project-map-action="fit" onSelect={onFit}>
               <Scan />
-              {translate('projectMap.fit', 'Fit to view')}
+              {t('projectMap.fit', 'Fit to view')}
             </ContextMenuItem>
             <ContextMenuItem data-project-map-action="search" onSelect={onSearch}>
               <Search />
-              {translate('projectMap.menu.search', 'Search the map')}
+              {t('projectMap.menu.search', 'Search the map')}
               <ContextMenuShortcut>{searchKeys}</ContextMenuShortcut>
             </ContextMenuItem>
             <ContextMenuItem
@@ -295,12 +299,12 @@ export function ProjectMapCanvasMenu({
               onSelect={() => void rowMoves.tidy()}
             >
               <LayoutGrid />
-              {translate('projectMap.menu.tidy', 'Tidy layout')}
+              {t('projectMap.menu.tidy', 'Tidy layout')}
             </ContextMenuItem>
             {hiddenCount > 0 ? (
               <ContextMenuItem data-project-map-action="show-hidden" onSelect={commands.showHidden}>
                 <Eye />
-                {translate('projectMap.menu.showHidden', 'Show hidden ({{count}})', {
+                {t('projectMap.menu.showHidden', 'Show hidden ({{count}})', {
                   count: hiddenCount
                 })}
               </ContextMenuItem>

@@ -7,7 +7,7 @@ import {
   structuredAgentSessionOwnerForTab,
   structuredAgentSessionTargetForHost
 } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { isStructuredTab } from '../../../../shared/agent-session/view/structured-agent-session-tab'
 import { structuredAgentSessionTabId } from '../../../../shared/agent-session/view/structured-agent-session-projection'
 import type { OrchestrationChatSession } from '../../../../shared/agent-status/contracts/agent-status-types'
@@ -99,6 +99,7 @@ export function ProjectMapConversation({
 }
 
 function ProjectMapConversationSummary({ card }: { card: DashboardCard }): React.JSX.Element {
+  const t = useTranslate()
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto px-4 py-3 text-sm scrollbar-sleek">
       {card.lastUserMessage || card.task ? (
@@ -113,8 +114,8 @@ function ProjectMapConversationSummary({ card }: { card: DashboardCard }): React
       ) : null}
       <p className="mt-auto text-xs text-muted-foreground">
         {card.hostKind === 'ssh'
-          ? terminalPreviewUnavailableMessage({ hostKind: card.hostKind })
-          : translate(
+          ? terminalPreviewUnavailableMessage({ hostKind: card.hostKind }, t)
+          : t(
               'projectMap.window.summaryOnly',
               'This conversation is not running here. Open it to load the full history.'
             )}
