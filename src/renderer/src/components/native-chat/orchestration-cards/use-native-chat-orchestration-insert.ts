@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import type { RefObject } from 'react'
 import type { NativeChatComposerInput } from '../composer/editor/native-chat-composer-input'
+import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 import {
   nativeChatOrchestrationAttributes,
   nativeChatOrchestrationSeparator,
@@ -29,4 +30,15 @@ export function useNativeChatOrchestrationInsert(
     },
     [inputRef, setCaret]
   )
+}
+
+/** What the composer field needs to offer assignment cards: where they go and how they are inserted. */
+export function useNativeChatOrchestrationFieldProps(
+  inputRef: RefObject<NativeChatComposerInput | null>,
+  setCaret: (value: number) => void,
+  pane: { terminalTabId: string; structuredTransport?: NativeChatStructuredComposerTransport }
+) {
+  const onInsertOrchestrationInstruction = useNativeChatOrchestrationInsert(inputRef, setCaret)
+  const { terminalTabId, structuredTransport } = pane
+  return { terminalTabId, structuredTransport, onInsertOrchestrationInstruction }
 }

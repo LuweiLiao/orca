@@ -33,7 +33,7 @@ import { useNativeChatComposerSubmit } from './submit/use-native-chat-composer-s
 import { useNativeChatComposerCommandPicker } from './pickers/use-native-chat-composer-command-picker'
 import type * as C from './native-chat-composer-types'
 import { nativeChatComposerTargetKey } from './submit/native-chat-composer-target'
-import { useNativeChatOrchestrationInsert } from '../orchestration-cards/use-native-chat-orchestration-insert'
+import { useNativeChatOrchestrationFieldProps } from '../orchestration-cards/use-native-chat-orchestration-insert'
 
 type ComposerHandle = C.NativeChatComposerHandle
 
@@ -96,7 +96,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       draft
     )
     const { textareaRef } = useNativeChatComposerAppMenuSelection(imeEnterGesture.isComposing)
-    const insertOrchestration = useNativeChatOrchestrationInsert(textareaRef, setCaret)
+    const pane = { terminalTabId, structuredTransport }
+    const orchestration = useNativeChatOrchestrationFieldProps(textareaRef, setCaret, pane)
     const recall = useNativeChatComposerRecall({
       draft,
       source: recallSource,
@@ -413,9 +414,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
             agent={agent}
             launchPrompt={launchPrompt}
             workspaceFooter={workspaceFooter}
-            terminalTabId={terminalTabId}
-            structuredTransport={structuredTransport}
-            onInsertOrchestrationInstruction={insertOrchestration}
+            {...orchestration}
             {...fieldOverrides}
           />
         </NativeChatComposerRoomProvider>

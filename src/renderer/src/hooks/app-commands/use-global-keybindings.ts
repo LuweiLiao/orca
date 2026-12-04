@@ -1,10 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { toast } from 'sonner'
-import { translate } from '@/i18n/i18n'
 import { canShowRightSidebarForView } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import { getSelectedTextForFileSearch } from '../../lib/files/search/file-search-selection'
 import { registerAppCommandDispatcher } from '@/lib/app-commands/app-command-dispatch'
-import { executePluginCommand } from '@/lib/plugins/commands/plugin-command-execution'
+import { runPluginCommandFromKeybinding } from '@/lib/plugins/commands/plugin-command-execution'
 import { runBuiltInOrReplacement } from '@/lib/plugins/commands/plugin-command-replacements'
 import {
   findPluginCommandForKeybinding,
@@ -39,8 +37,7 @@ import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyb
 import { textInputOwnsComposition } from '../../../../shared/keybindings/text-input-shortcut-policy'
 import { selectFloatingWorkspaceShortcutsActive } from '@/store/slices/keybindings/floating-workspace-shortcuts-selector'
 import { isAgentTerminalPreviewTarget } from '../../components/dashboard/terminal-preview/agent-terminal-preview-target'
-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { openRuntimeClientWindowFromRenderer } from '@/lib/open-runtime-client-window'
+import { openNewWindowFromShortcut } from '@/lib/open-runtime-client-window'
 
 /** Register window listeners once; each key event reads the latest committed shortcut state through a ref. */
 export function useGlobalKeybindings(args: {
@@ -219,20 +216,12 @@ export function useGlobalKeybindings(args: {
         )
         if (pluginCommand) {
           input.preventDefault()
-          void executePluginCommand(pluginCommand, 'plugin-keybinding').catch(() => {
-            toast.error(
-              translate('auto.App.pluginCommandFailed', 'Could not run the plugin command.')
-            )
-          })
+          runPluginCommandFromKeybinding(pluginCommand)
           return
         }
       }
 
-      // Why: a web client (including an extra desktop window) has no main process to open one.
-      if (matchShortcut('window.new') && !isWebClientLocation()) {
-        input.preventDefault()
-        notifyTerminalCapture('window.new')
-        void openRuntimeClientWindowFromRenderer()
+      if (openNewWindowFromShortcut(input, matchShortcut, notifyTerminalCapture)) {
         return
       }
 

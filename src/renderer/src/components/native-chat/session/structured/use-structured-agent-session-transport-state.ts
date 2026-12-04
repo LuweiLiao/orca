@@ -87,6 +87,7 @@ export function useStructuredAgentSessionTransportState(
     }),
     [actionablePromptIds, hostWorking]
   )
+  const queuedMessages = (enabled ? state.queuedMessages : null) ?? null
   return {
     journalItems,
     currentRequests: enabled ? state.currentRequests : undefined,
@@ -105,7 +106,7 @@ export function useStructuredAgentSessionTransportState(
     liveContextUsage: enabled ? (state.liveContextUsage ?? null) : null,
     turnTiming,
     // null = no drafts or no claim; the projection treats both as an empty list.
-    queuedMessages: (enabled ? state.queuedMessages : null) ?? null,
+    queuedMessages,
     queuePause: (enabled ? state.queuePause : null) ?? null,
     /** Working only because the queue is about to send: nothing is in flight to stop yet. */
     queueSendsNext,
