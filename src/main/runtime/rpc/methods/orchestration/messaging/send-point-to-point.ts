@@ -209,9 +209,10 @@ export function sendPointToPointMessage(args: {
     const publication = prepareSentSessionRequest(runtime, msg.to_handle, sentSessionRequest, msg)
     const staged = stageSentSessionRequest(db, mutationReceiptKey, publication)
     const notify = () => runtime.notifyMessageArrived(msg.to_handle, msg.type)
+    const notifyMail = staged ? () => staged.notify(notify) : notify
     return {
       ...recordReceiptForPostCommitNudge(recordMutationReceipt, receipt, () => {
-        staged ? staged.notify(notify) : notify()
+        notifyMail()
         publishMessageFlow({ runtime, db, message: msg, sender: flowSender })
       }),
       finishPublication: staged?.finish,

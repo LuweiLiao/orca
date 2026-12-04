@@ -21,8 +21,8 @@ export function readPdfSidebarPreference(preferenceKey: string | null): PdfSideb
   if (typeof value !== 'object' || value === null) {
     return { open: false, tab: null }
   }
-  const open: unknown = Reflect.get(value, 'open')
-  const tab: unknown = Reflect.get(value, 'tab')
+  const open = 'open' in value && value.open
+  const tab = 'tab' in value ? value.tab : null
   return { open: open === true, tab: tab === 'outline' || tab === 'pages' ? tab : null }
 }
 

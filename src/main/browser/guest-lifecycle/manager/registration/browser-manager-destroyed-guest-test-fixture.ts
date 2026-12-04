@@ -74,6 +74,7 @@ export class DestroyedGuestTestContents extends EventEmitter {
     this.windowOpenHandler = handler
   }
   setBackgroundThrottling(): void {}
+  send(): void {}
   isCurrentlyAudible(): boolean {
     return false
   }

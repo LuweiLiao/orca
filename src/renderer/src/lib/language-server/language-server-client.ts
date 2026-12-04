@@ -101,7 +101,8 @@ export async function startLanguageServerClient(args: {
   const unsubscribe = args.subscribe(sessionId, connection.receive)
   const name = args.rootPath.split(/[/\\]/).findLast(Boolean) ?? args.rootPath
   connection.onRequest('workspace/configuration', (params) => {
-    const items: unknown = typeof params === 'object' && params ? Reflect.get(params, 'items') : []
+    const items =
+      typeof params === 'object' && params !== null && 'items' in params ? params.items : undefined
     return Array.isArray(items) ? items.map(() => null) : []
   })
   connection.onRequest('client/registerCapability', () => null)

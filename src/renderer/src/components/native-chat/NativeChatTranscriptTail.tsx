@@ -12,7 +12,7 @@ export function NativeChatTranscriptTail({
   context
 }: {
   liveLine: ActivityLineProps['line'] | null | undefined
-  tailRow: ReturnType<typeof transcriptTailRow>
+  tailRow: ReturnType<typeof transcriptTailRow>['tailRow']
   context?: ActivityLineProps['context']
 }): React.JSX.Element | null {
   if (liveLine) {
