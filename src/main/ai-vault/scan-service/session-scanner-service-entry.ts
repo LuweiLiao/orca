@@ -283,9 +283,8 @@ process.on('message', (raw: AiVaultServiceParentMessage) => {
       invalidatedPaths.add(path)
       invalidateSessionParseCacheEntry(path)
     }
-    while (invalidatedPaths.size > 4_096) {
-      const oldest = invalidatedPaths.values().next().value
-      if (oldest === undefined) {
+    for (const oldest of invalidatedPaths) {
+      if (invalidatedPaths.size <= 4_096) {
         break
       }
       invalidatedPaths.delete(oldest)
@@ -303,11 +302,8 @@ process.on('message', (raw: AiVaultServiceParentMessage) => {
     return
   }
   if (raw?.type === 'wslDistroNote' && typeof raw.distro === 'string') {
-    if (raw.kind === 'stopped') {
-      noteWslDistroMayHaveStopped(raw.distro)
-    } else {
-      noteWslDistroWoken(raw.distro)
-    }
+    const noteDistro = raw.kind === 'stopped' ? noteWslDistroMayHaveStopped : noteWslDistroWoken
+    noteDistro(raw.distro)
     return
   }
   if (isAiVaultServiceRequest(raw)) {

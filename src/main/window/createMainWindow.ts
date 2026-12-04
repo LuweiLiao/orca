@@ -212,7 +212,11 @@ export function createMainWindow(
   }
   const rendererWebContentsId = desktopRenderer.id
   setDesktopRendererFocusResolver(() => BrowserWindow.getFocusedWindow()?.webContents ?? null)
-  registerDesktopRenderer(desktopRenderer, opts?.windowId)
+  registerDesktopRenderer(
+    desktopRenderer,
+    opts?.windowId,
+    () => !mainWindow.isDestroyed() && mainWindow.isVisible() && !mainWindow.isMinimized()
+  )
   installWindowsPathRegistryChangeListener(mainWindow)
   // Native paste fallback is privileged; trust only the top-level renderer.
   setTrustedUIRendererWebContentsId(rendererWebContentsId)
