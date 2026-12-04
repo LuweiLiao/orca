@@ -71,6 +71,7 @@ export class DestroyedGuestTestContents extends EventEmitter {
   setUserAgent(): void {}
   setWindowOpenHandler(): void {}
   setBackgroundThrottling(): void {}
+  send(): void {}
   isCurrentlyAudible(): boolean {
     return false
   }
