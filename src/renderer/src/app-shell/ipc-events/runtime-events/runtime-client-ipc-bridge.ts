@@ -2,14 +2,12 @@ import {
   registerLinearLinkedIssueRefresh,
   refreshDefaultLinkedLinearIssue
 } from '@/lib/work-items/linear/linear-linked-issue-refresh'
-import { enqueueTerminalSideEffectBatch } from '@/components/terminal-pane/pty-transport/output/terminal-side-effect-facts-handler'
 import { emitAutomationsChangedWindowEvent } from '@/components/automations/events/automations-changed-window-event'
 import { parseRelayedWslHostEnvironmentId } from '#shared/remote-runtime/relay/relayed-wsl-host-id'
 import { emitPairedBotsChanged } from '@/lib/bot-host-listing'
 import { readBotChangeScopeWithItems } from '#shared/bots/core/bot-change-scope'
 import { emitRuntimeClientWindowEvent } from './runtime-client-window-events'
 import { applyHostWorkspaceRowEvent } from '@/app-shell/ipc-events/workspace-catalog/worktree-metadata-set-events'
-import { applyNativeChatLaunchDraftResolved } from '@/runtime/native-chat/launch-drafts/native-chat-launch-draft-runtime-resolution'
 import { getRuntimeEnvironmentRevision } from '@/runtime/rpc/environment-revisions/runtime-environment-revision'
 import {
   refreshRuntimeEnvironmentCatalog,
@@ -21,10 +19,6 @@ import {
 } from '@/runtime/hosts/ssh/runtime-environment-ssh-state'
 import { subscribeRuntimeClientEvents } from '@/app-shell/ipc-events/runtime-events/runtime-client-events'
 import { hostsBrowserPagesFor } from '@/runtime/browser/client-hosting/browser-client-host-request-answer'
-import { toClientPaneKey } from '@/runtime/activity-marks/activity-mark-client-pane-key'
-import { parseRemoteRuntimePtyId } from '#shared/remote-runtime/remote-runtime-pty-id'
-import type { TerminalSideEffectBatch } from '#shared/terminal/output/terminal-side-effect-facts'
-import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { getEnvironmentSshStateGeneration } from '@/store/slices/ssh/runtime-environment-ssh'
 import { listRuntimeEnvironmentsForDisplay } from '@/store/slices/runtime-status/runtime-status-hydration'
 import { getRuntimeEnvironmentConnectionGeneration } from '@/store/slices/runtime-status/runtime-status-connection-generation'
@@ -50,6 +44,7 @@ import {
   type OwnedWorktreeEvent
 } from '@/store/host-catalog/endpoint-catalog-adoption'
 import { createRuntimeClientEventsSync } from './runtime-client-events-sync'
+import { applyForwardedRuntimeClientEvent } from './runtime-client-forwarded-events'
 import * as projectFlow from '@/components/project-map/project-flow-app'
 import { createRuntimeProjectCatalogRefreshScheduler } from '@/app-shell/ipc-events/workspace-catalog/runtime-project-catalog-refresh'
 import { createRuntimeProjectRefreshScheduler } from '@/hooks/ipc-events/workspace-catalog/runtime-project-refresh-scheduler'
@@ -77,17 +72,6 @@ import {
 
 const readSyncState = () =>
   pickRuntimeEnvironmentSyncState(useAppStore.getState(), readRuntimeStatuses())
-
-/** Panes here know a host terminal by its handle, not the host's PTY id; the pane key is what both sides share. */
-function clientPtyIdOf(batch: TerminalSideEffectBatch, environmentId: string): string | null {
-  const pane = parsePaneKey(toClientPaneKey(batch.paneKey ?? ''))
-  if (!pane) {
-    return null
-  }
-  const layout = useAppStore.getState().terminalLayoutsByTabId[pane.tabId]
-  const ptyId = layout?.ptyIdsByLeafId?.[pane.leafId]
-  return ptyId && parseRemoteRuntimePtyId(ptyId)?.environmentId === environmentId ? ptyId : null
-}
 
 export function registerRuntimeClientIpcBridge(
   unsubs: (() => void)[],
@@ -135,18 +119,7 @@ export function registerRuntimeClientIpcBridge(
     if (applyHostWorkspaceRowEvent(environmentId, event)) {
       return
     }
-    if (event.type === 'terminalSideEffects') {
-      const ptyId = clientPtyIdOf(event.batch, environmentId)
-      if (ptyId) {
-        enqueueTerminalSideEffectBatch({ ...event.batch, ptyId })
-      }
-      return
-    }
-    if (event.type === 'nativeChatLaunchDraftResolved') {
-      applyNativeChatLaunchDraftResolved(useAppStore.getState(), event)
-      return
-    }
-    if (projectFlow.acceptClientEvent(event)) {
+    if (applyForwardedRuntimeClientEvent(environmentId, event)) {
       return
     }
     // A paired desktop keeps its own Workspace options; it reads only the host's columns, for the host's cards.

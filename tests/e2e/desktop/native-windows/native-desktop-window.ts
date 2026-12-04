@@ -52,7 +52,7 @@ export async function registeredNativeBrowserGuest(
       return false
     }
     try {
-      return window.api.browser.isGuestRegistered({
+      return await window.api.browser.isGuestRegistered({
         browserPageId: pageId,
         webContentsId: guest.getWebContentsId()
       })

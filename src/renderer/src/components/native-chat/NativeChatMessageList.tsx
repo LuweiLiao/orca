@@ -402,6 +402,14 @@ export function NativeChatMessageList({
   })
   const rowContext = useMemo(() => ({ ...sharedRowContext, barLine }), [sharedRowContext, barLine])
 
+  const olderHistoryRow = showOlderHistory ? (
+    <NativeChatOlderHistoryRow
+      key={transcriptKey}
+      olderHistory={olderHistory}
+      loadingEarlier={paging}
+      quiet={latestWait}
+    />
+  ) : null
   const list = (
     <NativeChatBotHomeScope kickoff={botHome} isVisible={isVisible}>
       <NativeChatPullRequestChangeContext.Provider value={openedPullRequests.latestChangeKey}>
@@ -441,16 +449,7 @@ export function NativeChatMessageList({
             newRowsMarked={newRows.marker !== undefined}
             inSheet={scope.inSheet}
             outerClassName={endStanding.outerClass}
-            olderHistory={
-              showOlderHistory ? (
-                <NativeChatOlderHistoryRow
-                  key={transcriptKey}
-                  olderHistory={olderHistory}
-                  loadingEarlier={paging}
-                  quiet={latestWait}
-                />
-              ) : null
-            }
+            olderHistory={olderHistoryRow}
           >
             <NativeChatTranscriptColumn
               ref={measureContent}
