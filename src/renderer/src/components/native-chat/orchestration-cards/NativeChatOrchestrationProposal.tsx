@@ -10,7 +10,7 @@ import { ListTree, Plus } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { assignmentCardsInSubmittedText } from '../../../../../shared/native-chat-orchestration-reference'
 import type { NativeChatComposerHandle } from '../composer/native-chat-composer-types'
 import {
@@ -82,11 +82,9 @@ export function NativeChatOrchestrationProposal({
   selection: OrchestrationAgentSelection
   actionable: boolean
 }): React.JSX.Element {
+  const t = useTranslate()
   const actions = useContext(ProposalActionsContext)
-  const addLabel = translate(
-    'components.native-chat.composer.addOrchestrationToMessage',
-    'Add to message'
-  )
+  const addLabel = t('components.native-chat.composer.addOrchestrationToMessage', 'Add to message')
   return (
     <Badge
       variant="orchestrationPill"
@@ -126,6 +124,7 @@ export function NativeChatOrchestrationProposalActions({
 }: {
   markdown: string
 }): React.JSX.Element | null {
+  const t = useTranslate()
   const actions = useContext(ProposalActionsContext)
   const cards = useMemo(() => {
     const unique = new Map<string, OrchestrationAgentSelection>()
@@ -139,14 +138,10 @@ export function NativeChatOrchestrationProposalActions({
   }
   const label =
     cards.length === 1
-      ? translate('components.native-chat.composer.addProposalAndSend', 'Add and send')
-      : translate(
-          'components.native-chat.composer.addAllProposalsAndSend',
-          'Add all {{count}} and send',
-          {
-            count: cards.length
-          }
-        )
+      ? t('components.native-chat.composer.addProposalAndSend', 'Add and send')
+      : t('components.native-chat.composer.addAllProposalsAndSend', 'Add all {{count}} and send', {
+          count: cards.length
+        })
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -162,7 +157,7 @@ export function NativeChatOrchestrationProposalActions({
         </Button>
       </TooltipTrigger>
       <TooltipContent side="top" sideOffset={4}>
-        {translate(
+        {t(
           'components.native-chat.composer.addProposalsAndSendHint',
           'Sends the cards as your message. With a draft in the message box, they are added to it instead.'
         )}
