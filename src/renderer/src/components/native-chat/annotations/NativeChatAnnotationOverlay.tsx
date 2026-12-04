@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useState, type RefObject } from 'react'
+import { useRefElement } from '@/lib/use-ref-element'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Check, X } from 'lucide-react'
@@ -31,6 +32,7 @@ export function NativeChatAnnotationOverlay({
   onClose: () => void
 }): React.JSX.Element {
   useTranslation()
+  const portalRoot = useRefElement(rootRef)
   const [positions, setPositions] = useState<readonly { id: string; x: number; y: number }[]>([])
   const [editorRect, setEditorRect] = useState<DOMRect | null>(null)
   const markerNotes = useMemo(
@@ -127,7 +129,7 @@ export function NativeChatAnnotationOverlay({
   )
   return (
     <>
-      {rootRef.current
+      {portalRoot
         ? createPortal(
             <div data-native-chat-annotation-overlay="">
               {positions.map((position) => {
@@ -161,7 +163,7 @@ export function NativeChatAnnotationOverlay({
                 )
               })}
             </div>,
-            rootRef.current
+            portalRoot
           )
         : null}
       <Popover
@@ -175,7 +177,7 @@ export function NativeChatAnnotationOverlay({
         <PopoverAnchor virtualRef={virtualRef} />
         {editor ? (
           <PopoverContent
-            portalContainer={rootRef.current}
+            portalContainer={portalRoot}
             data-native-chat-annotation-overlay=""
             aria-label={copy.comment}
             align="start"
