@@ -55,21 +55,15 @@ export const ORCHESTRATION_SEND_METHODS = [
     replay: (params, { runtime, replayedMutationReceipt, orchestrationMutation }) =>
       replayAcceptedSend(runtime, params, replayedMutationReceipt, orchestrationMutation),
     handler: withPeerMailSend(async (params, context) => {
-      const {
-        runtime,
-        revalidateLegacyCoordinator,
-        orchestrationCompatibilityCallerAuthority,
-        recordMutationReceipt,
-        orchestrationCaller,
-        orchestrationCompatibilityEvidence
-      } = context
+      const { runtime, revalidateLegacyCoordinator, recordMutationReceipt, orchestrationCaller } =
+        context
       const db = runtime.getOrchestrationDb()
       const from = params.from ?? 'unknown'
       const reporter = resolveWorkerReporterIdentity(runtime, db, {
         from,
-        authority: orchestrationCompatibilityCallerAuthority,
+        authority: context.orchestrationCompatibilityCallerAuthority,
         hasSessionCaller: Boolean(orchestrationCaller),
-        evidence: orchestrationCompatibilityEvidence
+        evidence: context.orchestrationCompatibilityEvidence
       })
       const sender = orchestrationCallerIdentity(runtime, {
         handle: from,
@@ -82,7 +76,7 @@ export const ORCHESTRATION_SEND_METHODS = [
         assertLifecycleCallerIsNotAnotherParty(runtime, {
           from,
           fromPaneKey: senderPaneKey,
-          evidence: orchestrationCompatibilityEvidence
+          evidence: context.orchestrationCompatibilityEvidence
         })
       }
       const processIncarnation = () => reporter.processIncarnation() ?? undefined
