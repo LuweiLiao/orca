@@ -64,33 +64,22 @@ export function useStructuredAgentSession(
     transportEnabled = true
   } = args
   const held = useSharedBotHeldMessages(target, sessionId)
-  const {
-    state,
-    stateRef,
-    readCurrent,
-    catchUpFailed,
-    loadingOlder,
-    olderHistoryGeneration,
-    initialHistoryAutoLoad,
-    loadOlder,
-    retainHistory,
-    trimHistory,
-    keepPageFrom,
-    mutate,
-    write,
-    admit,
-    capturePresentation,
-    providerVisible,
-    readVisible
-  } = useStructuredAgentSessionTransport({
+  const agentName = structuredAgentLabel(agent)
+  const transport = useStructuredAgentSessionTransport({
     sessionId,
     target,
     isVisible: args.isVisible,
     enabled: transportEnabled,
     readable: held.readable,
-    agentName: structuredAgentLabel(agent)
+    agentName
   })
-  const commandMenu = useStructuredAgentSessionCommandMenu(target, sessionId, readVisible, agent)
+  const { state, mutate, write, admit, capturePresentation, providerVisible } = transport
+  const commandMenu = useStructuredAgentSessionCommandMenu(
+    target,
+    sessionId,
+    transport.readVisible,
+    agent
+  )
   // Kept with the tab: a command still in flight from a released view refuses a second one here.
   // Kept with the chat tab for this conversation and deleted when it settles, so replacements never pile up.
   const commandPending = useNativeChatViewGuardRef('command-pending', false)
@@ -205,9 +194,9 @@ export function useStructuredAgentSession(
       isWorking,
       held: held.messages,
       hasOlder: transportEnabled && state.hasOlder,
-      loadingOlder: transportEnabled && loadingOlder,
-      olderHistoryGeneration,
-      loadOlder
+      loadingOlder: transportEnabled && transport.loadingOlder,
+      olderHistoryGeneration: transport.olderHistoryGeneration,
+      loadOlder: transport.loadOlder
     }
   })
   const send = (...input: Parameters<typeof sends.send>) =>
@@ -226,12 +215,12 @@ export function useStructuredAgentSession(
     agent
   })
   const monitoring = transportState.backgroundTasks.isMonitoring
-  const liveQueue = transportEnabled && readCurrent && state.status === 'ready'
+  const liveQueue = transportEnabled && transport.readCurrent && state.status === 'ready'
   const queuedController = useStructuredAgentSessionQueuedMessages({
     ...transportState,
     enabled: queueCapability === 'supported' && transportState.fence !== null,
     // A running turn no longer blocks Send all; background monitoring alone still does.
-    batchCurrent: readCurrent && !sending && !monitoring,
+    batchCurrent: transport.readCurrent && !sending && !monitoring,
     nextWhileMonitoring: liveQueue && monitoring ? state.nextQueuedMessageId : null,
     hasPendingPrompt: prompts.length > 0,
     isWorking,
@@ -252,8 +241,8 @@ export function useStructuredAgentSession(
     /** Whether a live `/clear` is fading the old transcript out, and how many this view drew. */
     contextClear: transcript.contextClear,
     /** The transcript has caught up with the host since this pane last started reading. */
-    readCurrent: transportEnabled && readCurrent,
-    catchUpFailed,
+    readCurrent: transportEnabled && transport.readCurrent,
+    catchUpFailed: transport.catchUpFailed,
     rewind,
     // Clear and compact are, like a rewind, for a Member's own chats.
     conversationCommands: rewind.memberReason ? undefined : options.conversationCommands,
@@ -269,7 +258,7 @@ export function useStructuredAgentSession(
       prompts,
       rewindInFlight: rewind.blockedRef,
       sends: sends.pending,
-      items: () => stateRef.current.items,
+      items: () => transport.stateRef.current.items,
       onClearSent: transcript.contextClear.onClearSent,
       send: useStructuredAgentSessionCommandWrite(sessionId, write)
     }),
@@ -296,11 +285,11 @@ export function useStructuredAgentSession(
     readRefusal: transportEnabled ? state.readRefusal : undefined,
     railOutline: transportEnabled ? railOutline : null,
     ...transcript.paging,
-    initialHistoryAutoLoad,
+    initialHistoryAutoLoad: transport.initialHistoryAutoLoad,
     historyWindow: transcript.historyWindow,
-    retainHistory,
-    trimHistory,
-    keepPageFrom,
+    retainHistory: transport.retainHistory,
+    trimHistory: transport.trimHistory,
+    keepPageFrom: transport.keepPageFrom,
     prompts,
     awaitingPromptAuthority: transportState.awaitingPromptAuthority,
     pending: sends.pending,
