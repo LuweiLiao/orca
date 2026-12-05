@@ -32,6 +32,7 @@ describe('the workspace tier’s method table', () => {
 
   it("gives teammates every chat method the owner has, except the host's own restart and tool plumbing", () => {
     const hostOnly = new Set([
+      'agentSession.references',
       'agentSession.restartContinue',
       'agentSession.restartLaunchSettled',
       'agentSession.restartResumable',
@@ -121,6 +122,7 @@ describe('the workspace tier’s method table', () => {
         'nativeChatLaunchDraftResolved',
         'notificationAttentionAcknowledged',
         'peerMailReturned',
+        'projectFlow',
         'relayHostRowsChanged',
         'relayHostsChanged',
         'settingsChanged',

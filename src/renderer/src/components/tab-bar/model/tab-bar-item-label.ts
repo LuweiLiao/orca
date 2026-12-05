@@ -224,3 +224,38 @@ export function sameStringMap(
   }
   return true
 }
+
+export function botChatIdentityDetail(
+  {
+    isBotChat,
+    isSharedViewer,
+    teammateName,
+    hasBot
+  }: {
+    isBotChat: boolean
+    isSharedViewer: boolean
+    teammateName: string | null
+    hasBot: boolean
+  },
+  t: Translate
+): string | undefined {
+  if (isBotChat) {
+    return isSharedViewer
+      ? t(
+          'bots.tabs.teammateHomeDetail',
+          'Home: your main chat with this agent. Your requests and its replies to you land here.'
+        )
+      : t(
+          'bots.tabs.homeDetail',
+          "Home: the bot's main chat. Its memory, automations and requests from others land here."
+        )
+  }
+  if (teammateName !== null) {
+    return t('bots.tabs.personHomeDetail', '{{name}}’s Home: their main chat with this agent.', {
+      name: teammateName
+    })
+  }
+  return hasBot
+    ? t('bots.tabs.sideDetail', 'Side chat: a separate topic with this bot.')
+    : undefined
+}
