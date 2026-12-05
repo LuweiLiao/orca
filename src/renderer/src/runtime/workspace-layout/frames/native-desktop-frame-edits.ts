@@ -12,6 +12,7 @@ import { ORCA_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layou
 import type { AppState } from '../../../store/types'
 import { withHeldTabsAsDrawn } from '../../../store/workspace-layout/frames/workspace-layout-frame-held-tabs'
 import { isDirtyEditorBufferSide } from '../../../store/slices/editor/buffers/editor-buffer-join'
+import { ownWorkspaceKeys } from '../../../lib/workspace/ownership/own-workspace-entries'
 
 export function nativeDesktopFrameEdits(
   initial: LayoutFrameStoreState,
@@ -83,7 +84,7 @@ function snapshot(
 }
 
 export function createNativeDesktopFrameEdits(initial: LayoutFrameStoreState) {
-  let before = snapshot(initial, Object.keys(initial.unifiedTabsByWorktree))
+  let before = snapshot(initial, ownWorkspaceKeys(initial.unifiedTabsByWorktree))
   return (
     state: LayoutFrameStoreState & Partial<Pick<AppState, 'editorDrafts'>>,
     built: LayoutFrameSlices,
