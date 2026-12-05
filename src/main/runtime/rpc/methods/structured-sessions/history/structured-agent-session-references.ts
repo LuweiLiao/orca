@@ -10,6 +10,7 @@ export const STRUCTURED_AGENT_SESSION_REFERENCES_METHODS = [
   defineMethod({
     name: 'agentSession.references',
     permission: 'workspace',
+    share: 'not-shared',
     params: ReferencesParams,
     handler: async (params, ctx) => {
       const host = await requireInstalledStructuredHost(ctx)

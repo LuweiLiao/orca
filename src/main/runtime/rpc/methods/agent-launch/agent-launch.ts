@@ -10,7 +10,6 @@ import { executeAgentLaunch } from '../../../../agent-launch/agent-launch-execut
 import { trackTerminalSpawnDispatch } from '../../../../agent-launch/agent-launch-not-started'
 import type { RpcContext } from '../../core'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
-import { activeAgentLaunchesFor } from './active-agent-launches'
 import { pluginAgentLaunchPolicy, type HostLaunchContext } from './agent-launch-host-context'
 import {
   admitAgentLaunchOperation,
