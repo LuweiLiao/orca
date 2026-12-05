@@ -11,6 +11,7 @@ export const STRUCTURED_AGENT_SESSION_IMAGE_METHODS = [
   defineMethod({
     name: 'agentSession.showImage',
     permission: 'workspace',
+    share: 'not-shared',
     params: ShowImageParams,
     handler: async (params, ctx) =>
       hostImages(await requireInstalledStructuredHost(ctx, params.sessionId)).show(params)
@@ -18,6 +19,7 @@ export const STRUCTURED_AGENT_SESSION_IMAGE_METHODS = [
   defineMethod({
     name: 'agentSession.imageStatus',
     permission: 'workspace',
+    share: 'not-shared',
     params: ImageDisplayTarget,
     handler: async (params, ctx) =>
       hostImages(await requireInstalledStructuredHost(ctx, params.sessionId)).status(
@@ -28,6 +30,7 @@ export const STRUCTURED_AGENT_SESSION_IMAGE_METHODS = [
   defineMethod({
     name: 'agentSession.imageRendered',
     permission: 'workspace',
+    share: 'not-shared',
     params: ReportImageDisplayParams,
     handler: async (params, ctx) =>
       hostImages(await requireInstalledStructuredHost(ctx, params.sessionId)).report(params)
