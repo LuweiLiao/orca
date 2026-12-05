@@ -5,6 +5,7 @@ export const PROJECT_FLOW_HISTORY_METHODS = [
   defineMethod({
     name: 'projectFlow.history',
     permission: 'workspace',
+    share: 'not-shared',
     params: ProjectFlowHistoryParams,
     // Why: a host that never opened its orchestration database has nothing to read, and a read
     // must not be the thing that creates it.
