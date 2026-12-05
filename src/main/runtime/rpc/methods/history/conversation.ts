@@ -15,6 +15,7 @@ export const CONVERSATION_METHODS = [
   defineMethod({
     name: 'conversation.retargetReference',
     permission: 'workspace',
+    share: 'not-shared',
     params: ConversationReferenceRetargetParams,
     handler: async (params, { runtime }) => {
       const reference = await retargetLocalConversationReference(params, () =>
@@ -29,6 +30,7 @@ export const CONVERSATION_METHODS = [
   defineMethod({
     name: 'conversation.createReference',
     permission: 'workspace',
+    share: 'not-shared',
     params: ConversationReferenceCreateParams,
     handler: async (params, { runtime, signal }) => {
       if (params.source.kind === 'structured') {
@@ -42,6 +44,7 @@ export const CONVERSATION_METHODS = [
   defineMethod({
     name: 'conversation.read',
     permission: 'workspace',
+    share: 'not-shared',
     params: ConversationReferenceReadParams,
     handler: async (params, { runtime, signal }) => {
       const page = await readLocalConversationReference(params, signal, () =>
