@@ -102,7 +102,8 @@ export const TEAMMATE_CLIENT_EVENT_DECISIONS: { [T in RuntimeClientEvent['type']
   peerMailReturned: 'drop',
   sidebarInputsChanged: 'drop',
   notificationAttentionAcknowledged: 'drop',
-  nativeChatLaunchDraftResolved: 'drop'
+  nativeChatLaunchDraftResolved: 'drop',
+  projectFlow: 'drop'
 }
 
 type AnyDecision =
