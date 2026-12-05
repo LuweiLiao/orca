@@ -9,7 +9,7 @@ import BrowserTab from '../browser-tabs/BrowserTab'
 import type { DropIndicator } from '../strip/drop-indicator'
 import type { TabDragItemData } from '../../tab-group/drag/tab-drag-data'
 import { resolveTerminalItemTab, type TabBarItem } from './tab-bar-item-model'
-import { chatTabLabel, getTabDragLabel } from './tab-bar-item-label'
+import { botChatIdentityDetail, chatTabLabel, getTabDragLabel } from './tab-bar-item-label'
 import type { TabBarItemActions } from './use-tab-bar-item-actions'
 import {
   useStructuredChatTabLauncher,
@@ -292,29 +292,15 @@ function TabBarItemRow({
         identityIcon={
           bot ? <BotAvatar bot={bot} className="size-3 rounded-[3px] text-3xs" /> : undefined
         }
-        identityDetail={
-          isBotChat
-            ? sharedBot || bot?.shareViewer
-              ? t(
-                  'bots.tabs.teammateHomeDetail',
-                  'Home: your main chat with this agent. Your requests and its replies to you land here.'
-                )
-              : t(
-                  'bots.tabs.homeDetail',
-                  "Home: the bot's main chat. Its memory, automations and requests from others land here."
-                )
-            : teammateName !== null
-              ? t(
-                  'bots.tabs.personHomeDetail',
-                  '{{name}}’s Home: their main chat with this agent.',
-                  {
-                    name: teammateName
-                  }
-                )
-              : bot
-                ? t('bots.tabs.sideDetail', 'Side chat: a separate topic with this bot.')
-                : undefined
-        }
+        identityDetail={botChatIdentityDetail(
+          {
+            isBotChat,
+            isSharedViewer: sharedBot || Boolean(bot?.shareViewer),
+            teammateName,
+            hasBot: bot !== null
+          },
+          t
+        )}
       />
     )
   }
