@@ -7,11 +7,7 @@ import {
   type RefObject
 } from 'react'
 import { flushSync } from 'react-dom'
-import {
-  formatNativeChatQuote,
-  nativeChatSelectionText,
-  shadowTreeSelection
-} from '../../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
+import { formatNativeChatQuote } from '../../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
 import { readNativeChatTranscriptSelection } from '../../selection-quotes/native-chat-transcript-selection'
 import { Clipboard, Copy, Image as ImageIcon, SquareTerminal } from 'lucide-react'
 import {
@@ -32,7 +28,12 @@ import { isMacPlatform } from '../routing/native-chat-shortcut'
 import { formatOptionalPrimaryShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useAppStore } from '@/store'
 import { isEditableTarget } from '@/lib/text-input/focus/editable-target'
-import { findEditablePrimarySelectionPasteTarget } from '@/lib/clipboard/primary-selection/primary-selection-paste'
+import {
+  getNativeChatSelectedText,
+  keepSelectionThroughMenuPress,
+  menuPointMissesSelection,
+  opensNativeEditableMenu
+} from './native-chat-context-menu-selection'
 import { NativeChatCopyOrcaSessionIdMenuItem } from './NativeChatCopyOrcaSessionIdMenuItem'
 import { NativeChatSelectionQuote } from '../../selection-quotes/NativeChatSelectionQuote'
 import { NativeChatPaneMenuItems } from './NativeChatPaneMenuItems'
@@ -367,66 +368,4 @@ export function useNativeChatContextMenu({
       </DropdownMenu>
     )
   }
-}
-
-function keepSelectionThroughMenuPress(event: React.PointerEvent<HTMLElement>): void {
-  // Preserve selection on menu-opening presses; otherwise it collapses before contextmenu fires.
-  if (
-    (event.button === 2 || (isMacPlatform() && event.ctrlKey)) &&
-    !opensNativeEditableMenu(event.target)
-  ) {
-    event.preventDefault()
-  }
-}
-
-// Native menus act on what was pressed, so a selection the press missed is not offered.
-function menuPointMissesSelection(x: number, y: number): boolean {
-  const selection = window.getSelection()
-  const shadow = selection ? shadowTreeSelection(selection) : null
-  // Without the shadow root named, the caret resolves to the diff card's host, outside its rows.
-  const caret = document.caretPositionFromPoint?.(
-    x,
-    y,
-    shadow?.host.shadowRoot ? { shadowRoots: [shadow.host.shadowRoot] } : undefined
-  )
-  const node = caret?.offsetNode
-  // A text control's caret offset counts its value, not DOM children, so it maps to no DOM point.
-  if (
-    !caret ||
-    !selection?.rangeCount ||
-    node instanceof HTMLInputElement ||
-    node instanceof HTMLTextAreaElement
-  ) {
-    return false
-  }
-  return !(shadow?.range ?? selection.getRangeAt(0)).isPointInRange(caret.offsetNode, caret.offset)
-}
-
-// Why: only Chromium's own menu for a typing target carries the OS spellchecker's suggestions.
-function opensNativeEditableMenu(target: EventTarget | null): boolean {
-  return findEditablePrimarySelectionPasteTarget(target) !== null
-}
-
-function getNativeChatSelectedText(root: HTMLElement | null): string {
-  const selection = window.getSelection()
-  const shadow = selection ? shadowTreeSelection(selection) : null
-  if (root && shadow) {
-    return root.contains(shadow.host) ? selection!.toString() : ''
-  }
-  if (!root || !selection || selection.isCollapsed) {
-    return ''
-  }
-  const anchor = selection.anchorNode
-  const focus = selection.focusNode
-  if (!nodeBelongsToRoot(anchor, root) || !nodeBelongsToRoot(focus, root)) {
-    return ''
-  }
-  return nativeChatSelectionText(selection, root)
-}
-
-function nodeBelongsToRoot(node: Node | null, root: HTMLElement): boolean {
-  if (!node) {
-    return false
-  }
-  return root.contains(node)
 }
