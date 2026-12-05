@@ -372,7 +372,11 @@ export function NativeChatMessageList({
                   isFollowingEnd={transcriptScroll.isFollowingEnd}
                   newRowsMarker={newRows.marker}
                 />
-                <NativeChatTranscriptTail liveLine={liveLine} tailRow={tailRow} context={rowContext} />
+                <NativeChatTranscriptTail
+                  liveLine={liveLine}
+                  tailRow={tailRow}
+                  context={rowContext}
+                />
                 <NativeChatWaitingTranscriptItems slots={waitingSlots} context={rowContext} />
               </NativeChatBotFindUnfoldedContext>
             </NativeChatTranscriptColumn>
