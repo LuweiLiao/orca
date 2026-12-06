@@ -35,6 +35,7 @@ function draw() {
             items,
             loadedItems: items,
             listMode: false,
+            maxTicks: 10,
             activeId: 'second',
             onActivate: () => {},
             visible: true,
