@@ -32,8 +32,7 @@ import {
   restoredCodexSessionOptions,
   reportedCodexSessionOptions
 } from '../catalog/codex-structured-session-options'
-import { CodexSkillReport } from '../catalog/codex-structured-skill-report'
-import { publishCodexConfiguredMcpOnce } from '../catalog/codex-chat-capabilities'
+import { startCodexSessionToolReports } from '../catalog/codex-chat-capabilities'
 import { codexMessageInputOptions } from '../../../../shared/agent-session/options/codex-message-compiler'
 import { codexAcquireCatalogAccess } from '../catalog/codex-structured-acquire-catalog'
 import {
@@ -285,22 +284,16 @@ export async function openCodexStructuredSession(
   if (keptTurns.length > 0 || kept.spawns.length > 0) {
     resolveCodexSubagentEfforts(sessions, sessionId, session, deps)
   }
-  session.skillReport = new CodexSkillReport({
+  startCodexSessionToolReports(
+    session,
     connection,
-    cwd: launch.cwd,
+    launch.cwd,
     sessionId,
-    isCurrent: () => sessions.get(sessionId) === session && !session.ended,
-    publish: () => input.events?.publish(),
-    ...(deps.requestTimeoutMs !== undefined ? { timeoutMs: deps.requestTimeoutMs } : {}),
-    ...(deps.logger ? { logger: deps.logger } : {})
-  })
-  session.skillReport.refresh()
+    capabilities,
+    () => sessions.get(sessionId) === session && !session.ended,
+    deps
+  )
   const suffix = extractCodexDatedPlainRolloutSuffix(opened.thread?.path, opened.threadId)
-  publishCodexConfiguredMcpOnce(connection, launch.cwd, capabilities, {
-    timeoutMs: deps.requestTimeoutMs,
-    isCurrent: () => sessions.get(sessionId) === session && !session.ended,
-    publish: () => input.events?.publish()
-  })
   return {
     link: codexProviderHandleLink({
       threadId: opened.threadId,
