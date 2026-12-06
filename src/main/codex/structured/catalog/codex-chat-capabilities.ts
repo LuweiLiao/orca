@@ -9,7 +9,11 @@ import {
 import { isRecord } from '../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
 import { requestCodexSkillReport } from './codex-skill-list'
-import type { CodexSession } from '../session-lifecycle/codex-structured-session-state'
+import { CodexSkillReport } from './codex-structured-skill-report'
+import type {
+  CodexSession,
+  CodexStructuredSessionAdapterDeps
+} from '../session-lifecycle/codex-structured-session-state'
 import type { StructuredAgentSessionAdapter } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 
 // A local read; bounded so a wedged app-server cannot hold the thread open.
@@ -260,6 +264,34 @@ export function observeCodexToolNotification(
   if (observeCodexMcpStartup(session.chatCapabilities, method, params, session.threadId)) {
     session.events?.publish()
   }
+}
+
+/** Starts skill and configured MCP reporting for an opened Codex session. */
+export function startCodexSessionToolReports(
+  session: CodexSession,
+  connection: CodexAppServerConnection,
+  cwd: string,
+  sessionId: string,
+  capabilities: CodexChatCapabilityState,
+  isCurrent: () => boolean,
+  deps: Pick<CodexStructuredSessionAdapterDeps, 'requestTimeoutMs' | 'logger'>
+): void {
+  const publish = (): void => session.events?.publish()
+  session.skillReport = new CodexSkillReport({
+    connection,
+    cwd,
+    sessionId,
+    isCurrent,
+    publish,
+    ...(deps.requestTimeoutMs !== undefined ? { timeoutMs: deps.requestTimeoutMs } : {}),
+    ...(deps.logger ? { logger: deps.logger } : {})
+  })
+  session.skillReport.refresh()
+  publishCodexConfiguredMcpOnce(connection, cwd, capabilities, {
+    timeoutMs: deps.requestTimeoutMs,
+    isCurrent,
+    publish
+  })
 }
 
 /** Reads the configured MCP list after the thread opens and republishes the session if it changed. */
