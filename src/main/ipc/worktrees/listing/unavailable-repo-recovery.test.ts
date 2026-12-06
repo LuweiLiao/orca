@@ -126,7 +126,7 @@ it('re-lists the repo and resyncs Files when a missing drive appears', async () 
       authoritative: false,
       source: 'metadata-fallback',
       worktrees: expect.arrayContaining([
-        expect.objectContaining({ path: repoPath }),
+        expect.objectContaining({ path: repoPath.replaceAll('\\', '/') }),
         expect.objectContaining({ path: linkedPath })
       ])
     })
