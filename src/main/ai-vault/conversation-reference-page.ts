@@ -1,25 +1,59 @@
 import { createHash } from 'node:crypto'
-import { z } from 'zod'
 import type {
   ConversationReferenceMessage,
   ConversationReferenceRead
 } from '../../shared/conversation-reference'
 import type { TranscriptMessage } from './transcripts/session-transcript-consumers'
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 
 const PAGE_CHARACTERS = 24 * 1024
-const Cursor = lazyZodSchema(() =>
-  z
-    .object({
-      id: z.string(),
-      version: z.string(),
-      query: z.string(),
-      message: z.number().int().nonnegative(),
-      offset: z.number().int().nonnegative()
-    })
-    .strict()
-)
+const CURSOR_KEYS = new Set(['id', 'version', 'query', 'message', 'offset'])
+
+type ConversationCursor = {
+  id: string
+  version: string
+  query: string
+  message: number
+  offset: number
+}
+
+function isNonNegativeInt(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0
+}
+
+function parseConversationCursor(raw: string): ConversationCursor {
+  const value: unknown = JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'))
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    Array.isArray(value) ||
+    Object.keys(value).length !== CURSOR_KEYS.size ||
+    !Object.keys(value).every((key) => CURSOR_KEYS.has(key))
+  ) {
+    throw new Error('invalid')
+  }
+  if (
+    !('id' in value) ||
+    !('version' in value) ||
+    !('query' in value) ||
+    !('message' in value) ||
+    !('offset' in value) ||
+    typeof value.id !== 'string' ||
+    typeof value.version !== 'string' ||
+    typeof value.query !== 'string' ||
+    !isNonNegativeInt(value.message) ||
+    !isNonNegativeInt(value.offset)
+  ) {
+    throw new Error('invalid')
+  }
+  return {
+    id: value.id,
+    version: value.version,
+    query: value.query,
+    message: value.message,
+    offset: value.offset
+  }
+}
 
 export function collectConversationReferencePage(
   id: string,
@@ -39,9 +73,9 @@ export function collectConversationReferencePage(
   let start = request.fromMessage ?? 0
   let startOffset = 0
   if (request.cursor) {
-    let cursor: z.infer<typeof Cursor>
+    let cursor: ConversationCursor
     try {
-      cursor = Cursor.parse(JSON.parse(Buffer.from(request.cursor, 'base64url').toString('utf8')))
+      cursor = parseConversationCursor(request.cursor)
     } catch {
       throw new Error('Invalid conversation cursor. Read the conversation again without --cursor.')
     }
