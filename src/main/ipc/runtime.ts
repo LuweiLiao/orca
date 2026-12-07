@@ -27,7 +27,7 @@ import { MACHINE_NAME_PUBLISH_WAIT_MS } from '../runtime/hosts/platform-probe/ru
 import { WindowAgentSenderDeltaEncoder } from '../../shared/orchestration/mailbox/agent-sender-publication-delta'
 import { desktopWindowId } from '../window/native-windows/desktop-renderer-registry'
 import { nativeDesktopWindowGraphs } from '../runtime/session-graph/native-desktop-window-graphs'
-import { markNativeDesktopNotifierReady } from '../window/native-windows/native-desktop-notifiers'
+import { registerNativeDesktopNotifierReadyIpc } from './runtime-client-window'
 
 export function registerRuntimeHandlers(runtime: OrcaRuntimeService): void {
   void ensureBundledMobileWebBundleCheckedAsync().catch(() => {})
@@ -128,17 +128,7 @@ export function registerRuntimeHandlers(runtime: OrcaRuntimeService): void {
     return runtime.getStatus()
   })
 
-  // Why: a native window multiplexes one runtime across many renderers; only an explicit ping
-  // proves this one's notifier listeners are mounted (did-finish-load can precede them).
-  ipcMain.handle('runtime:notifierReady', (event): void => {
-    if (event.senderFrame !== event.sender.mainFrame) {
-      return
-    }
-    const window = BrowserWindow.fromWebContents(event.sender)
-    if (window && desktopWindowId(event.sender)) {
-      markNativeDesktopNotifierReady(runtime, window.id)
-    }
-  })
+  registerNativeDesktopNotifierReadyIpc(runtime)
 
   // Registry build walks every method; do it once, not per IPC call.
   const dispatcher = new RpcDispatcher({
