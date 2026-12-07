@@ -10,7 +10,12 @@ import {
   readNativeChatComposerDraft,
   updateNativeChatComposerDraft
 } from '../drafts/native-chat-composer-draft-store'
-import { promptDocumentText, withReviewNoteInDocument } from '../review-notes/review-notes-document'
+import {
+  promptDocumentText,
+  toDiffCommentDeliverySnapshot,
+  withReviewNoteInDocument,
+  type ReviewNoteDraftRef
+} from '../review-notes/review-notes-document'
 import { workspaceChatTargetFor } from './native-chat-workspace-selection'
 
 /** The composer of the workspace chat focused last among those that can take text. */
@@ -35,9 +40,9 @@ function lastFocusedChatScopeKey(worktreeId: string): string | null {
 }
 
 /** Adds the note to the draft's one review-notes block, which the composer shows as a pill. */
-function addNoteToChatDraft(scopeKey: string, note: string): void {
+function addNoteToChatDraft(scopeKey: string, note: string, ref: ReviewNoteDraftRef): void {
   const add = <Draft extends { text: string; document?: JSONContent }>(draft: Draft): Draft => {
-    const document = withReviewNoteInDocument(draft.document, draft.text, note)
+    const document = withReviewNoteInDocument(draft.document, draft.text, note, ref)
     return { ...draft, text: promptDocumentText(document), document }
   }
   const next = add(readNativeChatComposerDraft(scopeKey))
@@ -59,7 +64,10 @@ export function addNoteToLastFocusedChat(owner: DiffCommentOwner, note: DiffComm
   if (!scopeKey) {
     return false
   }
-  addNoteToChatDraft(scopeKey, formatDiffComment(note))
+  addNoteToChatDraft(scopeKey, formatDiffComment(note), {
+    owner,
+    snapshot: toDiffCommentDeliverySnapshot(note)
+  })
   // Marked sent so the note is not offered again from the send menus.
   void useAppStore.getState().markDiffCommentsSent(owner, [note.id])
   return true
