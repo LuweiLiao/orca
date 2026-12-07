@@ -33,7 +33,6 @@ function draw() {
           messages: [],
           rail: {
             items,
-            loadedItems: items,
             listMode: false,
             maxTicks: 10,
             activeId: 'second',
