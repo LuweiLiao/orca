@@ -9,6 +9,7 @@ import { NativeChatImageReferencePill } from './NativeChatImageReferencePill'
 import { NativeChatBotMentionPill } from './NativeChatBotMentionPill'
 import { NativeChatPromptPillKeys } from './native-chat-prompt-pill-keys'
 import { NativeChatReviewNotesNodeView } from '../../review-notes/NativeChatReviewNotesNodeView'
+import { syncReviewNoteDraftRefsOnEdit } from '../../review-notes/native-chat-review-notes-delivery'
 import { REVIEW_NOTES_NODE } from './native-chat-prompt-review-notes'
 import { imageReferenceToken } from '../../../../../../shared/native-chat/attachments/native-chat-image-reference'
 import {
@@ -138,9 +139,12 @@ export const NativeChatReviewNotes = Node.create({
   atom: true,
   selectable: true,
   addNodeView: () => ReactNodeViewRenderer(NativeChatReviewNotesNodeView),
-  addAttributes: () => ({ count: { default: 1 }, body: { default: '' } }),
+  addAttributes: () => ({ count: { default: 1 }, body: { default: '' }, refs: { default: [] } }),
   renderText: ({ node }) => promptLeafString(REVIEW_NOTES_NODE, node.attrs),
-  renderHTML: ({ node }) => ['span', { 'data-native-chat-review-notes': node.attrs.count }]
+  renderHTML: ({ node }) => ['span', { 'data-native-chat-review-notes': node.attrs.count }],
+  onUpdate({ transaction }) {
+    syncReviewNoteDraftRefsOnEdit(transaction.before, transaction.doc)
+  }
 })
 
 /** The composer's pill nodes, with the keys that delete and step over them in one press. */
