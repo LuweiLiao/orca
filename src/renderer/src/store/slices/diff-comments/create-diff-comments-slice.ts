@@ -43,6 +43,10 @@ export type DiffCommentsSlice = {
     commentIds: readonly string[],
     sentAt?: number
   ) => Promise<boolean>
+  unmarkDiffCommentsSent: (
+    owner: DiffCommentOwner,
+    commentIds: readonly string[]
+  ) => Promise<boolean>
   deleteDiffComment: (owner: DiffCommentOwner, commentId: string) => Promise<void>
   /** Removes the listed notes that still exist; notes added since the list was taken stay. */
   deleteDiffCommentsByIds: (
@@ -100,6 +104,43 @@ function reportLostDiffCommentOwner(action: 'save' | 'clear'): void {
     return
   }
   toast.error(translate('auto.components.editor.diffCommentSaveFailed', 'Failed to save comment'))
+}
+
+async function persistSentAtChange(
+  set: Parameters<StateCreator<AppState>>[0],
+  get: () => AppState,
+  owner: DiffCommentOwner,
+  commentIds: readonly string[],
+  sentAt: number | undefined
+): Promise<boolean> {
+  if (!readOwnedDiffComments(get(), owner)) {
+    return false
+  }
+  if (commentIds.length === 0) {
+    return true
+  }
+  const ids = new Set(commentIds)
+  const result = mutateDiffComments(set, owner, (existing) => {
+    let changed = false
+    const next = existing.map((comment) => {
+      if (!ids.has(comment.id) || comment.sentAt === sentAt) {
+        return comment
+      }
+      changed = true
+      return { ...comment, sentAt }
+    })
+    return changed ? next : null
+  })
+  if (!result) {
+    return true
+  }
+  try {
+    await enqueueDiffCommentPersist(set, owner.worktreeId, get, result)
+    return true
+  } catch (err) {
+    console.error('Failed to persist diff comments:', err)
+    return false
+  }
 }
 
 export const createDiffCommentsSlice: StateCreator<AppState, [], [], DiffCommentsSlice> = (
@@ -225,37 +266,15 @@ export const createDiffCommentsSlice: StateCreator<AppState, [], [], DiffComment
   },
 
   markDiffCommentsSent: async (owner, commentIds, sentAt = Date.now()) => {
-    if (!readOwnedDiffComments(get(), owner)) {
-      return false
+    const ok = await persistSentAtChange(set, get, owner, commentIds, sentAt)
+    if (ok && commentIds.length > 0) {
+      recordReviewNoteInteraction(get)
     }
-    const worktreeId = owner.worktreeId
-    if (commentIds.length === 0) {
-      return true
-    }
-    const ids = new Set(commentIds)
-    const result = mutateDiffComments(set, owner, (existing) => {
-      let changed = false
-      const next = existing.map((comment) => {
-        if (!ids.has(comment.id) || comment.sentAt === sentAt) {
-          return comment
-        }
-        changed = true
-        return { ...comment, sentAt }
-      })
-      return changed ? next : null
-    })
-    if (!result) {
-      return true
-    }
-    try {
-      await enqueueDiffCommentPersist(set, worktreeId, get, result)
-    } catch (err) {
-      console.error('Failed to persist diff comments:', err)
-      return false
-    }
-    recordReviewNoteInteraction(get)
-    return true
+    return ok
   },
+
+  unmarkDiffCommentsSent: (owner, commentIds) =>
+    persistSentAtChange(set, get, owner, commentIds, undefined),
 
   deleteDiffComment: async (owner, commentId) => {
     if (!readOwnedDiffComments(get(), owner)) {
