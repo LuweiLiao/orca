@@ -3,7 +3,15 @@ import {
   diffCommentSendKey,
   isNoteInFlight
 } from '@/components/notes/delivery/notes-send-in-flight'
-import { createStore, host, note, OWNER, shown, WT } from './diff-comment-host.test-fixture'
+import {
+  createStore,
+  host,
+  note,
+  OWNER,
+  shown,
+  updateMeta,
+  WT
+} from './diff-comment-host.test-fixture'
 
 type ToastOptions = { action?: { label: string; onClick: () => void } }
 const toastError = vi.hoisted(() => vi.fn<(message: string, options?: ToastOptions) => void>())
@@ -137,5 +145,19 @@ describe('removing delivered review notes', () => {
       ['a', 'Edited mid-send', undefined]
     ])
     expect(host.notes.map((n) => n.body)).toEqual(['Edited mid-send'])
+  })
+
+  it('unmarks sentAt and persists, while staying idempotent for missing or already-unsent ids', async () => {
+    const a = { ...note('a'), sentAt: 1000 }
+    const b = note('b')
+    const store = createStore([a, b])
+
+    expect(await store.getState().unmarkDiffCommentsSent(OWNER, ['a'])).toBe(true)
+    expect(shown(store).find((n) => n.id === 'a')?.sentAt).toBeUndefined()
+    expect(host.notes.find((n) => n.id === 'a')?.sentAt).toBeUndefined()
+
+    const callsAfterUnmark = updateMeta.mock.calls.length
+    expect(await store.getState().unmarkDiffCommentsSent(OWNER, ['a', 'b', 'missing'])).toBe(true)
+    expect(updateMeta.mock.calls.length).toBe(callsAfterUnmark)
   })
 })

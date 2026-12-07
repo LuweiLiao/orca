@@ -166,6 +166,73 @@ async function runPdfSelectionNoteJourney(
   await expect(list).toContainText('needle result 1')
   await expect(list).toContainText('Reword this result')
   await orcaPage.screenshot({ path: testInfo.outputPath('chat-draft-note-opened.png') })
-  await orcaPage.keyboard.press('Escape')
+
+  // Removing the note from the draft pill restores the original PDF note to unsent.
+  await list.getByRole('button', { name: 'Delete annotation', exact: true }).click()
   await expect(list).toHaveCount(0)
+  await expect(pill).toHaveCount(0)
+  await expect
+    .poll(() =>
+      orcaPage.evaluate(
+        (id) =>
+          (window.__store?.getState().getDiffComments(id) ?? []).map((note) => ({
+            body: note.body,
+            sent: typeof note.sentAt === 'number'
+          })),
+        worktreeId
+      )
+    )
+    .toEqual([{ body: 'Reword this result', sent: false }])
+
+  // Add a second PDF selection note and send the chat message: only the sent note is auto-deleted.
+  await orcaPage.getByRole('button', { name: /^paper\.pdf.*Close tab$/ }).click()
+  const secondTarget = firstPage.locator('.textLayer span', { hasText: 'needle result 2' })
+  await expect(secondTarget).toBeVisible({ timeout: 30_000 })
+  await secondTarget.evaluate((span) => {
+    const range = document.createRange()
+    range.selectNodeContents(span)
+    const selection = window.getSelection()
+    selection?.removeAllRanges()
+    selection?.addRange(range)
+  })
+  await orcaPage.keyboard.press('Shift')
+  await orcaPage.getByRole('button', { name: 'Add note', exact: true }).click()
+  const secondComposer = orcaPage.locator('[data-pdf-note-composer]')
+  await expect(secondComposer).toContainText('needle result 2')
+  await secondComposer.getByPlaceholder('Add note for the AI').fill('Tighten second result')
+  await secondComposer.getByPlaceholder('Add note for the AI').press('Enter')
+  await expect(secondComposer).toHaveCount(0)
+  await expect(firstPage.locator('[data-pdf-note-badge]')).toHaveCount(2)
+
+  await orcaPage.evaluate(
+    ({ worktreeId, terminalTabId }) => {
+      const state = window.__store?.getState()
+      const tab = state?.unifiedTabsByWorktree[worktreeId]?.find(
+        (candidate) => candidate.contentType === 'terminal' && candidate.entityId === terminalTabId
+      )
+      if (tab) {
+        state?.activateTab(tab.id, { worktreeId })
+      }
+    },
+    { worktreeId, terminalTabId }
+  )
+  await expect(draft.getByRole('button', { name: '1 annotation', exact: true })).toBeVisible()
+  await draft.click()
+  await orcaPage.keyboard.press('Enter')
+
+  await expect
+    .poll(() =>
+      orcaPage.evaluate(
+        (id) =>
+          (window.__store?.getState().getDiffComments(id) ?? []).map((note) => ({
+            body: note.body,
+            sent: typeof note.sentAt === 'number'
+          })),
+        worktreeId
+      )
+    )
+    .toEqual([{ body: 'Reword this result', sent: false }])
+
+  await orcaPage.getByRole('button', { name: /^paper\.pdf.*Close tab$/ }).click()
+  await expect(firstPage.locator('[data-pdf-note-badge]')).toHaveCount(1)
 }
