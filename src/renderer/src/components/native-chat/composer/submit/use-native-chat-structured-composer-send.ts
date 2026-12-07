@@ -27,6 +27,7 @@ import {
   nativeChatAnnotationSendHooks,
   prepareNativeChatAnnotatedMessage
 } from '../../annotations/native-chat-annotation-delivery'
+import { structuredReviewNotesOnSettled } from '../../review-notes/native-chat-review-notes-delivery'
 import { completeNativeChatStructuredUserAction } from './native-chat-structured-user-action'
 import {
   isStructuredAgentSessionHostCommand,
@@ -240,6 +241,12 @@ export function useNativeChatStructuredComposerSend({
         ? null
         : prepareNativeChatAnnotatedMessage(annotationScopeKey, messageText)
       const annotationHooks = nativeChatAnnotationSendHooks(annotated)
+      const reviewNotesSettled = structuredReviewNotesOnSettled(
+        hostCommand,
+        submission.draft?.document,
+        messageText,
+        structuredTransport.worktreeId ?? submitted.owner?.workspaceId
+      )
       return dispatchNativeChatStructuredComposerText(
         structuredTransport,
         withConversationReferenceInstructions(annotated?.text ?? messageText),
@@ -252,11 +259,12 @@ export function useNativeChatStructuredComposerSend({
           ...(reply ? { replyCustody: () => replyTakenAt ?? null } : {}),
           ...(annotationHooks.onCreated ? { onCreated: annotationHooks.onCreated } : {}),
           ...(prepareAttachments ? { prepareAttachments } : {}),
-          ...(prepareAttachments || annotationHooks.onCreated
+          ...(prepareAttachments || annotationHooks.onCreated || reviewNotesSettled
             ? {
                 onSettled: (outcome) => {
                   stagedInput?.release()
                   annotationHooks.onSettled(outcome)
+                  reviewNotesSettled?.(outcome)
                 }
               }
             : {})
