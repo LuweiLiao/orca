@@ -44,6 +44,10 @@ import {
   type NativeChatLocalCommandAnswer
 } from '../../session/options/terminal/use-native-chat-local-command-answer'
 import { prepareNativeChatAnnotatedMessage } from '../../annotations/native-chat-annotation-delivery'
+import {
+  prepareNativeChatReviewNotesDelivery,
+  resolvePtyChatWorktreeId
+} from '../../review-notes/native-chat-review-notes-delivery'
 import { withConversationReferenceInstructions } from '../../../../../../shared/conversation-reference'
 import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
 import { promptOrchestrationCards } from '../../orchestration-cards/native-chat-prompt-orchestration-cards'
@@ -136,6 +140,14 @@ export function useNativeChatPtyComposerSend(args: {
         retry || classification === 'command'
           ? null
           : prepareNativeChatAnnotatedMessage(annotationScopeKey, text)
+      const reviewNotes =
+        classification === 'command'
+          ? null
+          : prepareNativeChatReviewNotesDelivery({
+              document: retry ? undefined : submitted.document,
+              text,
+              worktreeId: resolvePtyChatWorktreeId(args.draftScopeKey, args.terminalTabId)
+            })
       text = annotated?.text ?? text
       if (annotated && text.trim() === '' && imagePaths.length === 0) {
         return false
@@ -168,17 +180,19 @@ export function useNativeChatPtyComposerSend(args: {
               }
             }
           : launchSendOptions
-      // The terminal acknowledged the write: the annotations it carried are delivered.
-      const sendOptions = annotated?.hasAnnotations
-        ? {
-            ...echoOptions,
-            onDeliverySettled: (acknowledged: boolean) => {
-              if (acknowledged) {
-                annotated.consume()
+      // The terminal acknowledged the write: the annotations and review notes it carried are delivered.
+      const sendOptions =
+        annotated?.hasAnnotations || reviewNotes?.hasNotes
+          ? {
+              ...echoOptions,
+              onDeliverySettled: (acknowledged: boolean) => {
+                if (acknowledged) {
+                  annotated?.consume()
+                  reviewNotes?.onAcknowledged()
+                }
               }
             }
-          }
-        : echoOptions
+          : echoOptions
       let pendingHandle: NativeChatSendHandle | null = null
       // Why: slash-like text must not silently drop its attached images.
       if (route === 'command') {
