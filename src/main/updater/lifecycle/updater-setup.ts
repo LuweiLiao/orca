@@ -220,13 +220,10 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
     autoUpdater.autoRunAppAfterInstall = this.updateInstallMode === 'interactive'
     // Keep native updater diagnostics visible through local logging.
     autoUpdater.logger = createUpdaterDiagnosticLogger() as never
-    const installDirectory = resolveWindowsUpdateInstallDirectory(
-      process.platform,
-      process.execPath
-    )
-    if (installDirectory) {
+    const dir = resolveWindowsUpdateInstallDirectory(process.platform, process.execPath)
+    if (dir) {
       // NsisUpdater reads installDirectory, which the cross-platform AppUpdater type omits.
-      Object.assign(autoUpdater, { installDirectory })
+      Object.assign(autoUpdater, { installDirectory: dir })
     }
 
     // Security: never re-add a verifyUpdateCodeSignature override — a no-op disables electron-updater's built-in Authenticode check and accepts any installer.
