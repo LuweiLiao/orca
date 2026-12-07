@@ -173,10 +173,7 @@ export async function sendGroupMessage(args: {
     agents = [...terminals, ...listAddressableStructuredWorkers(db)]
   }
   // Authority, audience and candidates are read after the last wait, before any effect.
-  function selectCandidates(): {
-    candidates: GroupCandidate[]
-    groupWarnings: SendRecipientWarning[]
-  } {
+  function selectCandidates() {
     revalidateLegacyCoordinator?.()
     if (!worktreeGroup) {
       audienceRunId = resolveAudienceRunId()
@@ -223,7 +220,7 @@ export async function sendGroupMessage(args: {
     groupAddress,
     from,
     candidates,
-    (handle: string) => statuses.get(handle) ?? null
+    (h) => statuses.get(h) ?? null
   )
   if (handles.length === 0) {
     // Preserve the recovery addresses even when every worker was skipped.
