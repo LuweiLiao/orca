@@ -152,20 +152,14 @@ export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Par
         }
         return { showDotfilesByWorktree: next }
       }),
-    toggleShowDotfilesForWorktree: (worktreeId) =>
-      set((s) => {
-        if (!worktreeId) {
-          return s
-        }
-        const nextShowDotfiles = !(s.showDotfilesByWorktree[worktreeId] ?? true)
-        const next = { ...s.showDotfilesByWorktree }
-        if (nextShowDotfiles) {
-          delete next[worktreeId]
-        } else {
-          next[worktreeId] = false
-        }
-        return { showDotfilesByWorktree: next }
-      }),
+    toggleShowDotfilesForWorktree: (worktreeId) => {
+      if (worktreeId) {
+        get().setShowDotfilesForWorktree(
+          worktreeId,
+          !(get().showDotfilesByWorktree[worktreeId] ?? true)
+        )
+      }
+    },
 
     notificationsMutedByWorktree: {},
     toggleWorktreeNotificationsMuted: (worktreeId) =>
