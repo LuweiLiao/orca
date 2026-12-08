@@ -52,16 +52,13 @@ export abstract class BrowserManagerRegistration extends BrowserManagerNativeGue
       return false
     }
     const guest = webContents.fromId(webContentsId)
-    if (!guest || guest.isDestroyed()) {
-      return false
-    }
-
-    // Renderer-supplied IDs may name privileged windows; accept only webviews.
-    if (guest.getType() !== 'webview') {
-      return false
-    }
-    if (!this.policyAttachedGuestIds.has(webContentsId)) {
-      // Trust only webviews that passed attach-time policy installation.
+    // Renderer-supplied IDs may name privileged windows; accept only policy-attached webviews.
+    if (
+      !guest ||
+      guest.isDestroyed() ||
+      guest.getType() !== 'webview' ||
+      !this.policyAttachedGuestIds.has(webContentsId)
+    ) {
       return false
     }
     // Another native window's guest of this page stays live beside this one.
@@ -84,10 +81,8 @@ export abstract class BrowserManagerRegistration extends BrowserManagerNativeGue
 
     // Why: dispose before updating the renderer map so an active swipe clears on the previous renderer.
     const previousShortcutCleanup = this.shortcutForwardingCleanupByTabId.get(browserTabId)
-    if (previousShortcutCleanup) {
-      this.shortcutForwardingCleanupByTabId.delete(browserTabId)
-      previousShortcutCleanup()
-    }
+    this.shortcutForwardingCleanupByTabId.delete(browserTabId)
+    previousShortcutCleanup?.()
 
     const previousWebContentsId = this.webContentsIdByTabId.get(browserTabId)
     if (previousWebContentsId !== undefined && previousWebContentsId !== webContentsId) {
