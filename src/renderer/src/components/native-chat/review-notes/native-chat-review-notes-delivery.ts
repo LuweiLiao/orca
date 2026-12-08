@@ -1,6 +1,7 @@
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { JSONContent } from '@tiptap/react'
 import { useAppStore } from '@/store'
+import { ownWorkspaceEntries } from '@/lib/workspace/ownership/own-workspace-entries'
 import {
   diffCommentOwnerKey,
   readOwnedDiffComments,
@@ -115,12 +116,12 @@ export function resolvePtyChatWorktreeId(
     return draftOwner
   }
   const state = useAppStore.getState()
-  for (const [worktreeId, tabs] of Object.entries(state.unifiedTabsByWorktree ?? {})) {
+  for (const [worktreeId, tabs] of ownWorkspaceEntries(state.unifiedTabsByWorktree ?? {})) {
     if (tabs?.some((tab) => tab.entityId === terminalTabId || tab.id === terminalTabId)) {
       return worktreeId
     }
   }
-  for (const [worktreeId, tabs] of Object.entries(state.tabsByWorktree ?? {})) {
+  for (const [worktreeId, tabs] of ownWorkspaceEntries(state.tabsByWorktree ?? {})) {
     if (tabs?.some((tab) => tab.id === terminalTabId)) {
       return worktreeId
     }
@@ -188,6 +189,30 @@ export function structuredReviewNotesOnSettled(
   }
   const delivery = prepareNativeChatReviewNotesDelivery({ document, text, worktreeId })
   return delivery.hasNotes ? delivery.onSettled : undefined
+}
+
+export function structuredSendOnSettled(args: {
+  hostCommand: boolean
+  document: JSONContent | undefined
+  text: string
+  worktreeId: string | undefined
+  stagedRelease?: () => void
+  annotationOnSettled?: (outcome: string) => void
+}): ((outcome: string) => void) | undefined {
+  const reviewNotes = structuredReviewNotesOnSettled(
+    args.hostCommand,
+    args.document,
+    args.text,
+    args.worktreeId
+  )
+  if (!args.stagedRelease && !args.annotationOnSettled && !reviewNotes) {
+    return undefined
+  }
+  return (outcome) => {
+    args.stagedRelease?.()
+    args.annotationOnSettled?.(outcome)
+    reviewNotes?.(outcome)
+  }
 }
 
 /**
