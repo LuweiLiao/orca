@@ -1,5 +1,6 @@
 import { getCatalogPlatform } from './agent-catalog-platform'
 import openClaudeLogoUrl from '../../../../../resources/openclaude-logo.png?url'
+import { TUI_AGENT_DISPLAY_NAMES } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import {
   getTuiAgentLaunchCommand,
   TUI_AGENT_CONFIG
@@ -29,6 +30,12 @@ export function primaryAgentCatalogEntries(): AgentCatalogEntry[] {
       // Crop OpenClaude’s official padded favicon so the mark remains legible at 12px.
       iconUrl: openClaudeLogoUrl,
       homepageUrl: 'https://openclaude.gitlawb.com/'
+    },
+    {
+      id: 'ccb',
+      label: TUI_AGENT_DISPLAY_NAMES.ccb,
+      cmd: 'ccb',
+      homepageUrl: 'https://code.claude.com/docs'
     },
     {
       id: 'codex',
