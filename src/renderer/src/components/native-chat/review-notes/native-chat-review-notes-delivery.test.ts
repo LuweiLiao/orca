@@ -107,7 +107,7 @@ function createReviewNotesEditor(content: ReturnType<typeof promptTextContent>):
 }
 
 describe('native chat review-notes delivery lifecycle', () => {
-  const originalApi: unknown = Reflect.get(window, 'api')
+  const originalApi: unknown = window.api
 
   beforeEach(() => {
     vi.clearAllMocks()
