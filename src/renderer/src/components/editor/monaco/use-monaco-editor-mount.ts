@@ -101,10 +101,7 @@ export function useMonacoEditorMount(params: MonacoEditorMountParams): OnMount {
       let autoHeightSub: { dispose: () => void } | null = null
       let autoHeightFrame: number | null = null
       const updateAutoHeight = (): void => {
-        if (!autoHeight) {
-          return
-        }
-        if (autoHeightFrame !== null) {
+        if (!autoHeight || autoHeightFrame !== null) {
           return
         }
         autoHeightFrame = window.requestAnimationFrame(() => {
