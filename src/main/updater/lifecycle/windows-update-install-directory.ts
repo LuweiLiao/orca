@@ -14,6 +14,7 @@ const INSTALL_FILES = new Set([
   'licenses.chromium.html',
   'snapshot_blob.bin',
   'v8_context_snapshot.bin',
+  'version',
   'vk_swiftshader_icd.json'
 ])
 // Electron upgrades add/rename runtime libraries and packs; only these binary types are matched by extension.
