@@ -9,8 +9,23 @@ const roots: string[] = []
 function installLayout(directory: string): string {
   mkdirSync(join(directory, 'locales'), { recursive: true })
   mkdirSync(join(directory, 'resources'), { recursive: true })
-  writeFileSync(join(directory, 'Orca.exe'), '')
-  writeFileSync(join(directory, 'Uninstall Orca.exe'), '')
+  for (const file of [
+    'Orca.exe',
+    'Uninstall Orca.exe',
+    'Orca_wer.dll',
+    'chrome_100_percent.pak',
+    'ffmpeg.dll',
+    'icudtl.dat',
+    'LICENSE.electron.txt',
+    'LICENSES.chromium.html',
+    'resources.pak',
+    'snapshot_blob.bin',
+    'v8_context_snapshot.bin',
+    'version',
+    'vk_swiftshader_icd.json'
+  ]) {
+    writeFileSync(join(directory, file), '')
+  }
   return directory
 }
 
@@ -71,5 +86,13 @@ describe('resolveWindowsUpdateInstallDirectory', () => {
         resolveWindowsUpdateInstallDirectory('win32', join(staged, 'Orca.exe'), [])
       ).toBeUndefined()
     }
+  })
+
+  it('rejects a directory with unexpected user files alongside the Electron 45 layout', () => {
+    const root = mkdtempSync(join(tmpdir(), 'orca-install-directory-'))
+    roots.push(root)
+    const dir = installLayout(join(root, 'shared'))
+    writeFileSync(join(dir, 'notes.txt'), 'keep me')
+    expect(resolveWindowsUpdateInstallDirectory('win32', join(dir, 'Orca.exe'))).toBeUndefined()
   })
 })
