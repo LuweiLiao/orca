@@ -14,6 +14,19 @@ export const ANTIGRAVITY_EFFORT_LEVELS = [
 
 export type AntigravityEffortLevel = (typeof ANTIGRAVITY_EFFORT_LEVELS)[number]
 
+const ANTIGRAVITY_EFFORT_LABELS: Readonly<Record<AntigravityEffortLevel, string>> = {
+  none: 'None',
+  minimal: 'Minimal',
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+  xhigh: 'Extra high',
+  max: 'Max'
+}
+
+const isAntigravityEffortLevel = (value: string): boolean =>
+  ANTIGRAVITY_EFFORT_LEVELS.some((level) => level === value)
+
 export const ANTIGRAVITY_LEVEL_SUFFIX = new RegExp(
   `^(.+)[-:](${ANTIGRAVITY_EFFORT_LEVELS.join('|')})$`
 )
@@ -50,11 +63,10 @@ const ANTIGRAVITY_EFFORT: CatalogOption = {
   category: 'thought_level',
   kind: {
     type: 'select',
-    choices: [
-      { value: 'low', label: 'Low' },
-      { value: 'medium', label: 'Medium' },
-      { value: 'high', label: 'High' }
-    ],
+    choices: ANTIGRAVITY_EFFORT_LEVELS.map((value) => ({
+      value,
+      label: ANTIGRAVITY_EFFORT_LABELS[value]
+    })),
     defaultValue: 'high'
   },
   apply: {
@@ -64,7 +76,8 @@ const ANTIGRAVITY_EFFORT: CatalogOption = {
         {
           kind: 'value',
           names: ANTIGRAVITY_EFFORT_FLAGS,
-          lift: 'separate-and-long-equals'
+          lift: 'separate-and-long-equals',
+          recognizes: isAntigravityEffortLevel
         }
       ],
       '--effort'
