@@ -91,6 +91,12 @@
   Pop $R0
 !macroend
 
+!macro ORCA_ENSURE_SHORTCUT LINK
+  ${ifNot} ${FileExists} "${LINK}"
+    !insertmacro ORCA_REWRITE_SHORTCUT "${LINK}"
+  ${endIf}
+!macroend
+
 !macro customInstall
   !insertmacro ORCA_REGISTER_DOCUMENT_PROGID "${MARKDOWN_PROGID}" "Markdown Document"
   !insertmacro ORCA_REGISTER_DOCUMENT_PROGID "${TABULAR_PROGID}" "Tabular Document"
@@ -102,6 +108,21 @@
   !insertmacro ORCA_REPAIR_MOVED_SHORTCUT "$newStartMenuLink"
   !insertmacro ORCA_REPAIR_MOVED_SHORTCUT "$newDesktopLink"
   !insertmacro ORCA_REPAIR_MOVED_SHORTCUT "$QUICKLAUNCH\User Pinned\TaskBar\${SHORTCUT_NAME}.lnk"
+  ; electron-builder skips recreating missing shortcuts on --updated; restore lost Start Menu and Desktop links.
+  ${if} ${isUpdated}
+    !ifndef DO_NOT_CREATE_START_MENU_SHORTCUT
+      ${ifNot} ${FileExists} "$newStartMenuLink"
+        !insertmacro createMenuDirectory
+        !insertmacro ORCA_REWRITE_SHORTCUT "$newStartMenuLink"
+        StrCpy $launchLink "$newStartMenuLink"
+      ${endIf}
+    !endif
+    !ifndef DO_NOT_CREATE_DESKTOP_SHORTCUT
+      ${ifNot} ${isNoDesktopShortcut}
+        !insertmacro ORCA_ENSURE_SHORTCUT "$newDesktopLink"
+      ${endIf}
+    !endif
+  ${endIf}
   ; Why: Explorer caches the association list until told otherwise.
   System::Call "shell32::SHChangeNotify(i,i,i,i) (0x08000000, 0x1000, 0, 0)"
 !macroend
