@@ -158,11 +158,13 @@ export abstract class UpdaterInstallExecution extends UpdaterMacInstallPreflight
         setMacInstallPreflightInProgress(false)
         this.quitAndInstallNativeInvoked = true
         // Invoke before destroying PTYs/close guards so synchronous failure leaves the app usable.
-        const supervisorOwnsRelaunch = this.updateInstallMode === 'supervised-headless-serve'
-        const silent = trigger !== 'manual' || supervisorOwnsRelaunch
-        runWithLaunchPath(() =>
-          this.getAutoUpdater().quitAndInstall(silent, !supervisorOwnsRelaunch)
-        )
+        const isForceRunAfter = this.updateInstallMode !== 'supervised-headless-serve'
+        // Interactive Windows installs keep the NSIS progress banner visible so users do not reopen mid-update.
+        const silent = !isForceRunAfter || (process.platform !== 'win32' && trigger !== 'manual')
+        const autoUpdater = this.getAutoUpdater()
+        const installDir = 'installDirectory' in autoUpdater ? autoUpdater.installDirectory : null
+        console.info('[updater] quitAndInstall', { isSilent: silent, isForceRunAfter, installDir })
+        runWithLaunchPath(() => autoUpdater.quitAndInstall(silent, isForceRunAfter))
         span.addEvent('native_quit_and_install_invoked')
 
         // Synchronous error dispatch may already have cleared the handoff; skip destructive prep.
