@@ -84,7 +84,9 @@ export abstract class UpdaterDownloadInstall extends UpdaterInstallAdmission {
     const required = status.state === 'available' && this.isRequiredTeamUpdate(status.version)
     if (status.state === 'available' && this.autoUpdater && this.implicitInstallOnQuit) {
       this.macTeamDownloadDeferred = this.shouldDeferTeamMacStaging()
-      this.autoUpdater.autoInstallOnAppQuit = !required && !this.macTeamDownloadDeferred
+      // Windows LLW downloads in the background; never start an invisible /S NSIS install on normal quit.
+      this.autoUpdater.autoInstallOnAppQuit =
+        process.platform !== 'win32' && !required && !this.macTeamDownloadDeferred
     }
     this.automaticDownloadOfferVersion =
       eligible && backgroundCheck && status.state === 'available' ? status.version : null
