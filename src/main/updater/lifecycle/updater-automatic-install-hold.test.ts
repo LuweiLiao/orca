@@ -8,6 +8,7 @@ const { autoUpdater, nativeUpdater, hasAutomaticInstallBlockingWork } = await vi
     const { EventEmitter } = await import('node:events')
     return {
       autoUpdater: Object.assign(new EventEmitter(), {
+        autoInstallOnAppQuit: false,
         setFeedURL: vi.fn(),
         checkForUpdates: vi.fn<() => Promise<unknown>>(),
         downloadUpdate: vi.fn(async () => []),
@@ -57,6 +58,7 @@ describe('automatic install held for live sessions', () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
     autoUpdater.removeAllListeners()
     nativeUpdater.removeAllListeners()
+    autoUpdater.autoInstallOnAppQuit = false
     autoUpdater.quitAndInstall.mockClear()
     hasAutomaticInstallBlockingWork.mockReset().mockReturnValue(true)
     autoUpdater.checkForUpdates.mockImplementation(async () => {
@@ -79,6 +81,9 @@ describe('automatic install held for live sessions', () => {
 
     await downloadAutomatically(updater)
     expect(autoUpdater.quitAndInstall).not.toHaveBeenCalled()
+    expect(autoUpdater.autoInstallOnAppQuit).toBe(false)
+    updater.applyTeamPolicyBeforeQuit()
+    expect(autoUpdater.autoInstallOnAppQuit).toBe(false)
     const held = updater.getUpdateStatus()
     expect(held).toMatchObject({
       state: 'downloaded',
@@ -86,10 +91,33 @@ describe('automatic install held for live sessions', () => {
       automaticInstallHeld: true
     })
     expect(held).not.toHaveProperty('installing')
+    expect(held).not.toHaveProperty('installOnQuit')
 
     hasAutomaticInstallBlockingWork.mockReturnValue(false)
     await downloadAutomatically(updater)
     expect(autoUpdater.quitAndInstall).toHaveBeenCalledTimes(1)
+    expect(autoUpdater.quitAndInstall).toHaveBeenCalledWith(false, true)
+  })
+
+  it('uses a visible installer on manual Windows updates and keeps normal quit clean', async () => {
+    const updater = new UpdaterSetup()
+    updater.setupAutoUpdater(null, {
+      getAutomaticUpdateMode: () => 'notify',
+      getLastUpdateCheckAt: Date.now
+    })
+
+    updater.checkForUpdates()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(autoUpdater.autoInstallOnAppQuit).toBe(false)
+
+    autoUpdater.emit('update-downloaded', { version: '1.1.0', files: [] })
+    updater.applyTeamPolicyBeforeQuit()
+    expect(autoUpdater.autoInstallOnAppQuit).toBe(false)
+
+    updater.quitAndInstall('manual')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(autoUpdater.quitAndInstall).toHaveBeenCalledTimes(1)
+    expect(autoUpdater.quitAndInstall).toHaveBeenCalledWith(false, true)
   })
 })
 
