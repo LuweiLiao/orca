@@ -219,9 +219,13 @@ export class UpdateInstaller {
         handoff.markNativeInvoked()
         installerSessionRelease.freezeWindowListForInstaller()
         // Invoke before destroying PTYs/close guards so synchronous failure leaves the app usable.
-        const supervisorOwnsRelaunch = settings.installMode === 'supervised-headless-serve'
-        const silent = trigger !== 'manual' || supervisorOwnsRelaunch
-        runWithLaunchPath(() => feed.autoUpdater().quitAndInstall(silent, !supervisorOwnsRelaunch))
+        const isForceRunAfter = settings.installMode !== 'supervised-headless-serve'
+        // Interactive Windows installs keep the NSIS progress banner visible so users do not reopen mid-update.
+        const silent = !isForceRunAfter || (process.platform !== 'win32' && trigger !== 'manual')
+        const autoUpdater = feed.autoUpdater()
+        const installDir = 'installDirectory' in autoUpdater ? autoUpdater.installDirectory : null
+        console.info('[updater] quitAndInstall', { isSilent: silent, isForceRunAfter, installDir })
+        runWithLaunchPath(() => autoUpdater.quitAndInstall(silent, isForceRunAfter))
         span.addEvent('native_quit_and_install_invoked')
 
         // Synchronous error dispatch may already have cleared the handoff; skip destructive prep.
