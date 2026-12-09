@@ -9,6 +9,9 @@ import {
 } from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
 import type { Translate } from '../../../../i18n/use-translate'
 import { translate } from '@/i18n/i18n'
+import { readNativeChatComposerDraft } from '../../drafts/native-chat-composer-draft-store'
+import { resolveNativeChatPastedText } from '../../paste/native-chat-composer-pasted-text-references'
+import { promptHasInteractionModeSkill } from '../editor/native-chat-prompt-document'
 
 export type NativeChatComposerSendState = {
   /** Why Send is disabled, when the user can do something about it. */
@@ -162,4 +165,41 @@ export function nativeChatComposerSendState(
         ? (transport?.promptSuggestion?.text ?? undefined)
         : undefined
   }
+}
+
+export function isNativeChatComposerMessageDelivery(input: {
+  active: boolean
+  agent?: AgentType
+  draft: string
+  draftScopeKey: string
+  matchesOrcaCommand: boolean
+  structuredTransport?: Pick<
+    NativeChatStructuredComposerTransport,
+    'threadGoal' | 'optionSnapshot' | 'mcpPanel'
+  >
+}): boolean {
+  const { active, agent, draft, draftScopeKey, matchesOrcaCommand, structuredTransport } = input
+  const threadGoal = structuredTransport?.threadGoal
+  const commandText = structuredTransport
+    ? resolveNativeChatPastedText(draftScopeKey, draft)
+    : draft
+  return (
+    !(active && threadGoal !== undefined) &&
+    !matchesOrcaCommand &&
+    !(
+      structuredTransport &&
+      !promptHasInteractionModeSkill(
+        agent ?? '',
+        commandText,
+        readNativeChatComposerDraft(draftScopeKey).document
+      ) &&
+      isStructuredAgentSessionHostCommand(
+        commandText,
+        threadGoal !== undefined,
+        agent,
+        structuredTransport.optionSnapshot,
+        structuredTransport.mcpPanel !== undefined
+      )
+    )
+  )
 }
