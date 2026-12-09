@@ -14,17 +14,14 @@ import {
   clearNativeChatComposerDraftIfUnchanged,
   readNativeChatComposerDraft
 } from '../../drafts/native-chat-composer-draft-store'
-import {
-  isBareStructuredAgentSessionGoalCommand,
-  isStructuredAgentSessionHostCommand
-} from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
+import { isBareStructuredAgentSessionGoalCommand } from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
+import { isNativeChatComposerMessageDelivery } from './native-chat-composer-send-state'
 import {
   structuredAgentSessionGoalObjective,
   structuredAgentSessionModePickDraft,
   structuredAgentSessionPickEntersGoalMode
 } from '../../../../../../shared/agent-session/view/structured-agent-session-goal-mode'
 import { agentSessionInteractionCommand } from '../../../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
-import { promptHasInteractionModeSkill } from '../editor/native-chat-prompt-document'
 import type { NativeChatResumeCommand } from '../pickers/use-native-chat-resume-command'
 import { runSessionOptionSurfaceCall } from '../../session/options/controls/native-chat-session-option-surface-call'
 import {
@@ -32,10 +29,7 @@ import {
   type NativeChatComposerInput
 } from '../editor/native-chat-composer-input'
 
-import {
-  admitNativeChatPastedText,
-  resolveNativeChatPastedText
-} from '../../paste/native-chat-composer-pasted-text-references'
+import { admitNativeChatPastedText } from '../../paste/native-chat-composer-pasted-text-references'
 import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
 import { useNativeChatComposerRequestedSend } from '../../orchestration-cards/native-chat-composer-send-request'
 
@@ -78,10 +72,18 @@ export function useNativeChatComposerSubmit(args: {
   /** Saved annotations make an empty draft sendable: they are the message. */
   hasAnnotations: boolean
 } {
-  const { caret, disabled, draft, draftScopeKey, imageAttachments, sendPty, sendStructured } = args
+  const {
+    caret,
+    disabled,
+    draft,
+    draftScopeKey,
+    heldReason,
+    imageAttachments,
+    sendPty,
+    sendStructured
+  } = args
   const { hasAnnotations } = useNativeChatAnnotationComposer()
   const held = args.held === true
-  const heldReason = args.heldReason
   const { agent, orcaCommands, setCaret, setDraft, structuredTransport, submitEmpty, textareaRef } =
     args
   const reportedMentionHold = useRef(false)
@@ -295,27 +297,14 @@ export function useNativeChatComposerSubmit(args: {
 
   const exit = useCallback(() => setEntered(false), [setEntered])
   const goalMode = useMemo(() => ({ active, exit, interceptPick }), [active, exit, interceptPick])
-  const commandText = structuredTransport
-    ? resolveNativeChatPastedText(draftScopeKey, draft)
-    : draft
-  const messageDelivery =
-    !(active && threadGoal !== undefined) &&
-    !orcaCommands?.matchesDraft(draft) &&
-    !(
-      structuredTransport &&
-      !promptHasInteractionModeSkill(
-        args.agent ?? '',
-        commandText,
-        readNativeChatComposerDraft(draftScopeKey).document
-      ) &&
-      isStructuredAgentSessionHostCommand(
-        commandText,
-        threadGoal !== undefined,
-        args.agent,
-        structuredTransport.optionSnapshot,
-        structuredTransport.mcpPanel !== undefined
-      )
-    )
+  const messageDelivery = isNativeChatComposerMessageDelivery({
+    active,
+    agent: args.agent,
+    draft,
+    draftScopeKey,
+    matchesOrcaCommand: orcaCommands?.matchesDraft(draft) === true,
+    structuredTransport
+  })
   useNativeChatComposerRequestedSend({
     draftScopeKey,
     draft,
