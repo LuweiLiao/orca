@@ -39,7 +39,9 @@ export class QuitTimeInstall {
     const { feed, teamRules } = this.updater
     if (feed.loadedUpdater && this.supported) {
       this.isMacStagingHeldForTeam = teamRules.defersMacStaging()
-      feed.loadedUpdater.autoInstallOnAppQuit = !required && !this.isMacStagingHeldForTeam
+      // Windows LLW downloads in the background; never start an invisible /S NSIS install on normal quit.
+      feed.loadedUpdater.autoInstallOnAppQuit =
+        process.platform !== 'win32' && !required && !this.isMacStagingHeldForTeam
     }
   }
 
@@ -63,6 +65,7 @@ export class QuitTimeInstall {
     if (feed.loadedUpdater && this.supported) {
       const version = status.pendingInstallVersion()
       feed.loadedUpdater.autoInstallOnAppQuit =
+        process.platform !== 'win32' &&
         !this.isMacStagingDeferred() &&
         !teamRules.defersMacStaging() &&
         this.requiredDownloadVersion !== version &&
