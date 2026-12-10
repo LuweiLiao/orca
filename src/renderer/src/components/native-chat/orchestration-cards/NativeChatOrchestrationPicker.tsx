@@ -15,7 +15,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { AgentIcon } from '@/components/agent/icons/AgentIcon'
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
-import { filterEnabledTuiAgents } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
+import { listedAgentIds } from '../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import { useDetectedAgents } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
 import { useAppStore } from '@/store'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
@@ -108,8 +108,8 @@ export function OrchestrationPickerContent({
   const disabledAgents = useAppStore((state) => state.settings?.disabledTuiAgents)
   const [selected, setSelected] = useState<OrchestrationAgentSelection[]>(initialSelections)
   const [models, setModels] = useState<Record<string, OrchestrationModel[] | null>>({})
-  const available = new Set([
-    ...filterEnabledTuiAgents(inventory.detectedIds ?? [], disabledAgents),
+  const available = new Set<string>([
+    ...listedAgentIds({ detected: inventory.detectedIds, disabled: disabledAgents }),
     ...initialSelections.map((entry) => entry.agent)
   ])
   const agents = getAgentCatalog().filter((entry) => available.has(entry.id))
