@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeModelForPricing } from './codex-model-pricing'
+import { normalizeModelForPricing } from '../../shared/agent-usage/pricing/codex-model-pricing'
 
 describe('normalizeModelForPricing dated snapshots', () => {
   it.each([

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAppStore } from '@/store'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { useDetectedAgents } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
-import { filterEnabledTuiAgents } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
+import { listedAgentIds } from '../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import { parseAgentDelegationTextRequest } from '../../../../../shared/agent-delegation-text-request'
 import { agentDelegationProviderNames } from '../../../../../shared/agent-delegation-text-vocabulary'
 import {
@@ -89,7 +89,9 @@ export function useNativeChatTextDelegation(args: {
     if (!host || detectionFailed) {
       return new Set<string>()
     }
-    return detectedIds ? new Set<string>(filterEnabledTuiAgents(detectedIds, disabledAgents)) : null
+    return detectedIds
+      ? new Set<string>(listedAgentIds({ detected: detectedIds, disabled: disabledAgents }))
+      : null
   }, [active, host, detectionFailed, detectedIds, disabledAgents])
 
   const [catalogs, setCatalogs] = useState<HostCatalogs | null>(null)
