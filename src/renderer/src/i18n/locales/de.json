@@ -5502,7 +5502,8 @@
           "statusDownloaded": "Aktualisierung zur Installation bereit",
           "statusError": "Aktualisierungsfehler"
         },
-        "2d6c3703a9": "Deine Terminalsitzungen und die meisten Chats werden durch das Update nicht unterbrochen."
+        "2d6c3703a9": "Deine Terminalsitzungen und die meisten Chats werden durch das Update nicht unterbrochen.",
+        "09a55c39b5": "Wird installiert…"
       },
       "WorktreeJumpPalette": {
         "ac037cfac2": "Navigieren",

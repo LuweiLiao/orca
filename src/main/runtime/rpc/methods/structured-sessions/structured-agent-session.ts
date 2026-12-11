@@ -13,6 +13,7 @@ import { STRUCTURED_AGENT_SESSION_SKIP_ASYNC_QUESTIONS_METHODS } from './convers
 import { STRUCTURED_AGENT_SESSION_CLOSE_METHOD } from './conversation/structured-agent-session-close-method'
 import { STRUCTURED_AGENT_SESSION_DELETE_METHOD } from './conversation/structured-agent-session-delete-method'
 import { STRUCTURED_AGENT_SESSION_SUBSCRIBE_METHOD } from './subscriptions/structured-agent-session-subscribe-method'
+import { STRUCTURED_AGENT_SESSION_UNSUBSCRIBE_METHOD } from './subscriptions/structured-agent-session-unsubscribe-method'
 import { STRUCTURED_AGENT_SESSION_LIVE_TEXT_SHOWN_METHOD } from './subscriptions/structured-agent-session-live-text-shown-method'
 import {
   clientReadsCurrentRequests,
@@ -28,7 +29,6 @@ import {
   ensureStructuredHostInstalled as ensureHostInstalled,
   requireInstalledStructuredHost as requireInstalledHost,
   requireStructuredCapability,
-  requireStructuredCleanupHost,
   requireStructuredSessionHost as requireSessionHost,
   structuredCallerFor as callerFor
 } from './creation/structured-agent-session-gate'
@@ -45,7 +45,6 @@ import { STRUCTURED_AGENT_SESSION_RENAME_METHODS } from './conversation/structur
 import { STRUCTURED_AGENT_SESSION_QUEUED_METHODS } from './conversation/structured-agent-session-queued-methods'
 import { STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS } from './conversation/structured-agent-session-restart-resume'
 import { STRUCTURED_AGENT_SESSION_STATUS_METHODS } from './subscriptions/structured-agent-session-status-stream'
-import { structuredAgentSessionSubscriptionBase as subscriptionBaseFor } from './subscriptions/structured-agent-session-subscription-id'
 import { STRUCTURED_AGENT_SESSION_TURN_COMPLETION_METHODS } from './subscriptions/structured-agent-session-turn-completion-stream'
 import { STRUCTURED_AGENT_SESSION_THREAD_GOAL_METHODS } from './conversation/structured-agent-session-thread-goal'
 import { STRUCTURED_AGENT_SESSION_CONVERSATION_OUTLINE_METHODS } from './history/structured-agent-session-conversation-outline'
@@ -65,8 +64,7 @@ import {
   RewindCheckpointParams,
   RewindParams,
   SendParams,
-  SleepWorkspaceParams,
-  UnsubscribeParams
+  SleepWorkspaceParams
 } from '../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
 import '../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-continue-params'
 import '../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-rename-params'
@@ -261,23 +259,7 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
   }),
   STRUCTURED_AGENT_SESSION_SUBSCRIBE_METHOD,
   STRUCTURED_AGENT_SESSION_LIVE_TEXT_SHOWN_METHOD,
-  defineMethod({
-    name: 'agentSession.unsubscribe',
-    permission: 'workspace',
-    share: SHARE_BY_SESSION,
-    params: UnsubscribeParams,
-    handler: async (params, ctx) => {
-      requireStructuredCleanupHost(ctx)
-      const base = subscriptionBaseFor(ctx, params.sessionId)
-      if (params.subscriptionId) {
-        ctx.runtime.cleanupSubscription(`${base}:${params.subscriptionId}`)
-        return { unsubscribed: true }
-      }
-      ctx.runtime.cleanupSubscription(base)
-      ctx.runtime.cleanupSubscriptionsByPrefix(`${base}:`)
-      return { unsubscribed: true }
-    }
-  }),
+  STRUCTURED_AGENT_SESSION_UNSUBSCRIBE_METHOD,
   ...STRUCTURED_AGENT_SESSION_HOLD_METHODS,
   ...STRUCTURED_AGENT_SESSION_REVEAL_METHODS,
   ...STRUCTURED_AGENT_SESSION_REGENERATE_NAME_METHODS,

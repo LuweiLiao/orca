@@ -21665,7 +21665,8 @@
           "statusDownloading": "Baixando atualização",
           "statusDownloaded": "Atualização pronta para instalar",
           "statusError": "Erro na atualização"
-        }
+        },
+        "09a55c39b5": "Instalando..."
       },
       "LinearIssueWorkspace": {
         "ad5dec37b7": "Pré-visualize, edite e comece a trabalhar a partir da issue selecionada.",

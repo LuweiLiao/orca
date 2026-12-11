@@ -5213,7 +5213,8 @@
           "statusDownloaded": "Mise à jour prête à être installée",
           "statusError": "Erreur de mise à jour"
         },
-        "2d6c3703a9": "Vos sessions de terminal et la plupart des chats ne seront pas interrompus pendant la mise à jour."
+        "2d6c3703a9": "Vos sessions de terminal et la plupart des chats ne seront pas interrompus pendant la mise à jour.",
+        "09a55c39b5": "Installation..."
       },
       "WorktreeJumpPalette": {
         "ac037cfac2": "Déplacer",

@@ -4717,7 +4717,8 @@
           "statusDownloaded": "Actualización lista para instalar",
           "statusError": "Error de actualización"
         },
-        "2d6c3703a9": "Tus sesiones de terminal y la mayoría de los chats no se interrumpirán durante la actualización."
+        "2d6c3703a9": "Tus sesiones de terminal y la mayoría de los chats no se interrumpirán durante la actualización.",
+        "09a55c39b5": "Instalando..."
       },
       "WorktreeJumpPalette": {
         "ac037cfac2": "Mover",

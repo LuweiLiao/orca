@@ -62,9 +62,7 @@ export function NativeChatConversationViewport({
           }
         >
           {olderHistory}
-          <div className={nativeChatTranscriptOuterClass(!sidebarOpen && rail.visible, inSheet)}>
-            {children}
-          </div>
+          <div className={nativeChatTranscriptOuterClass(inSheet)}>{children}</div>
         </NativeChatTranscriptViewport>
       )}
     </NativeChatConversationFrame>

@@ -5502,7 +5502,8 @@
           "statusDownloaded": "Güncelleme yüklenmeye hazır",
           "statusError": "Güncelleme hatası"
         },
-        "2d6c3703a9": "Terminal oturumlarınız ve çoğu sohbet güncelleme sırasında kesintiye uğramaz."
+        "2d6c3703a9": "Terminal oturumlarınız ve çoğu sohbet güncelleme sırasında kesintiye uğramaz.",
+        "09a55c39b5": "Kuruluyor..."
       },
       "WorktreeJumpPalette": {
         "ac037cfac2": "Taşı",

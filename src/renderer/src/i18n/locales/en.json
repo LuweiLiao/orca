@@ -5522,7 +5522,8 @@
           "statusDownloaded": "Update ready to install",
           "statusError": "Update error"
         },
-        "2d6c3703a9": "Your terminal sessions and most chats won't be interrupted during the update."
+        "2d6c3703a9": "Your terminal sessions and most chats won't be interrupted during the update.",
+        "09a55c39b5": "Installing..."
       },
       "WorktreeJumpPalette": {
         "ac037cfac2": "Move",

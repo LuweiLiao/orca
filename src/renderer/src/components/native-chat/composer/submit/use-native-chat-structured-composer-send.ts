@@ -18,15 +18,8 @@ import {
   promptSkillRefs
 } from '../editor/native-chat-prompt-document'
 import { useCallback, useRef } from 'react'
-import { promptOrchestrationCards } from '../../orchestration-cards/native-chat-prompt-orchestration-cards'
-import { withNativeChatTextDelegation } from '../../orchestration-cards/native-chat-text-delegation-store'
 import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
-import { withConversationReferenceInstructions } from '../../../../../../shared/conversation-reference'
-import {
-  nativeChatAnnotationSendHooks,
-  prepareNativeChatAnnotatedMessage
-} from '../../annotations/native-chat-annotation-delivery'
-import { structuredSendOnSettled } from '../../review-notes/native-chat-review-notes-delivery'
+import { enrichNativeChatStructuredSend } from './native-chat-composer-send-enrichment'
 import { completeNativeChatStructuredUserAction } from './native-chat-structured-user-action'
 import { parseAgentSessionInteractionCommand } from '../../../../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
 import {
@@ -235,29 +228,19 @@ export function useNativeChatStructuredComposerSend({
       if (interactionPrefix) {
         pendingModeScopeRef.current = draftScopeKey
       }
-      // Cards the composer showed for exactly the words they typed, unless it already holds some.
-      const messageText = hostCommand
-        ? text
-        : withNativeChatTextDelegation(draftScopeKey, submittedText, {
-            text,
-            holdsCards: promptOrchestrationCards(submission.draft?.document).length > 0
-          })
-      // Annotations travel under the message; a returned message hands them back to the review.
-      const annotated = hostCommand
-        ? null
-        : prepareNativeChatAnnotatedMessage(annotationScopeKey, messageText)
-      const annotationHooks = nativeChatAnnotationSendHooks(annotated)
-      const onSettled = structuredSendOnSettled({
+      const { dispatchText, onCreated, onSettled } = enrichNativeChatStructuredSend({
         hostCommand,
+        draftScopeKey,
+        annotationScopeKey,
+        submittedText,
+        text,
         document: submission.draft?.document,
-        text: messageText,
         worktreeId: structuredTransport.worktreeId ?? submitted.owner?.workspaceId,
-        stagedRelease: stagedInput ? () => stagedInput.release() : undefined,
-        annotationOnSettled: annotationHooks.onCreated ? annotationHooks.onSettled : undefined
+        stagedRelease: stagedInput ? () => stagedInput.release() : undefined
       })
       return dispatchNativeChatStructuredComposerText(
         structuredTransport,
-        withConversationReferenceInstructions(annotated?.text ?? messageText),
+        dispatchText,
         attachments,
         promptSkillRefs(submission.draft?.document),
         {
@@ -272,7 +255,7 @@ export function useNativeChatStructuredComposerSend({
             : {}),
           // Read if the message comes back: only a reply this send took, still undecided since, returns.
           ...(reply ? { replyCustody: () => replyTakenAt ?? null } : {}),
-          ...(annotationHooks.onCreated ? { onCreated: annotationHooks.onCreated } : {}),
+          ...(onCreated ? { onCreated } : {}),
           ...(onSettled ? { onSettled } : {})
         },
         consume
