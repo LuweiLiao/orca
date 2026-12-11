@@ -1,23 +1,20 @@
-import { randomUUID } from 'node:crypto'
 import { noteViewportOnlyDebuggerAttach } from '../../../cdp/debugger/electron-debugger-lease'
 import { changeOffscreenPageViewport } from '../../../backends/offscreen-page-viewport-capture-gate'
-import { ipcMain, webContents } from 'electron'
+import { webContents } from 'electron'
 import {
   BROWSER_ANNOTATION_VIEWPORT_BRIDGE_WORLD_ID,
   buildBrowserAnnotationViewportBridgeScript
 } from '../../../../../shared/browser/annotations/browser-annotation-viewport-bridge'
 import type { BrowserAnnotationViewportBridgeOptions } from '../../../../../shared/browser/annotations/browser-annotation-viewport-bridge'
 import type { BrowserViewportOverride } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import {
-  BROWSER_SCREENCAST_VIEWPORT_CHANNEL,
-  BROWSER_SCREENCAST_VIEWPORT_READY_CHANNEL
-} from '../../../../../shared/browser/runtime/runtime-browser-screencast-contracts'
+import { BROWSER_SCREENCAST_VIEWPORT_CHANNEL } from '../../../../../shared/browser/runtime/runtime-browser-screencast-contracts'
 import {
   bumpGuestDeviceMetricsEpoch,
   sendGuestCdpCommand
 } from '../../../cdp/debugger/guest-cdp-command'
 import { touchEmulationParams } from '../../../cdp/input/guest-touch-emulation'
 import { BrowserManagerAgentViewport } from './browser-manager-agent-viewport'
+import { sendScreencastViewportAndWaitReady } from './browser-screencast-viewport-wait'
 
 // Renderer answers on the next animation frame (~16ms); cap waits for throttled or hidden windows.
 const SCREENCAST_HOST_VIEWPORT_READY_TIMEOUT_MS = 250
@@ -85,42 +82,7 @@ export abstract class BrowserManagerViewport extends BrowserManagerAgentViewport
         return false
       }
     }
-    const token = randomUUID()
-    return await new Promise<boolean>((resolve) => {
-      let settled = false
-      const finish = (delivered: boolean): void => {
-        if (settled) {
-          return
-        }
-        settled = true
-        clearTimeout(timer)
-        ipcMain.removeListener(BROWSER_SCREENCAST_VIEWPORT_READY_CHANNEL, onReady)
-        if (!renderer.isDestroyed()) {
-          renderer.removeListener('destroyed', onDestroyed)
-        }
-        resolve(delivered)
-      }
-      const onDestroyed = (): void => finish(false)
-      const onReady = (event: Electron.IpcMainEvent, reply: unknown): void => {
-        if (
-          event.sender.id === renderer.id &&
-          reply !== null &&
-          typeof reply === 'object' &&
-          'token' in reply &&
-          reply.token === token
-        ) {
-          finish(true)
-        }
-      }
-      const timer = setTimeout(() => finish(true), waitMs)
-      ipcMain.on(BROWSER_SCREENCAST_VIEWPORT_READY_CHANNEL, onReady)
-      renderer.once('destroyed', onDestroyed)
-      try {
-        renderer.send(BROWSER_SCREENCAST_VIEWPORT_CHANNEL, { browserPageId, size, token })
-      } catch {
-        finish(false)
-      }
-    })
+    return await sendScreencastViewportAndWaitReady(renderer, browserPageId, size, waitMs)
   }
 
   protected override async enqueueViewportOp(
