@@ -106,21 +106,6 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     click: () => onOpenSettings()
   }
 
-  const featureTourItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.exploreOrca', 'Explore Orca'),
-    click: (_menuItem, window) => onOpenFeatureTour(window)
-  }
-
-  const setupGuideItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.gettingStarted', 'Getting Started with Orca'),
-    click: (_menuItem, window) => onOpenSetupGuide(window)
-  }
-
-  const crashReportItem: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.reportCrash', 'Report Crash...'),
-    click: (_menuItem, window) => onOpenCrashReport(window)
-  }
-
   const macAppMenu: Electron.MenuItemConstructorOptions = {
     label: options.appMenuLabel ?? app.name,
     submenu: [
@@ -283,10 +268,19 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
   const helpMenu: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.help', 'Help'),
     submenu: [
-      crashReportItem,
+      {
+        label: translateMain('menu.reportCrash', 'Report Crash...'),
+        click: (_menuItem, window) => onOpenCrashReport(window)
+      },
       { type: 'separator' },
-      featureTourItem,
-      setupGuideItem,
+      {
+        label: translateMain('menu.exploreOrca', 'Explore Orca'),
+        click: (_menuItem, window) => onOpenFeatureTour(window)
+      },
+      {
+        label: translateMain('menu.gettingStarted', 'Getting Started with Orca'),
+        click: (_menuItem, window) => onOpenSetupGuide(window)
+      },
       ...(isMac
         ? []
         : ([
