@@ -767,6 +767,12 @@ import {
 import { CreateProject } from './linear/linear-project-create-params'
 import { LinkPreviewGetParams } from './link-preview/link-preview-params'
 import {
+  LlwBotGroupPolicyGetParams,
+  LlwBotGroupPolicySetParams,
+  LlwBotGroupWorkspaceReadParams,
+  LlwBotGroupWorkspaceSendParams
+} from './llw-bot-group-params'
+import {
   McpServerAdd,
   McpServerAgentFilesAllow,
   McpServerConnect,
@@ -1582,6 +1588,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.groups.create': BotGroupCreate,
   'bots.groups.delete': BotGroupDelete,
   'bots.groups.list': null,
+  'bots.groups.llwGetWorkspacePolicy': LlwBotGroupPolicyGetParams,
+  'bots.groups.llwSetWorkspacePolicy': LlwBotGroupPolicySetParams,
   'bots.groups.newThread': BotGroupNewThread,
   'bots.groups.read': BotGroupRead,
   'bots.groups.renameThread': BotGroupRenameThread,
@@ -1590,6 +1598,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.groups.stop': BotGroupStop,
   'bots.groups.turnRows': BotGroupTurnRows,
   'bots.groups.update': BotGroupUpdate,
+  'bots.groups.workspaceRead': LlwBotGroupWorkspaceReadParams,
+  'bots.groups.workspaceSend': LlwBotGroupWorkspaceSendParams,
   'bots.imessage.setup': BotIMessageSetup,
   'bots.import.done': BotImportDoneCard,
   'bots.import.plan': BotImportPlanCard,
