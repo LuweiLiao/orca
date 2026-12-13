@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
 import { orderWorktreeAgentRows } from './worktree-agent-row-order'
 import { useAgentPresentation } from './useWorktreeAgentRows'
@@ -16,7 +16,7 @@ export function useOrderedAgentKeys(
   worktreeId: string,
   keys: readonly string[]
 ): readonly string[] {
-  const order = useAppStore((s) => s.worktreeAgentOrder)
+  const order = useAppStoreKey('worktreeAgentOrder')
   const previous = useRef<readonly string[]>(keys)
   // Every row change in the workspace notifies its list channel, which is what the order reads.
   const read = useCallback(

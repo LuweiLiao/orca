@@ -10,15 +10,8 @@ import { randomUUID } from 'node:crypto'
 import { structuredLaunchProviderFor } from '../../../../../../shared/agent-launch/catalog/claude-cli-launch-agents'
 import { isDefinitiveAgentSessionCreateRefusal } from '../../../../../../shared/agent-session/failures/agent-session-definitive-refusal'
 import type { AgentMessageSource } from '../../../../../../shared/agent-session/journal/agent-session-message-source'
-import { readAgentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
-import {
-  agentSessionFailureDetailText,
-  quotedProviderDetail
-} from '../../../../../../shared/agent-session/failures/agent-session-failure-quoted-detail'
-import type {
-  AgentJournalMessageItem,
-  AgentJournalSubmission
-} from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalMessageItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
+import { preambleDispatchState } from './structured-worker-preamble-state'
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
@@ -245,10 +238,7 @@ export async function discardStructuredWorkerSession(
   }
 }
 
-/** A submission reason as a clause: host sentences end in a period, legacy markers do not. */
-function reasonClause(reason: string | null | undefined): string {
-  return (reason ?? 'no reason given').replace(/[.\s]+$/, '')
-}
+export { preambleDispatchState }
 
 /** What a preamble send reads of the host. */
 type StructuredWorkerPreambleHost = StructuredAgentTurnHost & {
@@ -302,42 +292,6 @@ export async function sendStructuredWorkerPreamble(args: {
   }
   const state = outcome.kind === 'queued' ? 'pending' : preambleDispatchState(outcome.submission)
   return state === 'pending' && args.host.reads.agentStarting(args.sessionId) ? 'starting' : state
-}
-
-/** A sent preamble's verdict: acknowledged, or held for its agent; anything else throws. */
-export function preambleDispatchState(
-  submission: AgentJournalSubmission | undefined
-): 'accepted' | 'pending' {
-  if (submission?.dispatchState === 'accepted' || submission?.dispatchState === 'pending') {
-    return submission.dispatchState
-  }
-  if (submission?.dispatchState === 'rejected') {
-    const fact = readAgentSessionFailureFact(submission.rejection)
-    // Name the failure detail unless the reason already quotes it.
-    const detail = agentSessionFailureDetailText(fact)
-    const quoted = detail ? quotedProviderDetail(detail) : ''
-    const detailClause =
-      quoted && !submission.reason?.includes(quoted) ? ` Details: ${quoted}.` : ''
-    // Definitive rejection gets a typed non-delivery code so the coordinator can retry without a duplicate turn.
-    throw new OrchestrationError(
-      'dispatch_preamble_undelivered',
-      `The dispatch preamble was not delivered${
-        submission.rejection ? ` (${submission.rejection.kind})` : ''
-      }: ${reasonClause(submission.reason)}.${detailClause}`,
-      fact
-        ? {
-            failureKind: fact.kind,
-            ...(fact.agentUpdate ? { agentUpdate: fact.agentUpdate } : {}),
-            ...(detail ? { failureDetail: detail } : {})
-          }
-        : undefined
-    )
-  }
-  // Only accepted proves delivery; adapter/transport unknown requires an outcome_unknown receipt that tells the coordinator to inspect.
-  throw new OrchestrationError(
-    'operation_unknown',
-    `The dispatch preamble was submitted but not acknowledged (${submission?.dispatchState ?? 'unknown'}): ${reasonClause(submission?.reason)}.`
-  )
 }
 
 function requireInstalledHost(): StructuredAgentSessionHost {
