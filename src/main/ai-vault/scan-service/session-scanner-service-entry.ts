@@ -263,11 +263,7 @@ process.on('message', (raw: AiVaultServiceParentMessage) => {
     if (raw.sessionSearch) {
       sessionSearch.apply(raw.sessionSearch)
     }
-    send({
-      type: 'ready',
-      protocol: AI_VAULT_SERVICE_PROTOCOL_VERSION,
-      pid: process.pid
-    })
+    send({ type: 'ready', protocol: AI_VAULT_SERVICE_PROTOCOL_VERSION, pid: process.pid })
     return
   }
   if (!initialized || shuttingDown) {

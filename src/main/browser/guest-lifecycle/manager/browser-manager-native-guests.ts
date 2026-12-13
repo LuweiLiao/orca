@@ -202,4 +202,36 @@ export abstract class BrowserManagerNativeGuests extends BrowserManagerGuestPoli
       }
     }
   }
+
+  protected clearAllGuestStateCollections(): void {
+    this.policyAttachedGuestIds.clear()
+    this.agentLedGuestIds.clear()
+    this.offscreenGuestIds.clear()
+    this.viewerStreamedPopupGuestIds.clear()
+    this.policyCleanupByGuestId.clear()
+    this.tabIdByWebContentsId.clear()
+    this.popupOwnerContextByGuestId.clear()
+    this.pageInitiatedTabBudgetByRootGuestId.clear()
+    this.worktreeIdByTabId.clear()
+    this.sessionProfileIdByPageId.clear()
+    this.viewportPresetsByGuestId.clear()
+    this.viewportScrollStatesByGuestId.clear()
+    this.viewportOpsByGuestId.clear()
+    this.agentViewportByTabId.clear()
+    this.paneViewportByTabId.clear()
+    this.transientAgentViewportTabIds.clear()
+    this.cdpUserAgentOverrideStateByGuestId.clear()
+    this.pendingNavigationByGuestId.clear()
+    this.pendingLoadFailuresByGuestId.clear()
+    this.pendingLoadStallsByGuestId.clear()
+    this.loadStallPageIdByGuestId.clear()
+    this.loadErrorsByGuestId.clear()
+    this.clearedLoadErrorsByGuestId.clear()
+    this.pendingPermissionEventsByGuestId.clear()
+    this.pendingPopupEventsByGuestId.clear()
+    this.pendingDownloadIdsByGuestId.clear()
+    this.mouseWheelZoomCleanupByTabId.clear()
+    this.targetUrlCleanupByTabId.clear()
+    this.annotationViewportBridgeOpsByTabId.clear()
+  }
 }

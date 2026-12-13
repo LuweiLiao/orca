@@ -242,33 +242,37 @@ export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServ
   return startupServices
 }
 
+async function resolveDaemonCapabilityHost(
+  getPrimary: () => ReturnType<typeof getProviderProcessHostClient>,
+  capability: 'providerSpawn' | 'providerRelay'
+) {
+  await state.localPtyProviderStartupReady
+  const primary = getPrimary()
+  if (!primary) {
+    return null
+  }
+  let identity = primary.getDaemonIdentity()
+  if (identity === null) {
+    const lastIdentity = getCurrentDaemonLastAuthenticatedIdentity()
+    if (lastIdentity !== null && !lastIdentity[capability]) {
+      return ensureLazyRelayClient(getDaemonEndpointFacts()?.runtimeDir ?? null)
+    }
+    identity = (await connectedRelayClient(primary))?.getDaemonIdentity() ?? null
+    if (identity === null && lastIdentity?.[capability]) {
+      return primary
+    }
+  }
+  return identity?.[capability]
+    ? primary
+    : ensureLazyRelayClient(getDaemonEndpointFacts()?.runtimeDir ?? null)
+}
+
 export function bindTerminalRuntimeStartupServices(
   services: Promise<WindowsDesktopStartupServices>
 ): void {
   if (process.platform === 'darwin' && !state.isServeMode) {
     installProviderProcessHost(
-      async () => {
-        await state.localPtyProviderStartupReady
-        const primary = getProviderProcessHostClient()
-        if (!primary) {
-          return null
-        }
-        let identity = primary.getDaemonIdentity()
-        if (identity === null) {
-          const lastIdentity = getCurrentDaemonLastAuthenticatedIdentity()
-          if (lastIdentity !== null && !lastIdentity.providerSpawn) {
-            return ensureLazyRelayClient(getDaemonEndpointFacts()?.runtimeDir ?? null)
-          }
-          identity = (await connectedRelayClient(primary))?.getDaemonIdentity() ?? null
-          if (identity === null && lastIdentity?.providerSpawn) {
-            return primary
-          }
-        }
-        if (identity?.providerSpawn) {
-          return primary
-        }
-        return ensureLazyRelayClient(getDaemonEndpointFacts()?.runtimeDir ?? null)
-      },
+      () => resolveDaemonCapabilityHost(getProviderProcessHostClient, 'providerSpawn'),
       (verdict) => {
         void reportDaemonPtyCwdVerdict({
           ...verdict,
@@ -286,28 +290,7 @@ export function bindTerminalRuntimeStartupServices(
   // Chat agents run under the terminal daemon so they outlive a restart.
   if (!state.isServeMode) {
     installProviderRelayRoute({
-      current: async () => {
-        await state.localPtyProviderStartupReady
-        const primary = getProviderRelayHostClient()
-        if (!primary) {
-          return null
-        }
-        let identity = primary.getDaemonIdentity()
-        if (identity === null) {
-          const lastIdentity = getCurrentDaemonLastAuthenticatedIdentity()
-          if (lastIdentity !== null && !lastIdentity.providerRelay) {
-            return ensureLazyRelayClient(getDaemonEndpointFacts()?.runtimeDir ?? null)
-          }
-          identity = (await connectedRelayClient(primary))?.getDaemonIdentity() ?? null
-          if (identity === null && lastIdentity?.providerRelay) {
-            return primary
-          }
-        }
-        if (identity?.providerRelay) {
-          return primary
-        }
-        return ensureLazyRelayClient(getDaemonEndpointFacts()?.runtimeDir ?? null)
-      },
+      current: () => resolveDaemonCapabilityHost(getProviderRelayHostClient, 'providerRelay'),
       all: async () => {
         await state.localPtyProviderStartupReady
         // Preserve disconnected clients (reconnecting adapters and newer-protocol daemons) so liveness can connect them.

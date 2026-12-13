@@ -57,7 +57,7 @@ function createWindow() {
       window,
       requestClose: () => window.close(),
       confirmClose: () => window.close(),
-      syncTrafficLights: (factor) => {
+      syncWindowChrome: (factor) => {
         zoomFactor = factor
       }
     })
@@ -80,7 +80,7 @@ describe('native desktop window controls', () => {
 
     ipcMain.emit('window:minimize', second.event)
     ipcMain.emit('window:maximize', third.event)
-    ipcMain.emit('ui:sync-traffic-lights', second.event, 1.5)
+    ipcMain.emit('ui:sync-window-chrome', second.event, 1.5)
     ipcMain.emit('menu:popup', third.event)
     ipcMain.emit('window:confirm-close', first.event)
 
@@ -121,7 +121,7 @@ describe('native desktop window controls', () => {
     ]) {
       ipcMain.emit(channel, foreignEvent)
     }
-    ipcMain.emit('ui:sync-traffic-lights', first.event, Number.NaN)
+    ipcMain.emit('ui:sync-window-chrome', first.event, Number.NaN)
 
     expect(first.window.isDestroyed()).toBe(false)
     expect(first.window.isMinimized()).toBe(false)
