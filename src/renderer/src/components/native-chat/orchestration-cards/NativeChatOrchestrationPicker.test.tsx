@@ -45,7 +45,18 @@ vi.mock('../session/options/catalog/native-chat-session-option-discovery', () =>
     hostKey: 'local',
     runtime: { target: { kind: 'local' }, prefs: {}, worktreeId: null, worktreePath: '' }
   }),
-  discoverNativeChatCatalogModels: (...args: unknown[]) => mocks.discover(...args)
+  startNativeChatCatalogModelDiscovery: (
+    agent: string,
+    runtime: unknown,
+    hostKey: string,
+    callbacks: { onModels: (models: unknown) => void; onSettled: () => void }
+  ) => {
+    void Promise.resolve(mocks.discover(agent, runtime, hostKey)).then((models) => {
+      callbacks.onModels(models)
+      callbacks.onSettled()
+    })
+    return () => {}
+  }
 }))
 vi.mock('@/components/ui/button', () => ({
   Button: ({
