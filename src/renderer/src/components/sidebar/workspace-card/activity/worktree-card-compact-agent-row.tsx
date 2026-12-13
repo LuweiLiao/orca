@@ -35,6 +35,7 @@ import {
   canReferenceAgentRow,
   startAgentRowReferenceDrag
 } from '@/lib/agent-row-conversation-reference'
+import { AgentRowContextMenu } from '@/components/AgentRowContextMenu'
 
 function getCompactAgentPrimary(
   agent: DashboardAgentRowData,
@@ -196,7 +197,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     },
     [agent, onActivate]
   )
-  const menuTrigger = useAgentRowMenuTrigger(agent, handleActivate, sendTargetStatus)
+  const menuTrigger = useAgentRowMenuTrigger(agent, handleActivate, sendTargetStatus, primary)
   const sendTargetRow = useAgentSendTargetRow(agent.paneKey, sendTargetStatus, onSendTargetClick)
   const timestamp = shortTime ? (
     <span
