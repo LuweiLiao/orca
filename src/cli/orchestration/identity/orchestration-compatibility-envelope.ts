@@ -6,6 +6,10 @@ import {
   BOT_ITEM_WRITE_METHOD_NAMES
 } from '../../../shared/bots/bot-items'
 import { CONNECTOR_POST_METHOD_NAMES } from '../../../shared/connector-action-contract'
+import {
+  LLW_BOT_GROUP_POLICY_WRITE_METHOD,
+  LLW_BOT_GROUP_SESSION_CALLER_METHODS
+} from '../../../shared/rpc-contract/llw-bot-group-params'
 import type { RuntimeOrchestrationEnvelope } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 
 export function createOrchestrationCompatibilityEnvelope(
@@ -41,7 +45,8 @@ const SESSION_EVIDENCE_METHODS: ReadonlySet<string> = new Set([
   'automation.create',
   'automation.update',
   ...BOT_ITEM_WRITE_METHOD_NAMES,
-  ...CONNECTOR_POST_METHOD_NAMES
+  ...CONNECTOR_POST_METHOD_NAMES,
+  ...LLW_BOT_GROUP_SESSION_CALLER_METHODS
 ])
 
 const BOT_ITEM_READS: ReadonlySet<string> = new Set(BOT_ITEM_READ_METHOD_NAMES)
@@ -85,8 +90,11 @@ export class OrchestrationRequestEvidence {
         orchestrationCompatibilityEvidence: this.orchestration.orchestrationCompatibilityEvidence
       }
     }
-    // An item read names its chat, or its worker's terminal, so it reaches only what that caller may.
-    if (BOT_ITEM_READS.has(method) && !request.remote) {
+    // An item read (or policy write) names its chat, or its worker's terminal, so it reaches only what that caller may.
+    if (
+      (BOT_ITEM_READS.has(method) || method === LLW_BOT_GROUP_POLICY_WRITE_METHOD) &&
+      !request.remote
+    ) {
       const evidence = { ...this.remoteRead.orchestrationCompatibilityEvidence, ...this.chatCaller }
       return Object.keys(evidence).length > 0
         ? { orchestrationCompatibilityEvidence: evidence }
