@@ -6,8 +6,9 @@ import type {
   AgentSessionModelCatalogResult,
   AgentSessionOptionChoice
 } from '../../../../../shared/agent-session/agent-session-wire'
+import type { CatalogModel } from '../../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-types'
 import {
-  discoverNativeChatCatalogModels,
+  startNativeChatCatalogModelDiscovery,
   type NativeChatModelDiscoveryContext
 } from '../session/options/catalog/native-chat-session-option-discovery'
 import { readNativeChatEnrichedModels } from '../session/options/catalog/native-chat-session-option-enrichment'
@@ -70,7 +71,17 @@ export async function discoverOrchestrationModels(
   }
   const { runtime, hostKey } = host.discovery
   const cached = readNativeChatEnrichedModels(agent, hostKey)
-  const catalog = cached ?? (await discoverNativeChatCatalogModels(agent, runtime, hostKey))
+  const catalog =
+    cached ??
+    (await new Promise<readonly CatalogModel[] | null>((resolve) => {
+      let latest: readonly CatalogModel[] | null = null
+      startNativeChatCatalogModelDiscovery(agent, runtime, hostKey, {
+        onModels: (models) => {
+          latest = models
+        },
+        onSettled: () => resolve(latest)
+      })
+    }))
   return (
     catalog?.map(({ id, label, options }) => {
       const effort = options?.find((option) => option.id === 'effort')

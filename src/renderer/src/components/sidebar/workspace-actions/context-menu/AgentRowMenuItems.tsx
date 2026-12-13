@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Folder, SquareArrowOutUpRight } from 'lucide-react'
+import { Folder, MessageSquareQuote, SquareArrowOutUpRight } from 'lucide-react'
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -12,6 +12,11 @@ import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { CopyTabIdMenuItem } from '@/components/tab-bar/pane-actions/CopyTabIdMenuItem'
 import { NativeChatCliForkMenuItems } from '@/components/tab-bar/session-actions/NativeChatCliForkMenuItems'
+import { referenceConversationInFocusedChat } from '@/components/native-chat/conversation-reference-insertion'
+import {
+  agentRowConversationReference,
+  canReferenceAgentRow
+} from '@/lib/agent-row-conversation-reference'
 import { resolveAgentRowMenuTab, type AgentRowMenuTarget } from './agent-row-menu-target'
 
 export function AgentRowAwareMenuContent({
@@ -99,6 +104,18 @@ function AgentRowMenuItems({
         <SquareArrowOutUpRight className="size-3.5" />
         {t('components.sidebar.agentRowMenu.open', 'Open')}
       </DropdownMenuItem>
+      {canReferenceAgentRow(target.agent) ? (
+        <DropdownMenuItem
+          onSelect={() =>
+            void referenceConversationInFocusedChat(
+              agentRowConversationReference(target.agent, target.title ?? '')
+            )
+          }
+        >
+          <MessageSquareQuote className="size-3.5" />
+          {t('components.native-chat.conversationReference.reference', 'Reference conversation')}
+        </DropdownMenuItem>
+      ) : null}
       {tab ? (
         <CopyTabIdMenuItem
           reference={tab.reference}
