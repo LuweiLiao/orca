@@ -1,0 +1,170 @@
+import type { AgentSessionWorkspaceKind } from '../../shared/agent-session/lifecycle/agent-session-record'
+import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
+import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
+import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import {
+  sessionCallerOf,
+  type OrchestrationSessionCaller
+} from '../runtime/orchestration/addressing/orchestration-caller-identity'
+import { OrchestrationError } from '../runtime/orchestration/orchestration-error'
+import { structuredWorkerHostScope } from '../runtime/orchestration/terminal-authority/structured-sessions/structured-worker-identity'
+import type { RpcContext } from '../runtime/rpc/core'
+import { creatorSession } from '../runtime/rpc/methods/orchestration/messaging/bot-recipient'
+import { isBotSessionThreadLinked } from './bot-chat-replacement'
+import { runtimeBotGroups } from './bot-group-runtime'
+import { botOfSession } from './bot-session-tabs'
+
+export type VerifiedOwnerWorkspaceChatCaller = {
+  sessionId: string
+  workspaceId: string
+  workspaceKind: AgentSessionWorkspaceKind
+  caller: OrchestrationSessionCaller
+}
+
+function forbidden(message: string): OrchestrationError {
+  return new OrchestrationError('forbidden', message, { effectsApplied: false })
+}
+
+/** Verifies the caller is a local, human-owned Workspace Chat (not a worker, bot, remote, external, or bare shell). */
+export async function assertOwnerWorkspaceChatCaller(
+  runtime: OrcaRuntimeService,
+  context: Pick<
+    RpcContext,
+    | 'caller'
+    | 'pairedDeviceId'
+    | 'callerScope'
+    | 'plugin'
+    | 'orchestrationCaller'
+    | 'orchestrationCompatibilityEvidence'
+  >
+): Promise<VerifiedOwnerWorkspaceChatCaller> {
+  if (
+    context.caller?.kind !== 'local-cli' ||
+    context.pairedDeviceId !== undefined ||
+    context.callerScope !== undefined ||
+    context.plugin !== undefined
+  ) {
+    throw forbidden(
+      'Bot group workspace commands are allowed only from a local owner Workspace Chat on this computer.'
+    )
+  }
+
+  const caller = sessionCallerOf(context.orchestrationCaller)
+  if (!caller) {
+    throw forbidden(
+      'Run this command from a local Orca Workspace Chat. Plain terminals, remote shells, and paired clients are not allowed.'
+    )
+  }
+
+  await runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
+  const record = getStructuredAgentSessionHost()?.deps.store.getConversation(caller.sessionId)
+  if (!record || !structuredWorkerHostScope(record.location)) {
+    throw forbidden(
+      'Could not verify a local Workspace Chat session on this computer for this command.'
+    )
+  }
+
+  const { workspaceId, workspaceKind } = record.location
+  if (workspaceKind !== 'git-worktree' && workspaceKind !== 'folder') {
+    throw forbidden('Only git-worktree and folder Workspace Chats can access bot groups.')
+  }
+
+  const db = runtime.getOrchestrationDb()
+  if (
+    creatorSession(db, caller).dispatchId !== null ||
+    db.getActiveDispatchForIdentity(caller.address, caller.paneKey ?? undefined) !== undefined
+  ) {
+    throw forbidden(
+      'Dispatched workers cannot post to or read bot groups directly. Report back to your coordinator instead.'
+    )
+  }
+
+  if (
+    isBotGroupMemberSession(caller.sessionId) ||
+    botOfSession(runtime.bots, caller.sessionId) !== null
+  ) {
+    throw forbidden(
+      'Bot chats and group member sessions cannot use workspace bot group commands. Use group peer requests instead.'
+    )
+  }
+
+  const groupHomes = runtimeBotGroups(runtime)
+    .store.list()
+    .map((group) => folderWorkspaceKey(group.folderWorkspaceId))
+  if (groupHomes.some((home) => home === workspaceId)) {
+    throw forbidden('Bot group home workspaces cannot use workspace bot group commands.')
+  }
+
+  if (isBotSessionThreadLinked(runtime, caller.sessionId)) {
+    throw forbidden('Externally linked conversations cannot post to or read bot groups directly.')
+  }
+
+  if (runtime.lookAround.botOfLook(caller.sessionId)) {
+    throw forbidden('Automated look-around runs cannot access bot groups via workspace commands.')
+  }
+
+  return {
+    sessionId: caller.sessionId,
+    workspaceId,
+    workspaceKind,
+    caller
+  }
+}
+
+/** Only the human owner (desktop UI, non-agent paired device, or a non-agent local terminal) may change group policies. */
+export function assertHumanOwnerPolicyCaller(
+  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
+  context: Pick<
+    RpcContext,
+    | 'caller'
+    | 'pairedDeviceId'
+    | 'callerScope'
+    | 'plugin'
+    | 'orchestrationCaller'
+    | 'orchestrationCompatibilityEvidence'
+  >
+): void {
+  if (context.callerScope !== undefined || context.plugin !== undefined) {
+    throw forbidden(
+      'Only the human owner on this computer can change bot group workspace policies.'
+    )
+  }
+
+  if (context.caller?.kind === 'desktop') {
+    return
+  }
+
+  if (context.caller?.kind === 'paired-device' && context.caller.agent !== true) {
+    return
+  }
+
+  if (context.caller?.kind !== 'local-cli' || context.pairedDeviceId !== undefined) {
+    throw forbidden(
+      'Only the human owner on this computer can change bot group workspace policies.'
+    )
+  }
+
+  const evidence = context.orchestrationCompatibilityEvidence
+  if (
+    context.orchestrationCaller !== undefined ||
+    evidence?.agentSessionId !== undefined ||
+    evidence?.launchToken !== undefined ||
+    evidence?.host !== undefined
+  ) {
+    throw forbidden(
+      'Agents inside chats or dispatched sessions cannot change bot group workspace policies. Run this command from your own local terminal.'
+    )
+  }
+
+  if (evidence?.terminalHandle || evidence?.paneKey) {
+    const activeDispatch = runtime
+      .getOrchestrationDb()
+      .getActiveDispatchForIdentity(evidence.terminalHandle ?? '', evidence.paneKey)
+    if (activeDispatch) {
+      throw forbidden(
+        'Dispatched terminal workers cannot change bot group workspace policies. Run this command from your own local terminal.'
+      )
+    }
+  }
+}
