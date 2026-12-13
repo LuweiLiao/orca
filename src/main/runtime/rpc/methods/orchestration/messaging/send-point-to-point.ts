@@ -5,10 +5,7 @@ import type {
 } from '../../../../orchestration/db/orchestration-records'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
-import {
-  isFederatedRelaySender,
-  reconcileLifecycleMessage
-} from '../../../../orchestration/workers/lifecycle/lifecycle-reconciliation'
+import { reconcileLifecycleMessage } from '../../../../orchestration/workers/lifecycle/lifecycle-reconciliation'
 import {
   bindCoordinatorMutationPayload,
   workerReportSettings
