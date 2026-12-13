@@ -11,7 +11,20 @@ vi.mock('@/runtime/native-chat/requests/structured-agent-session-call', () => ({
   callStructuredAgentSession: (...args: unknown[]) => mocks.catalog(...args)
 }))
 vi.mock('../session/options/catalog/native-chat-session-option-discovery', () => ({
-  discoverNativeChatCatalogModels: (...args: unknown[]) => mocks.discover(...args)
+  startNativeChatCatalogModelDiscovery: (
+    agent: unknown,
+    runtime: unknown,
+    hostKey: unknown,
+    callbacks: { onModels: (models: unknown) => void; onSettled: () => void }
+  ) => {
+    void Promise.resolve(mocks.discover(agent, runtime, hostKey)).then((models) => {
+      if (Array.isArray(models) && models.length > 0) {
+        callbacks.onModels(models)
+      }
+      callbacks.onSettled()
+    })
+    return () => false
+  }
 }))
 vi.mock('../session/options/catalog/native-chat-session-option-enrichment', () => ({
   readNativeChatEnrichedModels: (...args: unknown[]) => mocks.cached(...args)
