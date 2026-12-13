@@ -104,6 +104,11 @@ vi.mock('./lazy-secondary-ipc-handlers', () => ({ registerLazySecondaryIpcHandle
 vi.mock('./lazy-setup-ipc-handlers', () => ({ registerLazySetupIpcHandlers: vi.fn() }))
 vi.mock('../wsl/wsl-move-driver-wiring', () => ({ registerWslMoveWiring: vi.fn() }))
 vi.mock('../wsl/wsl-drive-project-handlers', () => ({ registerWslDriveProjectHandlers: vi.fn() }))
+vi.mock('../agent-sudo', () => ({ registerAgentSudoHandlers: vi.fn() }))
+vi.mock('../../language-server/language-server-ipc', () => ({
+  registerLanguageServerHandlers: vi.fn()
+}))
+vi.mock('../runtime-client-window', () => ({ registerRuntimeClientWindowHandlers: vi.fn() }))
 
 it('registers the channel a window uses to report an unregistered WSL distro', async () => {
   const stub = {
