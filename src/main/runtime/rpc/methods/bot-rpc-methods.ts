@@ -1,5 +1,6 @@
 import { BOT_IMESSAGE_SETUP } from './bots/connectors/bots-imessage'
 import { BOT_GROUP_METHODS } from './bots/groups/bot-groups'
+import { LLW_BOT_GROUP_RPC_METHODS } from './llw-bot-groups'
 import { BOT_METHODS } from './bots'
 import { BOT_TAKE_OVER_METHOD } from './bots/work/take-over'
 import { BOT_RUN_SEND_AGAIN_METHOD } from './bots/work/run-send-again'
@@ -50,6 +51,7 @@ export const BOT_RPC_METHODS = [
   BOT_TAKE_OVER_METHOD,
   BOT_RUN_SEND_AGAIN_METHOD,
   ...BOT_GROUP_METHODS,
+  ...LLW_BOT_GROUP_RPC_METHODS,
   ...BOT_ACCESS_METHODS,
   ...BOT_SLACK_METHODS,
   ...BOT_LINEAR_METHODS,
