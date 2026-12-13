@@ -232,7 +232,7 @@ export function useNativeChatStructuredComposerSend({
       if (interactionPrefix) {
         pendingModeScopeRef.current = draftScopeKey
       }
-      const { dispatchText, onCreated, onSettled } = enrichNativeChatStructuredSend({
+      const { dispatchText, hooks } = enrichNativeChatStructuredSend({
         hostCommand,
         draftScopeKey,
         annotationScopeKey,
@@ -259,8 +259,7 @@ export function useNativeChatStructuredComposerSend({
             : {}),
           // Read if the message comes back: only a reply this send took, still undecided since, returns.
           ...(reply ? { replyCustody: () => replyTakenAt ?? null } : {}),
-          ...(onCreated ? { onCreated } : {}),
-          ...(onSettled ? { onSettled } : {})
+          ...hooks
         },
         consume
       )

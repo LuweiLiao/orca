@@ -284,15 +284,14 @@ export function useRichMarkdownReviewController({
   )
 
   useEffect(() => {
-    if (canAnnotateRichMarkdown) {
-      return
+    if (!canAnnotateRichMarkdown) {
+      // Remove transient highlights/popovers immediately when annotations become unavailable.
+      // oxlint-disable-next-line react-doctor/no-adjust-state-on-prop-change
+      setAnnotationTarget(null)
+      // oxlint-disable-next-line react-doctor/no-adjust-state-on-prop-change
+      setAnnotationPopover(null)
+      clearAllAnnotationHighlights()
     }
-    // Remove transient highlights/popovers immediately when annotations become unavailable.
-    // oxlint-disable-next-line react-doctor/no-adjust-state-on-prop-change
-    setAnnotationTarget(null)
-    // oxlint-disable-next-line react-doctor/no-adjust-state-on-prop-change
-    setAnnotationPopover(null)
-    clearAllAnnotationHighlights()
   }, [canAnnotateRichMarkdown, clearAllAnnotationHighlights, setAnnotationPopover])
 
   return {
