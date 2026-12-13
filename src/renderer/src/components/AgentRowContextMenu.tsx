@@ -1,3 +1,4 @@
+import { useContext } from 'react'
 import type React from 'react'
 import { MessageSquareQuote } from 'lucide-react'
 import {
@@ -7,6 +8,7 @@ import {
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
 import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
+import { AgentRowMenuTargetContext } from '@/components/sidebar/workspace-actions/context-menu/agent-row-menu-target'
 import { WORKTREE_CONTEXT_MENU_SCOPE_ATTR } from '@/components/sidebar/workspace-actions/context-menu/worktree-context-menu-policy'
 import { referenceConversationInFocusedChat } from '@/components/native-chat/conversation-reference-insertion'
 import {
@@ -34,7 +36,9 @@ export function AgentRowContextMenu({
   children: React.ReactElement
 }): React.JSX.Element {
   const t = useTranslate()
-  if (disabled || !canReferenceAgentRow(agent)) {
+  // Inside a workspace card, AgentRowMenuItems provides Reference conversation alongside Open/Workspace.
+  const inWorktreeCardMenu = useContext(AgentRowMenuTargetContext) !== null
+  if (inWorktreeCardMenu || disabled || !canReferenceAgentRow(agent)) {
     return children
   }
   return (

@@ -29,8 +29,7 @@ export function enrichNativeChatStructuredSend({
   stagedRelease: (() => void) | undefined
 }): {
   dispatchText: string
-  onCreated: StructuredAgentSessionSendRequest['onCreated']
-  onSettled: StructuredAgentSessionSendRequest['onSettled']
+  hooks: Pick<StructuredAgentSessionSendRequest, 'onCreated' | 'onSettled'>
 } {
   // Cards the composer showed for exactly the words they typed, unless it already holds some.
   const messageText = hostCommand
@@ -44,16 +43,19 @@ export function enrichNativeChatStructuredSend({
     ? null
     : prepareNativeChatAnnotatedMessage(annotationScopeKey, messageText)
   const annotationHooks = nativeChatAnnotationSendHooks(annotated)
+  const onSettled = structuredSendOnSettled({
+    hostCommand,
+    document,
+    text: messageText,
+    worktreeId,
+    stagedRelease,
+    annotationOnSettled: annotationHooks.onCreated ? annotationHooks.onSettled : undefined
+  })
   return {
     dispatchText: withConversationReferenceInstructions(annotated?.text ?? messageText),
-    onCreated: annotationHooks.onCreated,
-    onSettled: structuredSendOnSettled({
-      hostCommand,
-      document,
-      text: messageText,
-      worktreeId,
-      stagedRelease,
-      annotationOnSettled: annotationHooks.onCreated ? annotationHooks.onSettled : undefined
-    })
+    hooks: {
+      ...(annotationHooks.onCreated ? { onCreated: annotationHooks.onCreated } : {}),
+      ...(onSettled ? { onSettled } : {})
+    }
   }
 }
