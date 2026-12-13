@@ -58,6 +58,7 @@ import { rectHasVisibleAreaOnAnyDisplay } from './presentation/window-bounds-val
 import { installWindowsPathRegistryChangeListener } from '../pty/environment/windows-path-registry-change'
 import { recordAgentSessionRuntimeEnd } from '../runtime/agent-session/records/agent-session-runtime-end-record'
 import { installNativeUnloadCoordinator } from './renderer-relays/native-unload-coordinator'
+import { restoreWindowsNativeWindowBounds } from './native-windows/native-window-bounds-restore'
 import { WEB_CONTENTS_MAX_LISTENERS_PER_EVENT } from './web-contents-listener-budget'
 import { setUnreadDockBadgeCount } from '../dock/unread-badge'
 import { formatNativeDesktopWindowArgument } from '../../shared/app-lifecycle/windows/native-desktop-window-argument'
@@ -213,18 +214,7 @@ export function createMainWindow(
   mainWindow.setMaxListeners(WEB_CONTENTS_MAX_LISTENERS_PER_EVENT)
   mainWindow.webContents.setMaxListeners(WEB_CONTENTS_MAX_LISTENERS_PER_EVENT)
   const desktopRenderer = mainWindow.webContents
-  // Windows applies a restored native window's frame size once short; correct by the difference.
-  if (opts?.windowId && savedBounds && process.platform === 'win32') {
-    mainWindow.setBounds(savedBounds)
-    const restored = mainWindow.getBounds()
-    if (restored.width !== savedBounds.width || restored.height !== savedBounds.height) {
-      mainWindow.setBounds({
-        ...savedBounds,
-        width: savedBounds.width * 2 - restored.width,
-        height: savedBounds.height * 2 - restored.height
-      })
-    }
-  }
+  restoreWindowsNativeWindowBounds(mainWindow, savedBounds, opts?.windowId)
   const rendererWebContentsId = desktopRenderer.id
   setDesktopRendererFocusResolver(() => BrowserWindow.getFocusedWindow()?.webContents ?? null)
   registerDesktopRenderer(
@@ -236,14 +226,12 @@ export function createMainWindow(
   // Native paste fallback is privileged; trust only the top-level renderer.
   setTrustedUIRendererWebContentsId(rendererWebContentsId)
 
-  // query-session-end can be canceled, so only pause resume retirement briefly here; session-end latches crash suppression and flushes.
   if (process.platform === 'win32') {
     mainWindow.on('query-session-end', () => {
       agentHookServer.noteSystemSessionQueryEnding()
     })
     mainWindow.on('session-end', (event) => {
       markSystemSessionEnding()
-      // Record positive OS shutdown evidence; task-kill and shutdown tree deaths otherwise look identical.
       recordDurableCrashBreadcrumb('system_session_end', {
         reasons: Array.isArray(event?.reasons)
           ? event.reasons.filter((reason) => typeof reason === 'string').join(',')
@@ -254,7 +242,6 @@ export function createMainWindow(
       void import('../browser/cookies/session-restore/browser-session-cookie-save-now')
         .then(({ flushBrowserSessionCookiesBeforeExit }) => flushBrowserSessionCookiesBeforeExit())
         .catch(() => {})
-      // Windows emits no will-quit for an OS shutdown or logoff, so its teardown never records it.
       recordAgentSessionRuntimeEnd('quit')
     })
   }

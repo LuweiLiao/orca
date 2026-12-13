@@ -7,7 +7,7 @@ import { openNativeDesktopWindow } from '../window/native-windows/native-desktop
 import type { RuntimeClientWindowOpenResult } from '../../shared/app-lifecycle/windows/runtime-client-window-open-result'
 
 export function registerRuntimeClientWindowHandlers(): void {
-  ipcMain.removeHandler('window:openRuntimeClientWindow')
+  ipcMain.removeHandler?.('window:openRuntimeClientWindow')
   ipcMain.handle(
     'window:openRuntimeClientWindow',
     async (event, args: unknown): Promise<RuntimeClientWindowOpenResult> => {

@@ -45,7 +45,7 @@ export function installNativeWindowControls(args: {
     zoomFactor: number,
     colors?: TitleBarOverlayColors
   ): void => {
-    if (ownsEvent(event)) {
+    if (ownsEvent(event) && Number.isFinite(zoomFactor) && zoomFactor > 0) {
       const validColors = colors && typeof colors === 'object' ? colors : undefined
       args.syncWindowChrome(zoomFactor, validColors)
     }
