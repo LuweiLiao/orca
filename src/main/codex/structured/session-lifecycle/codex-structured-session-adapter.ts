@@ -229,9 +229,7 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
         turnId
       )
 
-  async dispatch(
-    input: Parameters<SessionAdapter['dispatch']>[0]
-  ): ReturnType<SessionAdapter['dispatch']> {
+  dispatch: SessionAdapter['dispatch'] = async (input) => {
     const session = this.session(input.sessionId)
     session.dispatchPending = true
     try {
@@ -307,9 +305,7 @@ export class CodexStructuredSessionAdapter implements SessionAdapter {
   answerPrompt: SessionAdapter['answerPrompt'] = (request) =>
     prompts.answerCodexStructuredPrompt({ request, sessions: this.sessions })
 
-  async setOption(
-    input: Parameters<SessionAdapter['setOption']>[0]
-  ): Promise<Readonly<Record<string, string>>> {
+  setOption: SessionAdapter['setOption'] = async (input) => {
     // Legacy fastMode maps to a service tier before dispatch.
     if (!isCodexTurnOptionKey(input.key) && input.key !== 'fastMode') {
       throw new Error(`codex app-server has no thread option named ${input.key}`)
