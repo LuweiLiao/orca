@@ -13,6 +13,7 @@ export type AgentRowMenuTarget = {
   element: HTMLElement
   agent: DashboardAgentRow
   open: () => void
+  title?: string
 }
 
 export const AgentRowMenuTargetContext = createContext<
@@ -23,7 +24,8 @@ export const AgentRowMenuTargetContext = createContext<
 export function useAgentRowMenuTrigger(
   agent: DashboardAgentRow,
   open: () => void,
-  sendTargetStatus: string | undefined
+  sendTargetStatus: string | undefined,
+  title?: string
 ): React.HTMLAttributes<HTMLElement> | undefined {
   const report = useContext(AgentRowMenuTargetContext)
   if (!report || sendTargetStatus !== undefined) {
@@ -39,7 +41,7 @@ export function useAgentRowMenuTrigger(
     },
     // Report in the same capture pass that opens the menu, before Radix focuses its first item.
     onContextMenuCapture: (event) =>
-      report({ event: event.nativeEvent, element: event.currentTarget, agent, open })
+      report({ event: event.nativeEvent, element: event.currentTarget, agent, open, title })
   }
 }
 
