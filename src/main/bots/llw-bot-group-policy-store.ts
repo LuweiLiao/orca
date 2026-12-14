@@ -1,4 +1,3 @@
-import Database from '../sqlite/sync-database'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { OrchestrationError } from '../runtime/orchestration/orchestration-error'
 
@@ -32,10 +31,6 @@ function isPolicyDbRow(value: unknown): value is PolicyDbRow {
   )
 }
 
-function rawDatabase(source: OrchestrationDb | Database.Database): Database.Database {
-  return source instanceof Database ? source : source.db
-}
-
 function normalizeWorkspaceIds(ids: readonly string[] | null | undefined): string[] | null {
   if (!ids) {
     return null
@@ -62,10 +57,10 @@ function parseStoredWorkspaceIds(raw: unknown): string[] | null {
 
 /** Side-table policy store for LLW workspace access to bot groups; keeps upstream bot_groups schema untouched. */
 export class LlwBotGroupPolicyStore {
-  private readonly db: Database.Database
+  private readonly db: OrchestrationDb['db']
 
-  constructor(source: OrchestrationDb | Database.Database) {
-    this.db = rawDatabase(source)
+  constructor(source: OrchestrationDb) {
+    this.db = source.db
     this.db.exec(`CREATE TABLE IF NOT EXISTS llw_bot_group_policy (
       group_id TEXT PRIMARY KEY,
       allow_workspace_posts INTEGER NOT NULL DEFAULT 1,

@@ -4,6 +4,7 @@ import type {
   LlwBotGroupWorkspaceReadResult,
   LlwBotGroupWorkspaceSendResult
 } from '../../shared/rpc-contract/llw-bot-group-params'
+import type { LlwBotGroupCreateOfferResult } from '../../shared/rpc-contract/llw-chat-offer-params'
 import { readTextOrFileFlag } from '../arguments/command-body-input'
 import {
   getOptionalPositiveIntegerFlag,
@@ -222,5 +223,44 @@ export const LLW_BOT_GROUP_HANDLERS: Record<string, CommandHandler> = {
       }
     )
     printResult(result, json, formatPolicy)
+  },
+
+  'bot group create': async ({ flags, client, json }) => {
+    if (flags.get('offer') !== true) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Pass --offer to propose creating a bot group via an approval card for the owner.'
+      )
+    }
+    const name = getRequiredStringFlag(flags, 'name').trim()
+    if (!name) {
+      throw new RuntimeClientError('invalid_argument', 'Missing required --name')
+    }
+    const rawCsv = getOptionalStringFlag(flags, 'members')
+    const csvMembers = rawCsv
+      ? rawCsv
+          .split(',')
+          .map((item) => item.trim())
+          .filter((item) => item.length > 0)
+      : []
+    const repeatedMembers = getPresentNonBlankRepeatedStringFlag(flags, 'member')
+    const members = [...csvMembers, ...repeatedMembers]
+    if (members.length === 0) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Missing required --members <bot1,bot2,...> or repeatable --member <bot>'
+      )
+    }
+    const replyMode = getOptionalStringFlag(flags, 'reply-mode')?.trim() || undefined
+    const result = await callBots<LlwBotGroupCreateOfferResult>(
+      client,
+      'bots.groups.llwCreateOffer',
+      {
+        name,
+        members,
+        ...(replyMode ? { replyMode } : {})
+      }
+    )
+    printResult(result, json, (value) => value.message)
   }
 }
