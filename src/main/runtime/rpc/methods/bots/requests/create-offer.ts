@@ -38,6 +38,7 @@ import {
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import type { OrchestrationWorkerServer } from '../../../../orchestration/federation/environment-transport'
 import { defineMethod, InvalidArgumentError } from '../../../core'
+import { handleLlwWorkspaceBotCreateOffer } from '../../llw-workspace-bot-create-offer'
 
 const OfferDestinationStatus = lazyZodSchema(() =>
   z.object({
@@ -209,7 +210,9 @@ export const BOT_CREATE_OFFER_METHOD = defineMethod({
   share: 'not-shared',
   callers: { phone: 'refused', teammate: 'refused' },
   params: BotCreateOfferRequest,
-  handler: async ({ callerSessionId, on, ...proposal }, { runtime, pairedDeviceId }) => {
+  handler: async (input, context) => {
+    const { callerSessionId, on, ...proposal } = input
+    const { runtime, pairedDeviceId } = context
     runtime.parts.bots.records.assertEnabled()
     // A session id names a chat only on its own host.
     const bot =
@@ -217,6 +220,9 @@ export const BOT_CREATE_OFFER_METHOD = defineMethod({
         ? botOfSession(runtime.parts.bots.records, callerSessionId)
         : null
     if (!bot) {
+      if (pairedDeviceId === undefined && context.orchestrationCaller !== undefined) {
+        return handleLlwWorkspaceBotCreateOffer(input, context, checkBotOfferDestination)
+      }
       throw new InvalidArgumentError("Run this from a bot's chat.")
     }
     if (runtime.parts.bots.lookAround.botOfLook(callerSessionId)) {
