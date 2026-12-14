@@ -237,4 +237,58 @@ describe('bot group CLI commands', () => {
       runCli(['bot', 'group', 'policy', '--group', 'Release Team', '--allow', '--deny'], client)
     ).rejects.toThrow(/not both/i)
   })
+
+  it('proposes creating a bot group via --offer and rejects missing --offer or members', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const calls: { method: string; params: unknown }[] = []
+    const client = fakeClient(async (method, params) => {
+      calls.push({ method, params })
+      return {
+        ok: true,
+        result: {
+          offered: true,
+          offerId: 'offer_1',
+          groupName: 'Release Squad',
+          memberNames: ['Reviewer', 'Deployer', 'QA'],
+          existingNameConflict: false,
+          message: 'Your owner now sees a card proposing bot group "Release Squad".'
+        }
+      }
+    })
+
+    await runCli(
+      [
+        'bot',
+        'group',
+        'create',
+        '--offer',
+        '--name',
+        'Release Squad',
+        '--members',
+        'Reviewer, Deployer',
+        '--member',
+        'QA',
+        '--reply-mode',
+        'mentions'
+      ],
+      client
+    )
+    expect(calls[0]).toEqual({
+      method: 'bots.groups.llwCreateOffer',
+      params: {
+        name: 'Release Squad',
+        members: ['Reviewer', 'Deployer', 'QA'],
+        replyMode: 'mentions'
+      }
+    })
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('Release Squad'))
+
+    await expect(
+      runCli(['bot', 'group', 'create', '--name', 'Release Squad', '--members', 'A,B'], client)
+    ).rejects.toThrow(/--offer/i)
+
+    await expect(
+      runCli(['bot', 'group', 'create', '--offer', '--name', 'Release Squad'], client)
+    ).rejects.toThrow(/--members/i)
+  })
 })

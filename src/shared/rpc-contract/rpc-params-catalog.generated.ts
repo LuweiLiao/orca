@@ -760,6 +760,13 @@ import {
   LlwBotGroupWorkspaceSendParams
 } from './llw-bot-group-params'
 import {
+  LlwBotGroupAcceptOfferParams,
+  LlwBotGroupCreateOfferParams,
+  LlwChatOfferAcceptBotParams,
+  LlwChatOfferDismissParams,
+  LlwChatOfferGetStatesParams
+} from './llw-chat-offer-params'
+import {
   McpServerAdd,
   McpServerAgentFilesAllow,
   McpServerConnect,
@@ -1558,6 +1565,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.groups.create': BotGroupCreate,
   'bots.groups.delete': BotGroupDelete,
   'bots.groups.list': null,
+  'bots.groups.llwAcceptOffer': LlwBotGroupAcceptOfferParams,
+  'bots.groups.llwCreateOffer': LlwBotGroupCreateOfferParams,
   'bots.groups.llwGetWorkspacePolicy': LlwBotGroupPolicyGetParams,
   'bots.groups.llwSetWorkspacePolicy': LlwBotGroupPolicySetParams,
   'bots.groups.newThread': BotGroupNewThread,
@@ -1609,6 +1618,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.links.list': null,
   'bots.links.unlink': BotLinkedAccount,
   'bots.list': null,
+  'bots.llwOfferAcceptBot': LlwChatOfferAcceptBotParams,
+  'bots.llwOfferDismiss': LlwChatOfferDismissParams,
+  'bots.llwOfferGetStates': LlwChatOfferGetStatesParams,
   'bots.lookAround.lookNow': BotLookNow,
   'bots.lookAround.set': BotLookAroundSet,
   'bots.memory.edit': BotMemoryEdit,
