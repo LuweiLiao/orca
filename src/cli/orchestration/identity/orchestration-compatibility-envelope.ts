@@ -11,6 +11,7 @@ import {
   LLW_BOT_GROUP_POLICY_WRITE_METHOD,
   LLW_BOT_GROUP_SESSION_CALLER_METHODS
 } from '../../../shared/rpc-contract/llw-bot-group-params'
+import { LLW_CHAT_OFFER_SESSION_CALLER_METHODS } from '../../../shared/rpc-contract/llw-chat-offer-params'
 import type { RuntimeOrchestrationEnvelope } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 
 export function createOrchestrationCompatibilityEnvelope(
@@ -53,7 +54,8 @@ const SESSION_EVIDENCE_METHODS: ReadonlySet<string> = new Set([
   'bots.wishes.ask',
   ...BOT_ITEM_WRITE_METHOD_NAMES,
   ...CONNECTOR_POST_METHOD_NAMES,
-  ...LLW_BOT_GROUP_SESSION_CALLER_METHODS
+  ...LLW_BOT_GROUP_SESSION_CALLER_METHODS,
+  ...LLW_CHAT_OFFER_SESSION_CALLER_METHODS
 ])
 
 const NAMES_ANY_CALLER: ReadonlySet<string> = new Set([
