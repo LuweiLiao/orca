@@ -64,5 +64,22 @@ export const LLW_BOT_GROUP_COMMAND_SPECS: CommandSpec[] = [
       'Run without write flags to inspect the current policy (workspace access is allowed by default).',
       'Modifying the policy requires running from your own local terminal (agents inside chats or workers are blocked).'
     ]
+  },
+  {
+    path: ['bot', 'group', 'create'],
+    summary: 'Propose creating a new bot group via an owner approval card in chat',
+    usage:
+      'orca bot group create --offer --name <name> (--members <bot1,bot2,...> | --member <bot>...) [--reply-mode <bot:<name>|all|mentions>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'offer', 'name', 'members', 'member', 'reply-mode'],
+    booleanFlags: ['offer'],
+    repeatableFlags: ['member'],
+    examples: [
+      'orca bot group create --offer --name "Release Team" --members "Reviewer,Deployer"',
+      'orca bot group create --offer --name "Triage" --member Alice --member Bob --reply-mode mentions'
+    ],
+    notes: [
+      'Requires --offer: shows an interactive approval card on desktop (readable summary on mobile); nothing is created until the owner approves.',
+      'Allowed from a local owner Workspace Chat or a local Bot Home/task chat (group rooms, workers, and plain terminals are rejected).'
+    ]
   }
 ]
