@@ -20,7 +20,13 @@ export const BOT_HANDLER_GROUPS: HandlerGroup[] = [
   },
   {
     name: 'llw-bot-group',
-    keys: ['bot group list', 'bot group send', 'bot group read', 'bot group policy'],
+    keys: [
+      'bot group list',
+      'bot group send',
+      'bot group read',
+      'bot group policy',
+      'bot group create'
+    ],
     load: async () => (await import('./llw-bot-group.js')).LLW_BOT_GROUP_HANDLERS
   },
   {
