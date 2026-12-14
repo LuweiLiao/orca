@@ -25523,6 +25523,21 @@
         "liveNote": "Follows the chat: the agent reads it as it is when it reads it.",
         "pinNow": "Pin it where it is now",
         "followLive": "Follow the chat as it goes on"
+      },
+      "llwOffer": {
+        "created": "Created",
+        "createdDeleted": "Created · Deleted",
+        "dismissed": "Dismissed",
+        "newBotGroupHeading": "New bot group",
+        "openGroupAria": "Open group {{name}}",
+        "openGroup": "Open group",
+        "notNow": "Not now",
+        "createGroup": "Create group",
+        "missingGroupMembers": "Missing bot(s): {{names}}. Group cannot be created because one or more proposed members were deleted.",
+        "groupNameExists": "A bot group named {{name}} already exists.",
+        "botNameTaken": "A bot named {{name}} already exists. Rename it before creating.",
+        "cannotReachHost": "Cannot reach {{host}}.",
+        "proposedFromWorkspaceChat": "Proposed from Workspace Chat"
       }
     },
     "tab": {
