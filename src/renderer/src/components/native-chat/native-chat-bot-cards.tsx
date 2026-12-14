@@ -6,6 +6,7 @@ import {
   nativeChatBotCardOf,
   type NativeChatMessageBotCard
 } from '../../../../shared/native-chat/bot-cards/native-chat-bot-card-kind'
+import { llwNativeChatBotCard } from './llw-bot-cards'
 
 const NativeChatBotBlockCardSurface = lazy(() =>
   import('./NativeChatBotCardSurface').then((module) => ({
@@ -25,6 +26,10 @@ export function nativeChatBotCard(
   messageId: string,
   timestamp: number | null = null
 ): React.JSX.Element | null {
+  const llwCard = llwNativeChatBotCard(block, messageId)
+  if (llwCard) {
+    return llwCard
+  }
   const card = nativeChatBotCardOf(block)
   if (!card) {
     return null
