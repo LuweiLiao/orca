@@ -3,7 +3,7 @@ import type { WorktreeStartupLaunch } from '../../../shared/worktree/creation/la
 import type { RuntimeMobileSessionTabMove } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { MAIN_WINDOW_KEY } from '../../../shared/window-ownership/window-claims'
 import { OWNERSHIP_CREATED_ELSEWHERE_CHANNEL } from '../../../shared/window-ownership/window-ownership-contracts'
-import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { attachProcessRuntimeClientEvents } from './process-runtime-client-events'
 import { runWorktreeChangeInvalidators } from '../../ipc/worktrees/listing/worktree-change-invalidators'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { ActivateWorktreeContext } from '../../runtime/client/events/runtime-notifier-contract'
@@ -285,19 +285,7 @@ export function ensureProcessRuntimeNotifier(
     }
   })
 
-  state.detachClientEvents = runtime.onClientEvent(
-    (event) => {
-      if (event.type === 'linearLinkedIssueUpdated') {
-        targets.sendToAllFull('linear:linkedIssueUpdated', event)
-      } else if (ORCA_SIDEBAR_INPUTS_IS_MAIN && event.type === 'sidebarInputsChanged') {
-        targets.sendToAllFull('runtime:sidebarInputsChanged', event)
-      } else if (event.type === 'projectFlow') {
-        // This host's own flights reach its windows by IPC; other hosts arrive over client events.
-        targets.sendToAllFull('runtime:projectFlow', event)
-      }
-    },
-    { consumesTerminalSideEffects: false }
-  )
+  state.detachClientEvents = attachProcessRuntimeClientEvents(runtime, targets)
 
   return state
 }

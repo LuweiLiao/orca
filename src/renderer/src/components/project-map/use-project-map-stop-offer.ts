@@ -1,4 +1,4 @@
-import { useAppStore } from '@/store'
+import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { AGENT_SESSION_CONVERSATION_STOP_RUNTIME_CAPABILITY } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-stop-capabilities'
@@ -14,8 +14,9 @@ import { projectMapStopPlan } from './project-map-stop-route'
 export function useProjectMapStopOffer(
   agent: ProjectMapAgent | undefined
 ): { block: ProjectMapActionBlock | null } | undefined {
-  const orchestration = useAppStore((s) =>
-    agent ? s.runtimeAgentOrchestrationByPaneKey[agent.card.paneKey] : undefined
+  const orchestration = useAppStoreEntry(
+    'runtimeAgentOrchestrationByPaneKey',
+    agent?.card.paneKey ?? null
   )
   const plan = agent ? projectMapStopPlan(agent, orchestration) : null
   const chat = plan && 'route' in plan && plan.route.kind === 'chat' ? plan.route : null
