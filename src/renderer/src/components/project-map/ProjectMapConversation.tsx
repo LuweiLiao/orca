@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
-import { useAppStore } from '@/store'
+import { useAppStoreEntry, useAppStoreFields } from '@/store/use-app-store-keys'
+import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import NativeChatView from '@/components/native-chat/NativeChatView'
 import { AgentTerminalPreview } from '@/components/dashboard/terminal-preview/AgentTerminalPreview'
 import { terminalPreviewUnavailableMessage } from '@/components/dashboard/terminal-preview/terminal-preview-unavailable-message'
@@ -44,10 +45,10 @@ export function ProjectMapConversation({
   /** A chat whose tab is closed: read by its session, like a released worker's. */
   closedChat?: ProjectMapChat
 }): React.JSX.Element {
-  const tab = useAppStore((state) =>
-    findStructuredTab(state.unifiedTabsByWorktree[card.worktreeId], card, session)
+  const tab = useAppStoreEntry('unifiedTabsByWorktree', card.worktreeId, (tabs) =>
+    findStructuredTab(tabs, card, session)
   )
-  const owner = useAppStore((state) =>
+  const owner = useAppStoreFields(workspaceOwnerKeys, (state) =>
     tab
       ? structuredAgentSessionOwnerForTab(state, tab)
       : (session?.executionHostId ?? closedChat?.executionHostId ?? null)
