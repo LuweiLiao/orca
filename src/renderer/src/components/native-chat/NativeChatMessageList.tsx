@@ -390,16 +390,10 @@ export function NativeChatMessageList({
                   isFollowingEnd={transcriptScroll.isFollowingEnd}
                   newRowsMarker={newRows.marker}
                 />
-                {liveLine ? (
+                {liveLine || tailRow === 'awaiting-input' ? (
                   <NativeChatTranscriptTail
-                    liveLine={liveLine}
-                    tailRow={null}
-                    context={rowContext}
-                  />
-                ) : tailRow === 'awaiting-input' ? (
-                  <NativeChatTranscriptTail
-                    liveLine={null}
-                    tailRow={tailRow}
+                    liveLine={liveLine ?? null}
+                    tailRow={liveLine ? null : tailRow}
                     context={rowContext}
                   />
                 ) : subagentId === null ? (

@@ -101,7 +101,16 @@ export function useSourceControlNoteOpening({
           placement
         )
         if (comment.pdfRegion) {
-          requestPdfReveal(fileId, comment.pdfRegion)
+          const region = comment.pdfRegion
+          if (typeof fileId === 'string') {
+            requestPdfReveal(fileId, region)
+          } else {
+            void fileId.then((targetFileId) => {
+              if (targetFileId && noteOpenTokenRef.current === noteOpenToken) {
+                requestPdfReveal(targetFileId, region)
+              }
+            })
+          }
         }
         return
       }

@@ -11,10 +11,8 @@ import type { TabDragItemData } from '../../tab-group/drag/tab-drag-data'
 import { resolveTerminalItemTab, type TabBarItem } from './tab-bar-item-model'
 import { botChatIdentityDetail, chatTabLabel, getTabDragLabel } from './tab-bar-item-label'
 import type { TabBarItemActions } from './use-tab-bar-item-actions'
-import {
-  useStructuredChatTabLauncher,
-  useStructuredChatTabPresentation
-} from '@/runtime/native-chat/naming/structured-conversation-name'
+import { useStructuredChatTabPresentation } from '@/runtime/native-chat/naming/structured-conversation-name'
+import { useStructuredChatTabLauncher } from '@/runtime/native-chat/naming/structured-chat-tab-launcher'
 import { readStructuredChatSessionNamingOnTabHost } from '@/runtime/native-chat/naming/structured-chat-tab-name'
 import { forkSourceTooltipText } from '../../native-chat/fork/fork-marked-name-text'
 import { defaultAgentChatLabel } from '../../../../../shared/agent-session/conversation-naming/agent-session-chat-label'
