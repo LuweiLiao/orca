@@ -20,7 +20,6 @@ import {
 } from '../ipc/notifications/notification-click-route'
 import { screencastHostDisplay } from '../browser/cdp/screencast/browser-screencast-host-scale'
 import { routeBotOpenInMain } from '../window/ownership/bot-open-routing'
-import { forwardConversationReference } from '../ai-vault/conversation-reference-routing'
 
 function openOnClick(notification: Notification, target: OwnerNoticeClickTarget): void {
   const click = (): void => {
@@ -39,7 +38,11 @@ function openOnClick(notification: Notification, target: OwnerNoticeClickTarget)
 }
 
 export const electronRuntimeDesktopSurface: RuntimeDesktopSurface = {
-  forwardConversationReference,
+  async forwardConversationReference(method, request) {
+    const { forwardConversationReference } =
+      await import('../ai-vault/conversation-reference-routing')
+    return forwardConversationReference(method, request)
+  },
   translateNotification: translateMain,
   isAwayForMobileNotifications: () => readDesktopAwayState(powerMonitor),
   showNotification: ({ title, body, sound, worktreeId, paneKey, botId }) => {
