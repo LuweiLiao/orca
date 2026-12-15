@@ -421,12 +421,7 @@ export type AgentSessionOptionResult = {
 export type AgentSessionTargetSelectionResult = {
   stagedTargetSelection: StructuredAgentSessionStagedTargetSelection | null
 }
-
-export type AgentSessionOptionChoice = {
-  value: string
-  label: string
-  description?: string
-}
+export type AgentSessionOptionChoice = { value: string; label: string; description?: string }
 
 export type {
   AgentSessionFastModeState,

@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { recomputeOn } from '@/lib/recompute-on'
-import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import type { AgentStatusOrchestrationContext } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
@@ -92,7 +92,10 @@ export function hiddenWorkerTabIds(state: WorkerTabInputs): ReadonlySet<string> 
 
 /** Same as hiddenWorkerTabIds, re-rendering when workers appear or a worker tab is revealed. */
 export function useHiddenWorkerTabIds(): ReadonlySet<string> {
-  const workers = useAppStore(selectWorkerTabIds)
+  const workers = useAppStoreFields(
+    ['agentStatusByPaneKey', 'runtimeAgentOrchestrationByPaneKey'],
+    selectWorkerTabIds
+  )
   const version = useSyncExternalStore(subscribeRevealed, readRevealedVersion, readRevealedVersion)
   return useMemo(
     () =>

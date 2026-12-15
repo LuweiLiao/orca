@@ -18,6 +18,7 @@ import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-o
 import { listedAgentIds } from '../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
 import { useDetectedAgents } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import { useTranslate } from '@/i18n/use-translate'
@@ -105,7 +106,7 @@ export function OrchestrationPickerContent({
 }): React.JSX.Element {
   const t = useTranslate()
   const inventory = useDetectedAgents(host ? host.detection : undefined)
-  const disabledAgents = useAppStore((state) => state.settings?.disabledTuiAgents)
+  const disabledAgents = useAppStoreKey('settings', (settings) => settings?.disabledTuiAgents)
   const [selected, setSelected] = useState<OrchestrationAgentSelection[]>(initialSelections)
   const [models, setModels] = useState<Record<string, OrchestrationModel[] | null>>({})
   const available = new Set<string>([
