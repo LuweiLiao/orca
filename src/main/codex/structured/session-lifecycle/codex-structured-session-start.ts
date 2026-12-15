@@ -27,9 +27,7 @@ import type { CodexDispatchEchoes } from '../turns/codex-structured-dispatch-ech
 import type { CodexJournalTranslator } from '../journal/codex-structured-journal-contracts'
 import { codexProviderHandleLink } from '../acquisition/codex-structured-owner-identity'
 import { codexOpenCatchUps } from '../threads/codex-structured-thread-catch-up'
-import * as codexBotTools from '../launch/codex-bot-tools-fit'
-import { codexThreadLaunchConfig } from '../launch/codex-thread-launch-config'
-import { NATIVE_CHAT_SCRATCH_DIR_ENV } from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
+import { openCodexStructuredThread } from '../launch/codex-thread-launch-config'
 import * as codexSessionOptions from '../catalog/codex-structured-session-options'
 import { codexChatModelId } from '#shared/agent-session/options/model-catalog/codex-provider-model'
 import { startCodexSessionToolReports } from '../catalog/codex-chat-capabilities'
@@ -72,7 +70,7 @@ export async function openCodexStructuredSession(
   openInput: StructuredAgentSessionProviderOpenInput
 ): Promise<StructuredAgentSessionProviderOpenResult> {
   const { input, deps, launch, sessions, acquisitions, attempt, connection, translator } = start
-  const sessionId = input.identity.sessionId
+  const { sessionId } = input.identity
   const log = { sessionId, ...(deps.logger ? { logger: deps.logger } : {}) }
   const { acquisitionGeneration: generation, freshness } = attempt
   if (
@@ -101,7 +99,7 @@ export async function openCodexStructuredSession(
         })
       )
   current()
-  const prepared = await codexThreadLaunchConfig(connection, launch, input.options, {
+  const prepared = await openCodexStructuredThread(connection, launch, input.options, {
     init,
     sessionId,
     signal: openInput.signal,
@@ -109,19 +107,7 @@ export async function openCodexStructuredSession(
     timeoutMs: deps.requestTimeoutMs,
     ...(deps.logger ? { logger: deps.logger } : {})
   })
-  const { threadLaunch, capabilities } = prepared
-  const commandEnv = {
-    ...launch.commandEnv,
-    ...(launch.visuals ? { [NATIVE_CHAT_SCRATCH_DIR_ENV]: launch.visuals.folder } : {})
-  }
-  const opened = await wait(
-    codexBotTools.openCodexThreadFitted(
-      connection,
-      { ...threadLaunch, commandEnv },
-      { timeoutMs: deps.requestTimeoutMs ?? null, signal: openInput.signal },
-      log
-    )
-  )
+  const { opened, capabilities } = prepared
   current()
   const { threadId } = opened
   start.setPrimaryThreadId(threadId)

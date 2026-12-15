@@ -1,0 +1,30 @@
+import { Children, type ReactNode } from 'react'
+import { parseConversationReferenceUri } from '../../../../../shared/conversation-reference'
+import { parseOrchestrationReferenceUri } from '../../../../../shared/native-chat-orchestration-reference'
+import { NativeChatConversationReference } from '../NativeChatConversationReference'
+import { NativeChatOrchestrationProposal } from '../orchestration-cards/NativeChatOrchestrationProposal'
+
+export function renderLlwReferenceAnchor(
+  href: string | undefined,
+  children: ReactNode,
+  orchestrationProposals: boolean
+): React.JSX.Element | null {
+  if (!href) {
+    return null
+  }
+  const orchestration = parseOrchestrationReferenceUri(href)
+  if (orchestration) {
+    return (
+      <NativeChatOrchestrationProposal
+        selection={orchestration}
+        actionable={orchestrationProposals}
+      />
+    )
+  }
+  if (parseConversationReferenceUri(href)) {
+    return (
+      <NativeChatConversationReference uri={href} title={Children.toArray(children).join('')} />
+    )
+  }
+  return null
+}

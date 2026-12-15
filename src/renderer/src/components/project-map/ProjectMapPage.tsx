@@ -14,6 +14,7 @@ import {
 import { projectMapHiddenKeys, subscribeToProjectMapHidden } from '@/lib/project-map-hidden'
 import { GitBranch, Minus, Network, Plus, Scan, Search } from 'lucide-react'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -59,14 +60,14 @@ const ALL_PROJECTS = '__all__'
 export default function ProjectMapPage(): React.JSX.Element {
   const t = useTranslate()
   const snapshot = useLiveDashboardSnapshot()
-  const activeRepoId = useAppStore((s) => s.activeRepoId)
-  const activeWorktreeId = useAppStore((s) => s.activeWorktreeId)
+  const activeRepoId = useAppStoreKey('activeRepoId')
+  const activeWorktreeId = useAppStoreKey('activeWorktreeId')
   // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the map draws every chat in the fleet, so it needs every entry.
-  const orchestration = useAppStore((s) => s.runtimeAgentOrchestrationByPaneKey)
+  const orchestration = useAppStoreKey('runtimeAgentOrchestrationByPaneKey')
   useProjectFlowDispatchSignals(orchestration, appFlowSignalBus)
   const sessions = useMemo(() => projectMapChatSessions(orchestration), [orchestration])
   // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- the map draws every chat in the fleet, so it needs every entry.
-  const tabsByWorktree = useAppStore((s) => s.unifiedTabsByWorktree)
+  const tabsByWorktree = useAppStoreKey('unifiedTabsByWorktree')
   const chats = useMemo(
     () => projectMapChatsByPaneKey(snapshot.cards, tabsByWorktree, sessions),
     [sessions, snapshot.cards, tabsByWorktree]
