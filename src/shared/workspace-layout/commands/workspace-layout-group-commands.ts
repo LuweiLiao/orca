@@ -174,6 +174,7 @@ export function splitGroup(
     tabId: command.tabId,
     targetGroupId: command.besideGroupId,
     splitDirection: command.direction,
+    splitForPopOut: context.splitForPopOut,
     newGroupId: context.mintId()
   })
   if (!split) {
