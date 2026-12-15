@@ -16,7 +16,11 @@ export type ActivityWindow = {
   // Method syntax: BrowserWindow declares one overload per event, which only this form accepts.
   on(event: ActivityEvent, listener: () => void): unknown
   once?: (event: 'closed', listener: () => void) => unknown
-  webContents: { id: number; isDestroyed: () => boolean; send: (channel: string, value: boolean) => void }
+  webContents: {
+    id: number
+    isDestroyed: () => boolean
+    send: (channel: string, value: boolean) => void
+  }
 }
 
 /** Focused, shown and not minimized: the window the user is looking at and working in. */
@@ -33,7 +37,7 @@ function resolveSenderWindow(
   event: Electron.IpcMainInvokeEvent | undefined,
   fallback: ActivityWindow | null
 ): ActivityWindow | null {
-  return event?.sender ? liveActivityWindows.get(event.sender.id) ?? null : fallback
+  return event?.sender ? (liveActivityWindows.get(event.sender.id) ?? null) : fallback
 }
 
 const liveActivityWindows = new Map<number, ActivityWindow>()
