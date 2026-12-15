@@ -2091,8 +2091,6 @@
     "localBuild.schemaCompatibility",
     "localBuild.signatureRequirement",
     "localBuild.useButton",
-    "multiWindow.openFailed",
-    "multiWindow.openFailedDetail",
     "orcaProfiles.managedPolicy.errors.allowedOrgIdsWithoutSignIn",
     "orcaProfiles.managedPolicy.errors.invalidAllowedOrgIds",
     "orcaProfiles.managedPolicy.errors.invalidDisableTelemetry",

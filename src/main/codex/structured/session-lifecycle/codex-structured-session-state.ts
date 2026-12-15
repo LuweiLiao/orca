@@ -303,9 +303,7 @@ export class CodexAcquisitionRegistry {
     }
   }
 
-  get(sessionId: string): CodexAcquisitionAttempt | undefined {
-    return this.attempts.get(sessionId)
-  }
+  get = (sessionId: string): CodexAcquisitionAttempt | undefined => this.attempts.get(sessionId)
 
   deleteIfCurrent(sessionId: string, attempt: CodexAcquisitionAttempt): void {
     if (this.attempts.get(sessionId) === attempt) {
@@ -334,9 +332,7 @@ export class CodexAcquisitionRegistry {
     return stopped
   }
 
-  sessionIds(): IterableIterator<string> {
-    return this.attempts.keys()
-  }
+  sessionIds = (): IterableIterator<string> => this.attempts.keys()
 
   close(): void {
     for (const attempt of this.attempts.values()) {
