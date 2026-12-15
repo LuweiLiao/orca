@@ -96,6 +96,7 @@ export function buildHeadlessTabGroupSplit(args: {
   tabId: string
   targetGroupId: string
   splitDirection: SplitDirection
+  splitForPopOut?: boolean
   newGroupId: string
 }): HeadlessTabGroupSplitResult | null {
   const sourceGroup = args.groups.find((group) => group.tabOrder.includes(args.tabId))
@@ -138,11 +139,12 @@ export function buildHeadlessTabGroupSplit(args: {
     }
   }
 
+  const splitLayout: TabGroupLayoutNode = prunedLayout ?? { type: 'leaf', groupId: args.newGroupId }
   return {
     groups,
-    layout: prunedLayout
-      ? distributeTabGroupSplit(prunedLayout, args.newGroupId)
-      : { type: 'leaf', groupId: args.newGroupId },
+    layout: args.splitForPopOut
+      ? splitLayout
+      : distributeTabGroupSplit(splitLayout, args.newGroupId),
     newGroupId: args.newGroupId
   }
 }
