@@ -19,6 +19,7 @@ import {
   SquareTerminal
 } from 'lucide-react'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { referenceConversationInFocusedChat } from '@/components/native-chat/conversation-reference-insertion'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
@@ -179,8 +180,8 @@ export function ProjectMapCanvasMenu({
   const [targetId, setTargetId] = useState<string | null>(null)
   const agent = targetId ? graph.agents.get(targetId) : undefined
   const forkable = useProjectMapForkable(agent)
-  const agentHasTab = useAppStore((s) =>
-    agent ? projectMapAgentHasTab(s.unifiedTabsByWorktree, agent.card) : false
+  const agentHasTab = useAppStoreKey('unifiedTabsByWorktree', (tabsByWorktree) =>
+    agent ? projectMapAgentHasTab(tabsByWorktree, agent.card) : false
   )
   const group = targetId ? collapsed.groups.get(targetId) : undefined
   const members = group

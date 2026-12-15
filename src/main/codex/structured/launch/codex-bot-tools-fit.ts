@@ -71,7 +71,11 @@ const REFUSED_OPEN_READ_BUDGET_MS = 2_000
 export async function openCodexThreadFitted(
   connection: Connection,
   launch: Parameters<typeof openCodexThread>[1],
-  options: { timeoutMs: number | null | undefined; signal?: AbortSignal },
+  options: {
+    timeoutMs: number | null | undefined
+    signal?: AbortSignal
+    onConfigRead?: (response: unknown) => void
+  },
   log: Log
 ): Promise<CodexOpenedThread> {
   const resumeEvidence = launch.resumeEvidence ?? { archived: false }
@@ -85,12 +89,15 @@ export async function openCodexThreadFitted(
         options.signal
       ),
     {
-      readConfig: () =>
-        connection.request(
+      readConfig: async () => {
+        const response = await connection.request(
           'config/read',
           { cwd: launch.cwd },
           { timeoutMs: REFUSED_OPEN_READ_BUDGET_MS }
         )
+        options.onConfigRead?.(response)
+        return response
+      }
     }
   )
   warnLeftOut(log, leftOut)

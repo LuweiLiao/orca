@@ -73,7 +73,7 @@ export async function openPdfSynctexSource(
   const targetGroupId =
     existingTab?.groupId ?? groupBeside(state, pdf.worktreeId, editorTabOf(state, pdf)?.groupId)
   const filePath = existing?.filePath ?? source.file
-  const fileId = state.openFile(
+  const fileId = await state.openFile(
     {
       filePath,
       relativePath,
@@ -86,7 +86,9 @@ export async function openPdfSynctexSource(
     },
     { targetGroupId, focusEditor: true }
   )
-  scheduleEditorLineReveal(useAppStore.getState, filePath, source.line, 1, fileId)
+  if (fileId) {
+    scheduleEditorLineReveal(useAppStore.getState, filePath, source.line, 1, fileId)
+  }
 }
 
 /**
@@ -145,7 +147,15 @@ function showPdfAt(pdf: OpenFile, rect: SynctexRect, notOpenYet: boolean, tex: O
     },
     { targetGroupId: pdfTab?.groupId ?? groupBeside(state, pdf.worktreeId, texGroupId) }
   )
-  requestPdfReveal(fileId, rect)
+  if (typeof fileId === 'string') {
+    requestPdfReveal(fileId, rect)
+  } else {
+    void fileId.then((targetFileId) => {
+      if (targetFileId) {
+        requestPdfReveal(targetFileId, rect)
+      }
+    })
+  }
 }
 
 /** The TeX lines behind a region of PDF tab `pdfFileId`, as a workspace path when inside it. */
