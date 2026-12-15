@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useAppStore } from '@/store'
+import { useAppStoreEntry } from '@/store/use-app-store-keys'
 
 import { useAiVaultPanelSearch } from '@/components/right-sidebar/ai-vault/search/use-ai-vault-search'
 import { ALL_EXECUTION_HOSTS_SCOPE } from '../../../../shared/execution-host/execution-host'
@@ -10,7 +10,6 @@ import {
   projectMapSearchProjectKey,
   type ProjectMapMessageSearch
 } from './project-map-message-search'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 // Short queries match nearly every message; titles already cover them.
 const MIN_QUERY = 2
@@ -23,7 +22,7 @@ export function useProjectMapMessageSearch(
   graph: ProjectMapGraph,
   query: string
 ): ProjectMapMessageSearch & { searching: boolean; loading: boolean } {
-  const worktrees = useAppStore((s) => selectWorktreesByRepo(s)[graph.projectId])
+  const worktrees = useAppStoreEntry('worktreesByRepo', graph.projectId)
   const projectKey = useMemo(
     () => projectMapSearchProjectKey(graph.projectId, worktrees ?? []),
     [graph.projectId, worktrees]

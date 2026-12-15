@@ -102,7 +102,12 @@ export function GrowthTreeView({
   )
 
   // A row to bring into view once it is laid out (a pin can first expand or reveal its project).
-  const [pendingReveal, setPendingReveal] = useState<string | null>(null)
+  const pendingRevealRef = useRef<string | null>(null)
+  const [revealTick, setRevealTick] = useState(0)
+  const requestReveal = useCallback((id: string) => {
+    pendingRevealRef.current = id
+    setRevealTick((tick) => tick + 1)
+  }, [])
   const projectKey = projectIds ? [...projectIds].sort().join('|') : '*'
   const scrolledFor = useRef<string | null>(null)
   useLayoutEffect(() => {
@@ -110,10 +115,11 @@ export function GrowthTreeView({
     if (!active || !scroller) {
       return
     }
+    const pendingReveal = pendingRevealRef.current
     const row = pendingReveal ? layout.rows.get(pendingReveal) : undefined
     if (row) {
       scrolledFor.current = projectKey
-      setPendingReveal(null)
+      pendingRevealRef.current = null
       scroller.scrollTop += growthScrollToRow(row, GROWTH_LAYOUT.rowHeight, {
         top: scroller.scrollTop,
         height: scroller.clientHeight
@@ -123,7 +129,7 @@ export function GrowthTreeView({
       scrolledFor.current = projectKey
       scroller.scrollTop = 0
     }
-  }, [active, layout, pendingReveal, projectKey])
+  }, [active, layout, projectKey, revealTick])
 
   const toggleGroup = useCallback((projectId: string) => {
     setCollapsed((current) => {
@@ -150,10 +156,10 @@ export function GrowthTreeView({
         next.delete(bar.projectId)
         return next
       })
-      setPendingReveal(bar.id)
+      requestReveal(bar.id)
       choose(bar.id)
     },
-    [choose, onRevealProject, projectIds, tree.bars]
+    [choose, onRevealProject, projectIds, requestReveal, tree.bars]
   )
 
   const jump = useCallback(
@@ -183,13 +189,13 @@ export function GrowthTreeView({
     onCursor: setCursor,
     onSelect,
     onJump: jump,
-    onReveal: setPendingReveal
+    onReveal: requestReveal
   })
 
   // A selection made elsewhere (the blueprint, a pin) is brought into view.
   const revealSelection = useEffectEvent((id: string) => {
     if (layout.rows.has(id)) {
-      setPendingReveal(id)
+      requestReveal(id)
     }
   })
   useEffect(() => {

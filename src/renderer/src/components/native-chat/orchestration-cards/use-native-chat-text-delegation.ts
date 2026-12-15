@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { useDetectedAgents } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
 import { listedAgentIds } from '../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
@@ -80,7 +80,7 @@ export function useNativeChatTextDelegation(args: {
     [active, terminalTabId, hasTransport, runtimeEnvironmentId, worktreeId]
   )
   const inventory = useDetectedAgents(host ? host.detection : undefined)
-  const disabledAgents = useAppStore((state) => state.settings?.disabledTuiAgents)
+  const disabledAgents = useAppStoreKey('settings', (settings) => settings?.disabledTuiAgents)
   const { detectedIds, detectionFailed } = inventory
   const available = useMemo(() => {
     if (!active) {

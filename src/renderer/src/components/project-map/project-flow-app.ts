@@ -1,6 +1,7 @@
 import { parseProjectFlowEvent } from '../../../../shared/project-flow-event'
 import type { RuntimeClientEvent } from '../../../../shared/remote-runtime/session-graph/runtime-client-events'
 import { useAppStore } from '@/store'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { createProjectFlowIntake, type FlowLookup } from './project-flow-intake'
 import { createFlowSignalBus } from './project-flow-signal'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
@@ -62,5 +63,10 @@ export function register(unsubs: (() => void)[]): void {
   if (unsubscribeLocal) {
     unsubs.push(unsubscribeLocal)
   }
-  unsubs.push(useAppStore.subscribe(retryHeldProjectFlowEvents))
+  unsubs.push(
+    subscribeAppStoreKeys(
+      ['runtimeAgentOrchestrationByPaneKey', 'worktreesByRepo', 'worktreeLineageById'],
+      retryHeldProjectFlowEvents
+    )
+  )
 }

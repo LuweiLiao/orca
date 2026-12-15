@@ -2,8 +2,22 @@ import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import type { AppState } from '@/store/types'
 import { getConnectionIdForFileFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
 import { getRuntimeTargetForFileOwner } from '@/lib/files/access/file-owner-runtime-target'
+import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
+import { selectKnownWorktreeById } from '@/store/workspaces/selection/known-worktree-selection'
 import type { LanguageServerId } from '../../../../../shared/language-server-types'
 import { relativePathInsideRoot } from '../../../../../shared/file-access/cross-platform-path'
+
+export const LANGUAGE_SERVER_ROUTE_OWNER_KEYS = [
+  ...workspaceOwnerKeys,
+  'floatingWorkspacePath'
+] as const
+
+export type LanguageServerRouteState = Pick<
+  AppState,
+  (typeof LANGUAGE_SERVER_ROUTE_OWNER_KEYS)[number]
+> & {
+  getKnownWorktreeById?: AppState['getKnownWorktreeById']
+}
 
 /** Monaco language ids answered by a language server, with the server and its LSP id. */
 const SERVER_FOR_LANGUAGE: Record<string, { serverId: LanguageServerId; lspLanguageId: string }> = {
@@ -53,7 +67,7 @@ export type LanguageServerRoute = {
  * hosts and WSL need the server to run there, which comes later.
  */
 export function languageServerRouteFor(
-  state: AppState,
+  state: LanguageServerRouteState,
   file: OpenFile,
   language: string
 ): LanguageServerRoute | null {
@@ -71,7 +85,9 @@ export function languageServerRouteFor(
     return null
   }
   // Why optional: a partially hydrated store (startup, tests) has no worktree lookup yet.
-  const rootPath = state.getKnownWorktreeById?.(file.worktreeId)?.path
+  const rootPath =
+    state.getKnownWorktreeById?.(file.worktreeId)?.path ??
+    selectKnownWorktreeById(state, file.worktreeId)?.path
   if (!rootPath || /^(\\\\|\/\/)wsl(\$|\.localhost)/i.test(rootPath)) {
     return null
   }
