@@ -1,25 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { editor } from 'monaco-editor'
-import { useAppStore } from '@/store'
-import type { AppState } from '@/store/types'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { onLanguageServerStatusChange } from '@/lib/language-server/language-server-registry'
 import { attachLanguageServerDocument } from './language-server-documents'
 import { languageServerProjectRoot } from './language-server-project-root'
 import {
   LANGUAGE_SERVER_OWNED_LANGUAGES,
-  languageServerRouteFor,
-  type LanguageServerRoute
+  LANGUAGE_SERVER_ROUTE_OWNER_KEYS,
+  languageServerRouteFor
 } from './language-server-routing'
-
-function routeOf(
-  state: AppState,
-  fileId: string,
-  language: string,
-  enabled: boolean
-): LanguageServerRoute | null {
-  const file = enabled ? state.openFiles?.find((entry) => entry.id === fileId) : undefined
-  return file ? languageServerRouteFor(state, file, language) : null
-}
 
 /**
  * Keeps `fileId`'s model open in its language server while this editor shows it. Returns the
@@ -32,12 +21,19 @@ export function useLanguageServerDocument(
   language: string,
   enabled: boolean
 ): string {
-  // Why three selectors: a fresh route object on every store change would re-run the effect.
-  const serverId = useAppStore((state) => routeOf(state, fileId, language, enabled)?.serverId)
-  const lspLanguageId = useAppStore(
-    (state) => routeOf(state, fileId, language, enabled)?.lspLanguageId
+  const file = useAppStoreKey('openFiles', (files) =>
+    enabled ? files.find((entry) => entry.id === fileId) : undefined
   )
-  const rootPath = useAppStore((state) => routeOf(state, fileId, language, enabled)?.rootPath)
+  // Why three selectors: a fresh route object on every store change would re-run the effect.
+  const serverId = useAppStoreFields(LANGUAGE_SERVER_ROUTE_OWNER_KEYS, (state) =>
+    file ? languageServerRouteFor(state, file, language)?.serverId : undefined
+  )
+  const lspLanguageId = useAppStoreFields(LANGUAGE_SERVER_ROUTE_OWNER_KEYS, (state) =>
+    file ? languageServerRouteFor(state, file, language)?.lspLanguageId : undefined
+  )
+  const rootPath = useAppStoreFields(LANGUAGE_SERVER_ROUTE_OWNER_KEYS, (state) =>
+    file ? languageServerRouteFor(state, file, language)?.rootPath : undefined
+  )
   const [ready, setReady] = useState(false)
   useEffect(() => {
     const model = mountedEditor?.getModel()

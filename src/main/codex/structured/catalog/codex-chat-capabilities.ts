@@ -38,6 +38,22 @@ export type CodexChatCapabilityState = {
 
 type CodexRequester = Pick<CodexAppServerConnection, 'request'>
 
+function parseCodexToolConfig(response: unknown): CodexToolConfig | null {
+  const config = isRecord(response) ? response.config : undefined
+  if (!isRecord(config)) {
+    return null
+  }
+  const servers = isRecord(config.mcp_servers) ? config.mcp_servers : {}
+  const skills = isRecord(config.skills) ? config.skills.config : undefined
+  return {
+    mcpServers: Object.entries(servers).map(([name, server]) => ({
+      name,
+      enabled: !(isRecord(server) && server.enabled === false)
+    })),
+    skillEntries: Array.isArray(skills) ? skills : []
+  }
+}
+
 async function readCodexToolConfig(
   connection: CodexRequester,
   cwd: string,
@@ -51,21 +67,19 @@ async function readCodexToolConfig(
         timeoutMs: Math.min(timeoutMs ?? TOOL_CONFIG_READ_TIMEOUT_MS, TOOL_CONFIG_READ_TIMEOUT_MS)
       }
     )
-    const config = isRecord(response) ? response.config : undefined
-    if (!isRecord(config)) {
-      return null
-    }
-    const servers = isRecord(config.mcp_servers) ? config.mcp_servers : {}
-    const skills = isRecord(config.skills) ? config.skills.config : undefined
-    return {
-      mcpServers: Object.entries(servers).map(([name, server]) => ({
-        name,
-        enabled: !(isRecord(server) && server.enabled === false)
-      })),
-      skillEntries: Array.isArray(skills) ? skills : []
-    }
+    return parseCodexToolConfig(response)
   } catch {
     return null
+  }
+}
+
+export function seedCodexConfiguredMcp(state: CodexChatCapabilityState, response: unknown): void {
+  if (state.configuredMcp) {
+    return
+  }
+  const toolConfig = parseCodexToolConfig(response)
+  if (toolConfig) {
+    state.configuredMcp = toolConfig.mcpServers
   }
 }
 
