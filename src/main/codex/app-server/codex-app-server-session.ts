@@ -294,7 +294,10 @@ async function runCodexAppServerSessionOnce<T>(
 
   try {
     const session = async (): Promise<T> => {
-      const initializeResult = await requestRpc('initialize', codexSessionInitializeParams(invocation))
+      const initializeResult = await requestRpc(
+        'initialize',
+        codexSessionInitializeParams(invocation)
+      )
       notify('initialized')
       return body({ request: requestRpc, notify, signal: lifetime.signal, initializeResult })
     }
