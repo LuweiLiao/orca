@@ -7,6 +7,7 @@
 14 src/main/ai-vault/parse-cache/session-resume-points-table.ts # scanner child only: resume_points side table created at database open, read on a restart restore, written per grown >=8 MB Codex rollout, deleted with its row; not Electron main
 13 src/main/ai-vault/parse-cache/session-scope-cwds-table.ts
 1 src/main/ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-open.ts
+5 src/main/bots/llw-bot-group-policy-store.ts # side-table policy store on the existing orchestration SQLite connection for LLW workspace bot-group access
 5 src/main/browser-passwords/browser-password-chromium-import.ts
 1 src/main/browser/cookies/chromium/prepare-import.ts
 5 src/main/browser/cookies/sources/browser-cookie-firefox-import.ts

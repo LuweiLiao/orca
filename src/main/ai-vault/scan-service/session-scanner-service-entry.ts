@@ -302,20 +302,16 @@ process.on('message', (raw: AiVaultServiceParentMessage) => {
     return
   }
   if (raw?.type === 'sessionSearch') {
-    sessionSearch.apply(raw.init)
-    return
+    return sessionSearch.apply(raw.init)
   }
   if (raw?.type === 'shutdown') {
-    void shutdown()
-    return
+    return void shutdown()
   }
   if (raw?.type === 'wslDistroNote' && typeof raw.distro === 'string') {
     if (raw.kind === 'stopped') {
-      noteWslDistroMayHaveStopped(raw.distro, { shellExit: raw.shellExit === true })
-    } else {
-      noteWslDistroWoken(raw.distro)
+      return noteWslDistroMayHaveStopped(raw.distro, { shellExit: raw.shellExit === true })
     }
-    return
+    return noteWslDistroWoken(raw.distro)
   }
   if (isAiVaultServiceRequest(raw)) {
     queueRequest(raw)
