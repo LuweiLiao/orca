@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
 import type { AgentStatusOrchestrationContext } from '../../../../shared/agent-status/contracts/agent-status-types'
 import type { FlowLookup } from './project-flow-intake'
@@ -48,9 +49,9 @@ type Options = { tree: GrowthTree; enabled: boolean; bus: FlowSignalBus }
  * event it passes flown as a signal along the lines already drawn.
  */
 export function useGrowthTreeReplay({ tree, enabled, bus }: Options) {
-  const environments = useAppStore((s) => s.runtimeEnvironments)
+  const environments = useAppStoreKey('runtimeEnvironments')
   // oxlint-disable-next-line app-store-performance/no-whole-hot-map-selector -- replay places every recorded dispatch, across the whole fleet.
-  const contexts = useAppStore((s) => s.runtimeAgentOrchestrationByPaneKey)
+  const contexts = useAppStoreKey('runtimeAgentOrchestrationByPaneKey')
   const reducedMotion = usePrefersReducedMotion()
   const [timeline, setTimeline] = useState<ProjectFlowTimeline | null>(null)
   const [at, setAt] = useState<number | null>(null)

@@ -1,11 +1,6 @@
 import { remarkNativeChatImageFileLinks } from '../media/images/native-chat-image-file-links'
-import {
-  parseConversationReferenceUri,
-  withoutConversationReferenceInstructions
-} from '../../../../../shared/conversation-reference'
-import { NativeChatConversationReference } from '../NativeChatConversationReference'
-import { parseOrchestrationReferenceUri } from '../../../../../shared/native-chat-orchestration-reference'
-import { NativeChatOrchestrationProposal } from '../orchestration-cards/NativeChatOrchestrationProposal'
+import { withoutConversationReferenceInstructions } from '../../../../../shared/conversation-reference'
+import { renderLlwReferenceAnchor } from './native-chat-markdown-reference-anchor'
 import {
   Children,
   cloneElement,
@@ -282,22 +277,13 @@ function createNativeChatImageExtension(
           <NativeChatMarkdownImageFallback src={src} alt={alt} Anchor={Anchor} />
         ),
       a: (props) => {
-        const orchestration = props.href ? parseOrchestrationReferenceUri(props.href) : null
-        if (orchestration) {
-          return (
-            <NativeChatOrchestrationProposal
-              selection={orchestration}
-              actionable={orchestrationProposals}
-            />
-          )
-        }
-        if (props.href && parseConversationReferenceUri(props.href)) {
-          return (
-            <NativeChatConversationReference
-              uri={props.href}
-              title={Children.toArray(props.children).join('')}
-            />
-          )
+        const llwReference = renderLlwReferenceAnchor(
+          props.href,
+          props.children,
+          orchestrationProposals
+        )
+        if (llwReference) {
+          return llwReference
         }
         const renderAnchor = (children: ReactNode): ReactNode => {
           const anchor =
