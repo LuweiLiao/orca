@@ -118,13 +118,22 @@ export function openLanguageServerTarget(
       ? { lineNumber: selectionOrPosition.startLineNumber, column: selectionOrPosition.startColumn }
       : selectionOrPosition
   if (position) {
-    scheduleEditorLineReveal(
-      useAppStore.getState,
-      filePath,
-      position.lineNumber,
-      position.column,
-      fileId
-    )
+    const reveal = (targetFileId: string | undefined): void => {
+      if (targetFileId) {
+        scheduleEditorLineReveal(
+          useAppStore.getState,
+          filePath,
+          position.lineNumber,
+          position.column,
+          targetFileId
+        )
+      }
+    }
+    if (typeof fileId === 'string') {
+      reveal(fileId)
+    } else {
+      void fileId.then(reveal)
+    }
   }
   return true
 }
