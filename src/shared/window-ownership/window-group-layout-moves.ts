@@ -135,7 +135,7 @@ export function popOutTabs(
         besideGroupId: source.id,
         direction: 'right'
       },
-      context
+      { ...context, splitForPopOut: true }
     )
     if (!split.ok || !split.result.groupId) {
       return { ok: false, code: split.ok ? 'invalid_params' : split.code }
