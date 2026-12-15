@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { translate } from '@/i18n/i18n'
 import { isPdfComment } from '@/lib/source-control/review/comments/diff-comment-compat'
 import { useDiffCommentView } from '../../diff-comments/use-diff-comment-owner'
@@ -29,8 +30,8 @@ function comparePdfNotes(a: PdfNote, b: PdfNote): number {
 
 /** The review notes on the PDF open in editor tab `fileId`, kept with the workspace's other notes. */
 export function usePdfNotes(fileId: string | undefined) {
-  const file = useAppStore((state) =>
-    fileId ? state.openFiles.find((candidate) => candidate.id === fileId) : undefined
+  const file = useAppStoreKey('openFiles', (openFiles) =>
+    fileId ? openFiles.find((candidate) => candidate.id === fileId) : undefined
   )
   // Notes belong to a workspace file; a file opened from outside any workspace has none.
   const worktreeId = file && file.relativePath !== file.filePath ? file.worktreeId : undefined
