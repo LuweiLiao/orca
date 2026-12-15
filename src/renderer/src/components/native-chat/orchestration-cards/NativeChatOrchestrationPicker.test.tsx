@@ -16,10 +16,20 @@ vi.mock('@/i18n/i18n', async (importOriginal) => ({
   translate: (_key: string, fallback: string, options?: Record<string, string | number>) =>
     fallback.replace(/{{(\w+)}}/g, (_, key: string) => String(options?.[key] ?? ''))
 }))
-vi.mock('@/store', () => ({
-  useAppStore: (select: (state: { settings: { disabledTuiAgents: string[] } }) => unknown) =>
-    select({ settings: { disabledTuiAgents: mocks.disabled } })
-}))
+vi.mock('@/store', () => {
+  const getState = () => ({ settings: { disabledTuiAgents: mocks.disabled } })
+  const useAppStore = Object.assign(
+    (select: (state: { settings: { disabledTuiAgents: string[] } }) => unknown) =>
+      select(getState()),
+    {
+      getState,
+      getInitialState: getState,
+      subscribe: () => () => {},
+      subscribeKeys: () => () => {}
+    }
+  )
+  return { useAppStore }
+})
 vi.mock('@/lib/agent-session/launch/inventory/useDetectedAgents', () => ({
   useDetectedAgents: () => ({ detectedIds: mocks.detected, isLoading: false })
 }))

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useAppStore } from '@/store'
+import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import type { ProjectMapAgent, ProjectMapGraph, ProjectMapWorkspace } from './project-map-graph'
 import type { ProjectMapLayout } from './project-map-layout'
 import type { useProjectMapViewport } from './use-project-map-viewport'
@@ -40,7 +40,6 @@ import { projectMapDropSlot } from './project-map-drop-slot'
 import { noteProjectMapChatRow } from './project-map-chat-rows'
 import { useProjectMapReferenceDrop } from './use-project-map-reference-drop'
 import { projectMapDeleteKey, useProjectMapNodeCommands } from './use-project-map-node-commands'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 
 type Props = {
   /** Every chat on the map, the hidden ones in stacks included. */
@@ -102,7 +101,11 @@ export function ProjectMapCanvas({
     const timer = window.setTimeout(() => setAwaited(null), AWAIT_FORKED_CHAT_MS)
     return () => window.clearTimeout(timer)
   }, [awaited])
-  const worktrees = useAppStore((s) => selectWorktreesByRepo(s)[graph.projectId] ?? EMPTY_WORKTREES)
+  const worktrees = useAppStoreEntry(
+    'worktreesByRepo',
+    graph.projectId,
+    (list) => list ?? EMPTY_WORKTREES
+  )
   const worktreeById = useMemo(
     () => new Map(worktrees.map((worktree) => [worktree.id, worktree])),
     [worktrees]
