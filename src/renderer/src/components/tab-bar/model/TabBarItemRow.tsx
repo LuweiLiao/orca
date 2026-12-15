@@ -12,11 +12,11 @@ import { resolveTerminalItemTab, type TabBarItem } from './tab-bar-item-model'
 import { botChatIdentityDetail, chatTabLabel, getTabDragLabel } from './tab-bar-item-label'
 import type { TabBarItemActions } from './use-tab-bar-item-actions'
 import {
-  useStructuredChatTabLauncher,
   useStructuredChatTabNaming,
   useStructuredChatTabNamingFailure,
   useStructuredChatTabPreWorkPresentation
 } from '@/runtime/native-chat/naming/structured-conversation-name'
+import { useStructuredChatTabLauncher } from '@/runtime/native-chat/naming/structured-chat-tab-launcher'
 import { readStructuredChatSessionNamingOnTabHost } from '@/runtime/native-chat/naming/structured-chat-tab-name'
 import {
   forkMarkedNameText,
