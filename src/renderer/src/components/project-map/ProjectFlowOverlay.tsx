@@ -35,9 +35,19 @@ export function ProjectFlowOverlay({ bus, resolve }: Props): React.JSX.Element |
     if (!running) {
       return
     }
-    let timer: number | undefined
+    let disposed = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const scheduleRetry = (): void => {
+      if (!disposed && timer === undefined) {
+        timer = setTimeout(retryHeld, HELD_RETRY_MS)
+      }
+    }
     // Why: a signal can arrive before the render that draws its node, so it is retried briefly.
     const retryHeld = (): void => {
+      timer = undefined
+      if (disposed) {
+        return
+      }
       const settled = settleHeldFlowSignals(
         heldRef.current,
         (held) => resolveRoute(held),
@@ -47,7 +57,9 @@ export function ProjectFlowOverlay({ bus, resolve }: Props): React.JSX.Element |
       if (settled.particles.length > 0) {
         setParticles((current) => settled.particles.reduce(admitFlowParticle, current))
       }
-      timer = settled.held.length > 0 ? window.setTimeout(retryHeld, HELD_RETRY_MS) : undefined
+      if (settled.held.length > 0) {
+        scheduleRetry()
+      }
     }
     const unsubscribe = bus.subscribe((signal) => {
       const route = resolveRoute(signal)
@@ -58,13 +70,14 @@ export function ProjectFlowOverlay({ bus, resolve }: Props): React.JSX.Element |
         return
       }
       heldRef.current = holdFlowSignal(heldRef.current, signal, Date.now())
-      if (timer === undefined) {
-        timer = window.setTimeout(retryHeld, HELD_RETRY_MS)
-      }
+      scheduleRetry()
     })
     return () => {
+      disposed = true
       unsubscribe()
-      window.clearTimeout(timer)
+      if (timer !== undefined) {
+        clearTimeout(timer)
+      }
       heldRef.current = []
       setParticles([])
     }
