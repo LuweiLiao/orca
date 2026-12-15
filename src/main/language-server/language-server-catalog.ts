@@ -172,7 +172,9 @@ async function tscScript(tsc: string): Promise<string | null> {
     return tsc
   }
   const shim = parseWindowsCmdShim(await readFile(tsc, 'utf8').catch(() => ''))
-  return shim?.kind === 'node' ? path.win32.resolve(path.win32.dirname(tsc), shim.script) : null
+  return shim?.kind === 'node'
+    ? path.resolve(path.dirname(tsc), shim.script.replaceAll('\\', path.sep))
+    : null
 }
 
 async function isFile(filePath: string): Promise<boolean> {
