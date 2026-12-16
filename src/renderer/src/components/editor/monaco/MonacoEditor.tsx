@@ -37,10 +37,7 @@ import { useEditorAutoFocusOwnerRef } from '../commands/editor-command-owner-con
 import { useMountedEditorPendingFocus } from '../commands/pending-editor-focus-request'
 import { MonacoMarkdownAnnotationOverlay } from '../markdown-source-tools/monaco/MonacoMarkdownAnnotationOverlay'
 import { usePluginSyntaxLanguage } from './use-plugin-syntax-language'
-import {
-  PLUGIN_SYNTAX_EDITOR_OPTIONS,
-  applyModelLanguage
-} from '@/lib/monaco-languages/plugin-syntax-editor-options'
+import { PLUGIN_SYNTAX_EDITOR_OPTIONS } from '@/lib/monaco-languages/plugin-syntax-editor-options'
 import { useMonacoTheme } from '@/lib/editor/appearance/use-monaco-theme'
 import { useMonacoNavigationModelContext } from './use-monaco-navigation-model-context'
 import { useEditorModelRekeyCarry } from '../model-lifetime/identity/editor-model-rekey-carry'
@@ -50,8 +47,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { JsonSchemaProblems } from './JsonSchemaProblems'
 import { VimStatusBar } from './VimStatusBar'
 import { appStoreActions } from '@/store/actions'
-import { useLanguageServerDocument } from '../language-server/use-language-server-document'
-import { ensureLanguageServerProviders } from '../language-server/language-server-provider-registration'
+import { useMonacoLanguageServer } from './use-monaco-language-server'
 
 type MonacoEditorProps = {
   fileId: string
@@ -148,19 +144,15 @@ export default function MonacoEditor({
   useMonacoNavigationModelContext({ mountedEditor, modelUri, worktreeId, filePath, relativePath })
   useEditorModelRekeyCarry(fileId, modelUri)
   useUnownedEditorModelDisposal(modelUri, modelOwnerKey === unownedModelOwnerKey)
-  ensureLanguageServerProviders()
-  const editorLanguage = useLanguageServerDocument(
+  const editorLanguage = useMonacoLanguageServer({
     mountedEditor,
     fileId,
     modelUri,
     language,
+    filePath,
     // Why: a mirror, a live log tail and an inline excerpt are read surfaces, not documents.
-    !passiveMirror && !liveTail && !autoHeight
-  )
-  useEffect(
-    () => applyModelLanguage([mountedEditor?.getModel()], editorLanguage, filePath),
-    [mountedEditor, editorLanguage, filePath]
-  )
+    enabled: !passiveMirror && !liveTail && !autoHeight
+  })
   useNewModelLineEnding(mountedEditor, modelUri, fileId, language)
   const estimatedAutoHeight = useMemo(() => {
     if (!autoHeight) {
