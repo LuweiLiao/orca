@@ -284,9 +284,10 @@ function NativeChatImageTileContent({
           alt={label}
           decoding="async"
           {...imageExport.imageProps}
-          onLoad={() =>
+          onLoad={(event) => {
+            imageExport.imageProps.onLoad(event)
             reportNativeChatImageDisplay(block, owner?.sessionId, runtimeContext?.target, 'loaded')
-          }
+          }}
           onError={() => {
             if (displaySrc && renderedSrc !== displaySrc) {
               setFallbackToOriginalSrc(displaySrc)
