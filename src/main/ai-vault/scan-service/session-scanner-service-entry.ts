@@ -166,19 +166,15 @@ async function computeRequest(
   }
   // These readers ignore the abort signal; OPERATIONS_IGNORING_CANCEL in the deadline module relies on it.
   if (request.operation === 'subagents') {
-    return {
-      operation: 'subagents',
-      value: await listLocalAiVaultSubagentSessions(request.request)
-    }
+    const value = await listLocalAiVaultSubagentSessions(request.request)
+    return { operation: 'subagents', value }
   }
   if (request.operation === 'firstPrompt') {
     return { operation: 'firstPrompt', value: await readAiVaultFirstUserPrompt(request.request) }
   }
   if (request.operation === 'conversationRead') {
-    return {
-      operation: 'conversationRead',
-      value: await readConversationTranscript(request.request, signal)
-    }
+    const value = await readConversationTranscript(request.request, signal)
+    return { operation: 'conversationRead', value }
   }
   const startedAt = performance.now()
   const { result, work, pages } = await runScanReportingProgress({
