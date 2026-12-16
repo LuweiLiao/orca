@@ -23,8 +23,6 @@ import {
 import { attachPdfViewerViewportLifecycle } from './pdf-viewer-hidden-canvases'
 import { createPdfViewerNavigation, type PdfViewerNavigation } from './pdf-viewer-navigation'
 
-const PAGE_WIDTH_REFIT_SETTLE_MS = 150
-
 // Push buttons stay live: they are links, and a reset only changes this view's copy.
 const FORM_FIELD_SELECTOR =
   '.textWidgetAnnotation, .choiceWidgetAnnotation, .checkBox, .radioButton'
