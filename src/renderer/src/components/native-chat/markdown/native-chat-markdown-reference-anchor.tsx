@@ -5,10 +5,10 @@ import { NativeChatConversationReference } from '../NativeChatConversationRefere
 import { NativeChatOrchestrationProposal } from '../orchestration-cards/NativeChatOrchestrationProposal'
 
 export function renderLlwReferenceAnchor(
-  href: string | undefined,
-  children: ReactNode,
+  props: { href?: string; children?: ReactNode },
   orchestrationProposals: boolean
 ): React.JSX.Element | null {
+  const { href, children } = props
   if (!href) {
     return null
   }

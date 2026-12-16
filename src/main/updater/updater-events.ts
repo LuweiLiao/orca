@@ -19,10 +19,7 @@ import { isExternallyManagedLinuxInstall } from './linux-package/linux-update-pa
 import * as linuxPackageRecovery from './linux-package/linux-package-update-recovery'
 import { preExtractDownloadedAppImageUpdate } from '../cli/appimage/appimage-copy-pre-extraction'
 import { prestageBunAotRuntimeForUpdate } from '../bun-runtime/bun-aot-runtime-lifecycle'
-import {
-  AUTO_UPDATE_CHECK_INTERVAL_MS,
-  AUTO_UPDATE_RETRY_INTERVAL_MS
-} from './lifecycle/updater-state'
+import * as updaterState from './lifecycle/updater-state'
 
 export function registerAutoUpdaterHandlers({
   autoUpdater,
@@ -128,11 +125,11 @@ export function registerAutoUpdaterHandlers({
       clearAvailableUpdateContext()
       if (missingManifestFallback || publishingWindowLastGoodCheck) {
         // A missing primary manifest is transient; retain the short retry cadence.
-        scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+        scheduleAutomaticUpdateCheck(updaterState.AUTO_UPDATE_RETRY_INTERVAL_MS)
       } else {
         recordCompletedUpdateCheck()
         if (!wasUserInitiated) {
-          scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
+          scheduleAutomaticUpdateCheck(updaterState.AUTO_UPDATE_CHECK_INTERVAL_MS)
         }
       }
       sendStatus(
@@ -174,11 +171,11 @@ export function registerAutoUpdaterHandlers({
         if (isRoutineRelease) {
           if (missingManifestFallback || publishingWindowLastGoodCheck) {
             // Keep probing until the newest release finishes publishing.
-            scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+            scheduleAutomaticUpdateCheck(updaterState.AUTO_UPDATE_RETRY_INTERVAL_MS)
           } else {
             recordCompletedUpdateCheck()
             if (!wasUserInitiated) {
-              scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
+              scheduleAutomaticUpdateCheck(updaterState.AUTO_UPDATE_CHECK_INTERVAL_MS)
             }
           }
         }
@@ -221,11 +218,11 @@ export function registerAutoUpdaterHandlers({
     if (!localBuildCheck && !pinnedBuildCheck) {
       if (missingManifestFallback || publishingWindowLastGoodCheck) {
         // Transient publishing-window results must not defer checks for a full day.
-        scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
+        scheduleAutomaticUpdateCheck(updaterState.AUTO_UPDATE_RETRY_INTERVAL_MS)
       } else {
         recordCompletedUpdateCheck()
         if (!wasUserInitiated) {
-          scheduleAutomaticUpdateCheck(AUTO_UPDATE_CHECK_INTERVAL_MS)
+          scheduleAutomaticUpdateCheck(updaterState.AUTO_UPDATE_CHECK_INTERVAL_MS)
         }
       }
     }
