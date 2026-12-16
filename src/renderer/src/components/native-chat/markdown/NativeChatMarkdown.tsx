@@ -291,11 +291,7 @@ function createNativeChatImageExtension(
           <NativeChatMarkdownImageFallback src={src} alt={alt} Anchor={Anchor} />
         ),
       a: (props) => {
-        const llwReference = renderLlwReferenceAnchor(
-          props.href,
-          props.children,
-          orchestrationProposals
-        )
+        const llwReference = renderLlwReferenceAnchor(props, orchestrationProposals)
         if (llwReference) {
           return llwReference
         }
