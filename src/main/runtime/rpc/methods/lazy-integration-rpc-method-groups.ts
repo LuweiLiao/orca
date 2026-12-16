@@ -21,6 +21,24 @@ const inventory = prefixRpcMethodGroup(
 )
 
 export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
+  prefixRpcMethodGroup(
+    [],
+    async () => {
+      const [{ LLW_BOT_GROUP_RPC_METHODS }, { LLW_BOT_GROUP_OFFER_RPC_METHODS }] =
+        await Promise.all([import('./llw-bot-groups'), import('./llw-bot-group-offers')])
+      return [...LLW_BOT_GROUP_RPC_METHODS, ...LLW_BOT_GROUP_OFFER_RPC_METHODS]
+    },
+    {
+      exactNames: [
+        'bots.groups.workspaceRead',
+        'bots.groups.workspaceSend',
+        'bots.groups.llwGetWorkspacePolicy',
+        'bots.groups.llwSetWorkspacePolicy',
+        'bots.groups.llwCreateOffer',
+        'bots.groups.llwAcceptOffer'
+      ]
+    }
+  ),
   inventory,
   prefixRpcMethodGroup(
     ['bots.', 'botShare.', 'sharedBots.', 'mcpServers.', 'webhooks.'],
