@@ -212,6 +212,7 @@ export function createUiTrustActions(set: AppStoreSet, get: AppStoreGet): Partia
                   previousViewBeforeSkills: s.previousViewBeforeSkills,
                   previousViewBeforePlugins: s.previousViewBeforePlugins,
                   previousViewBeforeArtifacts: s.previousViewBeforeArtifacts,
+                  previousViewBeforeProjectMap: s.previousViewBeforeProjectMap,
                   taskPageData: s.taskPageData,
                   githubTaskDrawerWorkItem: s.githubTaskDrawerWorkItem,
                   automationsPageBotFilterRequest: s.automationsPageBotFilterRequest,
