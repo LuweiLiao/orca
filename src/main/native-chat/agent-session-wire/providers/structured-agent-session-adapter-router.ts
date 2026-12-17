@@ -29,10 +29,8 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
     private readonly closeAdapters: () => Promise<void>
   ) {}
 
-  supportsCreate = (location: AgentSessionExecutionLocation, agent: string): boolean => {
-    const adapter = this.agents.registration(agent)?.adapter
-    return adapter ? (adapter.supportsLocation?.(location) ?? false) : false
-  }
+  supportsCreate = (location: AgentSessionExecutionLocation, agent: string): boolean =>
+    this.agents.registration(agent)?.adapter.supportsLocation?.(location) ?? false
 
   supportsLocation = (location: AgentSessionExecutionLocation): boolean =>
     this.adapters().some((adapter) => adapter.supportsLocation?.(location) ?? false)
@@ -46,9 +44,8 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
     return acquireSessionRoute(input, registration, this.routes, () => this.allAdaptersClosed)
   }
 
-  async releaseAcquisition(input: { sessionId: string }): Promise<boolean> {
-    return releaseSessionRoute(input, this.routes, () => this.adapters())
-  }
+  releaseAcquisition = (input: { sessionId: string }): Promise<boolean> =>
+    releaseSessionRoute(input, this.routes, () => this.adapters())
 
   open: Adapter['open'] = (input) => this.owner(input.sessionId).open(input)
 

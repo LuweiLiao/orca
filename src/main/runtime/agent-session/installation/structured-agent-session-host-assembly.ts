@@ -219,6 +219,18 @@ export async function installOnJournal(
   let stopChatFileSweep: (() => void) | undefined
   let stopCommands: (() => void) | undefined
   let detachCatalog: (() => void) | undefined
+  const stopBackgroundWork = (): Promise<void> => {
+    stopAccountRecovery?.()
+    stopCodexProofPruning()
+    turnAttention?.stop()
+    stopTurnAttention?.()
+    const namingStopped = providerNaming.stop()
+    detachCatalog?.()
+    stopCommands?.()
+    stopChatFileSweep?.()
+    deps.turnContext?.dispose?.()
+    return namingStopped
+  }
   try {
     stopAccountRecovery = subscribeAccountRecoveryFeed(
       host,
@@ -275,15 +287,7 @@ export async function installOnJournal(
     setStructuredAgentSessionHost(host)
     turnAttention?.start()
   } catch (error) {
-    stopAccountRecovery?.()
-    stopCodexProofPruning()
-    turnAttention?.stop()
-    stopTurnAttention?.()
-    detachCatalog?.()
-    stopCommands?.()
-    stopChatFileSweep?.()
-    deps.turnContext?.dispose?.()
-    await providerNaming.stop()
+    await stopBackgroundWork()
     throw error
   }
   return {
@@ -296,17 +300,6 @@ export async function installOnJournal(
       store,
       deps.logger
     ),
-    stopBackgroundWork: () => {
-      stopAccountRecovery?.()
-      stopCodexProofPruning()
-      turnAttention?.stop()
-      stopTurnAttention?.()
-      const namingStopped = providerNaming.stop()
-      detachCatalog?.()
-      stopCommands?.()
-      stopChatFileSweep?.()
-      deps.turnContext?.dispose?.()
-      return namingStopped
-    }
+    stopBackgroundWork
   }
 }

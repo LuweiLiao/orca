@@ -26,8 +26,10 @@ import type { NativeChatAlignEdge } from '../virtualization/use-native-chat-view
 
 import type { NativeChatNavigationRequest } from './use-native-chat-navigation-request'
 
-export { useNativeChatNavigationRequest } from './use-native-chat-navigation-request'
-export type { NativeChatNavigationRequest } from './use-native-chat-navigation-request'
+export {
+  useNativeChatNavigationRequest,
+  type NativeChatNavigationRequest
+} from './use-native-chat-navigation-request'
 
 /** A waiting message's drawn row: those rows sit after the window, unindexed. */
 function waitingRowOf(
@@ -213,18 +215,12 @@ export function useNativeChatNavigation({
     [beginNavigation, issue, nextRequestId, readerLeavesEnd]
   )
   const sequenceOfSlot = (slot: NativeChatTranscriptSlot | undefined): number | undefined => {
-    if (!slot) {
-      return undefined
-    }
     const message =
-      slot.kind === 'subagent' ? subagentRows.get(slot.agentId)?.[0]?.message : slot.message
-    if (!message) {
-      return undefined
-    }
-    return (
-      message.journalPosition?.sequence ??
-      journalItems?.find((item) => item.itemId === message.id)?.sequence
-    )
+      slot?.kind === 'subagent' ? subagentRows.get(slot.agentId)?.[0]?.message : slot?.message
+    return message
+      ? (message.journalPosition?.sequence ??
+          journalItems?.find((item) => item.itemId === message.id)?.sequence)
+      : undefined
   }
   const isRestoring = useNativeChatReadingPosition({
     positionKey: transcriptKey,
