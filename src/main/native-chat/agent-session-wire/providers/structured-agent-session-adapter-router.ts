@@ -46,9 +46,8 @@ export class StructuredAgentSessionAdapterRouter implements Adapter {
     return acquireSessionRoute(input, registration, this.routes, () => this.allAdaptersClosed)
   }
 
-  async releaseAcquisition(input: { sessionId: string }): Promise<boolean> {
-    return releaseSessionRoute(input, this.routes, () => this.allAdapters())
-  }
+  releaseAcquisition = (input: { sessionId: string }): Promise<boolean> =>
+    releaseSessionRoute(input, this.routes, () => this.allAdapters())
 
   open: Adapter['open'] = (input) => this.owner(input.sessionId).open(input)
 
