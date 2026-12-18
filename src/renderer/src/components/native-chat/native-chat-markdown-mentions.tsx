@@ -1,4 +1,5 @@
 import { createContext, useContext, type ComponentPropsWithoutRef, type ReactNode } from 'react'
+import { Users } from 'lucide-react'
 import type { ExtraProps } from 'react-markdown'
 import type { CommentMarkdownExtension } from '@/components/comment-markdown/CommentMarkdown'
 import { botGroupMentionSegments } from '../../../../shared/bots/groups/bot-group-mention-segments'
@@ -8,6 +9,11 @@ import {
   botMentionLabel,
   botMentionTokens
 } from '../../../../shared/bots/turns/bot-mention-context'
+import {
+  BOT_GROUP_MENTION_PREFIX,
+  botGroupMentionLabel,
+  botGroupMentionTokens
+} from '../../../../shared/bots/llw-bot-group-mention-context'
 import { BOT_ADDRESS_PREFIX } from '../../../../shared/bot-roster'
 import {
   showSlackCodeEscapes,
@@ -30,7 +36,8 @@ export function withBoundBotMentions(
     return names
   }
   return content.includes(`](${BOT_ADDRESS_PREFIX}`) ||
-    content.includes(`](${BOT_CHAT_MENTION_PREFIX}`)
+    content.includes(`](${BOT_CHAT_MENTION_PREFIX}`) ||
+    content.includes(`](${BOT_GROUP_MENTION_PREFIX}`)
     ? NO_NAMES
     : null
 }
@@ -50,6 +57,7 @@ export const NativeChatMentionEveryoneContext = createContext(true)
 // Hast property sanitize must let through to the span renderer.
 const MENTION_PROPERTY = 'dataOrcaMention'
 const BOT_CHAT_PROPERTY = 'dataOrcaBotChat'
+const BOT_GROUP_PROPERTY = 'dataOrcaBotGroup'
 const SKIPPED = new Set([
   'code',
   'inlineCode',
@@ -68,7 +76,7 @@ type MarkdownNode = {
   children?: MarkdownNode[]
 }
 
-function mentionNode(text: string, chat?: string, bot = false): MarkdownNode {
+function mentionNode(text: string, chat?: string, bot = false, groupId?: string): MarkdownNode {
   return {
     type: 'text',
     value: text,
@@ -76,7 +84,8 @@ function mentionNode(text: string, chat?: string, bot = false): MarkdownNode {
       hName: 'span',
       hProperties: {
         [MENTION_PROPERTY]: bot ? 'bot' : 'true',
-        ...(chat ? { [BOT_CHAT_PROPERTY]: chat } : {})
+        ...(chat ? { [BOT_CHAT_PROPERTY]: chat } : {}),
+        ...(groupId ? { [BOT_GROUP_PROPERTY]: groupId } : {})
       }
     }
   }
@@ -97,13 +106,17 @@ function pickedBot(node: MarkdownNode, source: string): MarkdownNode | null {
   if (node.type !== 'link' || start?.offset === undefined || end?.offset === undefined) {
     return null
   }
-  const [token] = botMentionTokens(source.slice(start.offset, end.offset))
-  if (!token) {
-    return null
+  const raw = source.slice(start.offset, end.offset)
+  const [token] = botMentionTokens(raw)
+  if (token) {
+    return token.chatId
+      ? mentionNode(botMentionLabel(token), `${token.id}/${token.chatId}`, true)
+      : mentionNode(botMentionLabel(token), undefined, true)
   }
-  return token.chatId
-    ? mentionNode(botMentionLabel(token), `${token.id}/${token.chatId}`, true)
-    : mentionNode(botMentionLabel(token), undefined, true)
+  const [groupToken] = botGroupMentionTokens(raw)
+  return groupToken
+    ? mentionNode(botGroupMentionLabel(groupToken), undefined, false, groupToken.id)
+    : null
 }
 
 function plainText(node: MarkdownNode): string {
@@ -147,10 +160,22 @@ const MENTION_CHIP = 'rounded-sm bg-accent px-0.5 font-medium text-foreground'
 function MentionSpan({
   node: _node,
   'data-orca-bot-chat': chat,
+  'data-orca-bot-group': groupId,
   ...props
-}: SpanProps & { 'data-orca-bot-chat'?: string }): React.JSX.Element {
+}: SpanProps & {
+  'data-orca-bot-chat'?: string
+  'data-orca-bot-group'?: string
+}): React.JSX.Element {
   if (chat) {
     return <BotChatMentionChip {...props} chat={chat} />
+  }
+  if (groupId) {
+    return (
+      <span {...props} data-orca-bot-group={groupId} className={MENTION_CHIP}>
+        <Users className="mr-0.5 inline size-3 align-[-2px] text-muted-foreground" aria-hidden />
+        {props.children}
+      </span>
+    )
   }
   return 'data-orca-mention' in props ? (
     <span {...props} className={MENTION_CHIP} />
@@ -203,7 +228,7 @@ export function createNativeChatMentionExtension(
         splitMentions(tree, names, everyone, String(file.value), slackMentions)
       }
     ],
-    sanitizeAttributes: { span: [MENTION_PROPERTY, BOT_CHAT_PROPERTY] },
+    sanitizeAttributes: { span: [MENTION_PROPERTY, BOT_CHAT_PROPERTY, BOT_GROUP_PROPERTY] },
     components: { span: MentionSpan }
   }
 }
