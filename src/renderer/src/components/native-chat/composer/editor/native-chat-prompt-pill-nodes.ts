@@ -7,12 +7,14 @@ import { CONVERSATION_REFERENCE_NODE } from '../../../../../../shared/conversati
 import { NativeChatSkillPill, skillLabel } from './NativeChatSkillPill'
 import { NativeChatImageReferencePill } from './NativeChatImageReferencePill'
 import { NativeChatBotMentionPill } from './NativeChatBotMentionPill'
+import { LlwBotGroupMentionPill } from './LlwBotGroupMentionPill'
 import { NativeChatPromptPillKeys } from './native-chat-prompt-pill-keys'
 import { NativeChatReviewNotesNodeView } from '../../review-notes/NativeChatReviewNotesNodeView'
 import { syncReviewNoteDraftRefsOnEdit } from '../../review-notes/native-chat-review-notes-delivery'
 import { REVIEW_NOTES_NODE } from './native-chat-prompt-review-notes'
 import { imageReferenceToken } from '../../../../../../shared/native-chat/attachments/native-chat-image-reference'
 import { botMentionSpec } from '../../../../../../shared/native-chat/input/composer/dom/bot-mention'
+import { botGroupMentionSpec } from '../../../../../../shared/native-chat/input/composer/dom/llw-bot-group-mention'
 import {
   FILE_REFERENCE_NODE,
   IMAGE_REFERENCE_NODE,
@@ -111,6 +113,11 @@ export const NativeChatBotMention = Node.create({
   addNodeView: () => ReactNodeViewRenderer(NativeChatBotMentionPill)
 })
 
+export const LlwBotGroupMention = Node.create({
+  ...botGroupMentionSpec,
+  addNodeView: () => ReactNodeViewRenderer(LlwBotGroupMentionPill)
+})
+
 /** Review notes from documents as one pill; its text is the whole tagged block the agent reads. */
 export const NativeChatReviewNotes = Node.create({
   name: REVIEW_NOTES_NODE,
@@ -135,6 +142,7 @@ export const nativeChatPromptPills = [
   NativeChatOrchestration,
   NativeChatImageReference,
   NativeChatBotMention,
+  LlwBotGroupMention,
   NativeChatReviewNotes,
   NativeChatPromptPillKeys
 ]
