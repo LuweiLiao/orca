@@ -198,11 +198,7 @@ export async function installOnJournal(
   if (onTurnCompletion) {
     host.subscribeTurnCompletions({
       id: 'host-turn-completion-mail',
-      emit: (event) => {
-        if (event.type === 'completion') {
-          onTurnCompletion(event.completion)
-        }
-      }
+      emit: (event) => event.type === 'completion' && onTurnCompletion(event.completion)
     })
   }
   const turnContextHost = host
