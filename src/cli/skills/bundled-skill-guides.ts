@@ -652,6 +652,7 @@ const ORCA_CLI_MARKDOWN = [
   "| Driving Orca's embedded browser: navigation, snapshots, refs, tabs, concurrent pages, or `browser_*` recoveries              | `references/browser.md`          |",
   "| Creating, editing, running, or inspecting scheduled automations                                                              | `references/automations.md`      |",
   "| Running as a bot: which command reaches Slack, Linear or GitHub, finds a place, starts an automation or hands over a webhook | `references/bots.md`             |",
+  "| Posting to, reading, or proposing local Bot Groups from a local owner Workspace Chat (`orca bot group ...`)                  | `references/llw-bot-groups.md`   |",
   "| Using a card when a chart, structured table or visual comparison clarifies a Slack message                                   | `references/slack-cards.md`      |",
   "| Running as a bot that uses or sets up an app through Composio, or starts on its events                                       | `references/composio.md`         |",
   "| Running as a bot that is setting up Google for its owner: paths, step checks, misses, recovery                               | `references/google-setup.md`     |",
@@ -1341,6 +1342,38 @@ const ORCA_CLI_GOOGLE_SETUP_REFERENCE_MARKDOWN = [
   "- The project was removed (pending deletion, or no access): `fail --error \"The Google Cloud project was removed\"`. Start over builds a new one.",
   "- After Orca restarts, your setup page may be gone: open a new tab beside the chat and record it with `set --page <id>`.",
   "- Say what's true and what's next (\"The key didn't reach Orca\"). Never blame (\"you forgot\"), and never say Google is connected before `done` goes through.",
+  "",
+].join('\n')
+
+// oxfmt-ignore
+const ORCA_CLI_LLW_BOT_GROUPS_REFERENCE_MARKDOWN = [
+  "# Bot Groups (Local Workspace Chat)",
+  "",
+  "A bot group is a shared room of multiple local bots on this computer (with an optional default responder or `@mention` routing).",
+  "",
+  "| Job                                                                  | Command                                                                                                                                                    |",
+  "| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |",
+  "| List local bot groups, their IDs, members, reply mode, and threads   | `ORCA bot group list [--json]`                                                                                                                             |",
+  "| Post a message to a bot group room from a local owner Workspace Chat | `ORCA bot group send --group <name\\|id> [--thread <threadId>] (--text '<text>' \\| --body-file <path\\|->) [--json]`                                         |",
+  "| Read recent messages and member replies from a bot group room        | `ORCA bot group read --group <name\\|id> [--thread <threadId>] [--limit <n>] [--before-sequence <seq>] [--json]`                                            |",
+  "| Inspect workspace chat access policy for a bot group                 | `ORCA bot group policy --group <name\\|id> [--json]`                                                                                                        |",
+  "| Propose creating a new bot group via an owner approval card in chat  | `ORCA bot group create --offer --name '<name>' (--members 'BotA,BotB' \\| --member BotA --member BotB) [--reply-mode <bot:<name>\\|all\\|mentions>] [--json]` |",
+  "",
+  "## Rules and permissions",
+  "",
+  "- `bot group send` and `bot group read` are restricted to **local owner Workspace Chats** (`git-worktree` or `folder` workspaces on this computer). Plain terminals, dispatched workers, bot chats, group member sessions, remote hosts, and teammate shares are refused.",
+  "- `bot group policy` without write flags inspects the current policy (workspace access is allowed by default unless the owner restricted or disabled it). Changing policy (`--allow`, `--deny`, `--allow-workspace`, `--clear-workspaces`) is reserved for the human owner's own local terminal or Orca UI; agents inside chats or workers are refused.",
+  "- `bot group create --offer` shows an approval card in the asking local Workspace Chat or Bot chat; nothing is created until the owner approves it in Orca.",
+  "",
+  "## Waking the right members (`reply-mode` and `@mentions`)",
+  "",
+  "Each group has a `reply-mode` shown by `ORCA bot group list`:",
+  "",
+  "- `bot:<name>`: unaddressed posts wake only that default bot; put `@<member name>` in `--text` to address specific members, or `@everyone` to wake all members.",
+  "- `mentions`: only members explicitly `@<member name>`-mentioned (or `@everyone`) wake up; unaddressed posts wake no one.",
+  "- `all`: every member wakes up for unaddressed posts, unless specific members are `@`-mentioned.",
+  "",
+  "Prefer passing `--group <id>` when two groups share a name, and use `--body-file <path>` for multi-line messages.",
   "",
 ].join('\n')
 
@@ -5443,7 +5476,7 @@ export const BUNDLED_SKILL_GUIDES = [
     description: "Operate Orca-managed worktrees, folder contexts, terminals, repos, automations, worktree comments, and Orca's embedded browser through the `orca` CLI. Use when the user says \"$orca-cli\", \"Orca worktree\", \"child worktree\", \"spawn codex/claude in a worktree\", \"read/wait/send Orca terminal\", \"handoff\" / \"handover\" / \"give this to another agent\", \"ask/tell/message another agent\" (including an agent on a paired Orca server), or \"Orca browser\". Also use for opening, testing, screenshotting, or checking how a local or external web page renders while working in Orca, unless the user or project names another browser tool; plain HTTP or API calls (curl, fetch) do not need it. Prefer it over raw git worktree, ad hoc PTYs, or Computer Use when Orca state is involved. Use Computer Use only when a visible window needs GUI control that a CLI, filesystem, or API cannot do.",
     markdown: ORCA_CLI_MARKDOWN,
     aliases: [],
-    references: [{ name: "artifacts", markdown: ORCA_CLI_ARTIFACTS_REFERENCE_MARKDOWN }, { name: "automations", markdown: ORCA_CLI_AUTOMATIONS_REFERENCE_MARKDOWN }, { name: "bot-import", markdown: ORCA_CLI_BOT_IMPORT_REFERENCE_MARKDOWN }, { name: "bots", markdown: ORCA_CLI_BOTS_REFERENCE_MARKDOWN }, { name: "browser", markdown: ORCA_CLI_BROWSER_REFERENCE_MARKDOWN }, { name: "composio", markdown: ORCA_CLI_COMPOSIO_REFERENCE_MARKDOWN }, { name: "google-setup", markdown: ORCA_CLI_GOOGLE_SETUP_REFERENCE_MARKDOWN }, { name: "plugins", markdown: ORCA_CLI_PLUGINS_REFERENCE_MARKDOWN }, { name: "skill-sharing", markdown: ORCA_CLI_SKILL_SHARING_REFERENCE_MARKDOWN }, { name: "slack-cards", markdown: ORCA_CLI_SLACK_CARDS_REFERENCE_MARKDOWN }]
+    references: [{ name: "artifacts", markdown: ORCA_CLI_ARTIFACTS_REFERENCE_MARKDOWN }, { name: "automations", markdown: ORCA_CLI_AUTOMATIONS_REFERENCE_MARKDOWN }, { name: "bot-import", markdown: ORCA_CLI_BOT_IMPORT_REFERENCE_MARKDOWN }, { name: "bots", markdown: ORCA_CLI_BOTS_REFERENCE_MARKDOWN }, { name: "browser", markdown: ORCA_CLI_BROWSER_REFERENCE_MARKDOWN }, { name: "composio", markdown: ORCA_CLI_COMPOSIO_REFERENCE_MARKDOWN }, { name: "google-setup", markdown: ORCA_CLI_GOOGLE_SETUP_REFERENCE_MARKDOWN }, { name: "llw-bot-groups", markdown: ORCA_CLI_LLW_BOT_GROUPS_REFERENCE_MARKDOWN }, { name: "plugins", markdown: ORCA_CLI_PLUGINS_REFERENCE_MARKDOWN }, { name: "skill-sharing", markdown: ORCA_CLI_SKILL_SHARING_REFERENCE_MARKDOWN }, { name: "slack-cards", markdown: ORCA_CLI_SLACK_CARDS_REFERENCE_MARKDOWN }]
   },
   {
     name: "orca-computer-use",
