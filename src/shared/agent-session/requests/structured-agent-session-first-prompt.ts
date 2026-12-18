@@ -5,6 +5,7 @@ import { antigravityUserDisplayText } from '../view/messages/antigravity-orca-co
 import { isStructuredAgentSessionCommandEntry } from './structured-agent-session-command-entry'
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 import { splitBotMentions } from '../../bots/bot-mention-context'
+import { splitBotGroupMentions } from '../../bots/llw-bot-group-mention-context'
 import { stripSentImagePromptMarkers } from '../../native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 
 export const STRUCTURED_CHAT_NAME_PROMPT_LIMIT = 4000
@@ -46,7 +47,13 @@ export function firstStructuredAgentSessionPrompt(
         // A title names what was asked; `[Image #N]` only says where an image sat.
         prompt += sliceAtCodeUnitLimit(
           splitBotMentions(stripSentImagePromptMarkers(block.text, imageCount))
-            .map((part) => (typeof part === 'string' ? part : `@${part.name}`))
+            .flatMap((part) =>
+              typeof part === 'string'
+                ? splitBotGroupMentions(part).map((piece) =>
+                    typeof piece === 'string' ? piece : `@${piece.name}`
+                  )
+                : [`@${part.name}`]
+            )
             .join(''),
           STRUCTURED_CHAT_NAME_PROMPT_LIMIT - prompt.length
         )
