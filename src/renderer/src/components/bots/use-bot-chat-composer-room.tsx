@@ -38,6 +38,11 @@ import { BotMentionHostBadge } from './BotMentionHostBadge'
 import { useBotHostLabels } from './use-bot-host-label'
 import { useAppStore } from '@/store'
 import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
+import {
+  LlwBotGroupMentionTargetContext,
+  useLlwBotGroupComposerMentions,
+  useLlwBotGroupMentionTargets
+} from './llw-bot-group-composer-mentions'
 
 /** `@` lists the owner's bots above files, each with what it is for, sent as `[Bot: <name>](bot:<id>)`
  *  so the host tells the agent how to ask them; in a bot's own chat that bot comes first, for its other
@@ -79,46 +84,63 @@ export function useBotChatComposerRoom(
   )
   // What each is for is read once for every chat, and only when someone opens `@`.
   const purposes = useKnownBotPurposes()
+  const groupMentions = useLlwBotGroupComposerMentions({
+    workspaceId,
+    hostId,
+    selfBot: self,
+    bots
+  })
   return useMemo(() => {
-    if (listed.length === 0) {
+    if (listed.length === 0 && groupMentions.mentions.length === 0) {
       return undefined
     }
     return {
       withFiles: true,
       opened: refreshBotPurposes,
-      mentions: listed.map((bot) => {
-        const own = self !== null && isSameBot(bot, self)
-        const detail = own ? undefined : purposes.get(botRefKey(bot))
-        const elsewhere = bot.hostId !== hostId
-        const hostOffline = elsewhere && !live.includes(bot.hostId)
-        const hostBadge = deriveBotMentionHostBadge({
-          isRemoteHost: elsewhere,
-          hostLabel:
-            bot.hostId === LOCAL_EXECUTION_HOST_ID ? localLabel : hostLabels.get(bot.hostId),
-          hostOffline
+      mentions: [
+        ...groupMentions.mentions,
+        ...listed.map((bot) => {
+          const own = self !== null && isSameBot(bot, self)
+          const detail = own ? undefined : purposes.get(botRefKey(bot))
+          const elsewhere = bot.hostId !== hostId
+          const hostOffline = elsewhere && !live.includes(bot.hostId)
+          const hostBadge = deriveBotMentionHostBadge({
+            isRemoteHost: elsewhere,
+            hostLabel:
+              bot.hostId === LOCAL_EXECUTION_HOST_ID ? localLabel : hostLabels.get(bot.hostId),
+            hostOffline
+          })
+          return {
+            name: bot.name,
+            // Keyed by bot and computer, so same-named bots on two computers both list.
+            key: botRefKey(bot),
+            id: bot.id,
+            recentKey: botRefKey(bot),
+            icon: <BotAvatar bot={bot} className="size-5 shrink-0" />,
+            ...(detail ? { detail } : {}),
+            ...(hostBadge
+              ? {
+                  host: (
+                    <BotMentionHostBadge
+                      label={hostBadge.label}
+                      inline
+                      offline={hostBadge.offline}
+                    />
+                  )
+                }
+              : {}),
+            ...(hostOffline ? { dimmed: true as const } : {}),
+            ...(own ? { note: t('bots.chat.mentionOwnChats', 'Your other chats') } : {}),
+            ...(bot.paused ? { unavailable: t('bots.chat.mentionPaused', 'Paused') } : {})
+          }
         })
-        return {
-          name: bot.name,
-          // Keyed by bot and computer, so same-named bots on two computers both list.
-          key: botRefKey(bot),
-          id: bot.id,
-          recentKey: botRefKey(bot),
-          icon: <BotAvatar bot={bot} className="size-5 shrink-0" />,
-          ...(detail ? { detail } : {}),
-          ...(hostBadge
-            ? {
-                host: (
-                  <BotMentionHostBadge label={hostBadge.label} inline offline={hostBadge.offline} />
-                )
-              }
-            : {}),
-          ...(hostOffline ? { dimmed: true as const } : {}),
-          ...(own ? { note: t('bots.chat.mentionOwnChats', 'Your other chats') } : {}),
-          ...(bot.paused ? { unavailable: t('bots.chat.mentionPaused', 'Paused') } : {})
-        }
-      }),
+      ],
       // Every chat, a bot's own too, names a picked bot by id, so one rule covers them all.
       token: (value: string) => {
+        const groupToken = groupMentions.token(value)
+        if (groupToken) {
+          return groupToken
+        }
         const bot = listed.find((entry) => botRefKey(entry) === value)
         if (!bot) {
           return undefined
@@ -137,7 +159,7 @@ export function useBotChatComposerRoom(
       },
       placeholder: t('bots.chat.mentionPlaceholder', 'Ask anything, @ or /')
     }
-  }, [listed, purposes, self, hostId, live, hostLabels, localLabel, t, clientHosts])
+  }, [listed, groupMentions, purposes, self, hostId, live, hostLabels, localLabel, t, clientHosts])
 }
 
 const isOnPairedServer = (bot: Bot): boolean => botMentionServer(bot.hostId) !== null
@@ -190,6 +212,7 @@ export function BotWorkspaceChatRoom({
   const room = useBotChatComposerRoom(workspaceId ?? undefined, hostId, picker.selfId !== null)
   // Bots a draft names show as they are now, room or not: deleted, paused or renamed.
   const mentionTargets = useBotMentionTargets(hostId)
+  const groupMentionTargets = useLlwBotGroupMentionTargets(hostId)
   const chatTitle = useBotChatMentionTitle(hostId)
   // Keyed by the names so transcript markdown keeps its extension across polls.
   const key = room?.mentions.map((mention) => mention.name).join('\n') ?? ''
@@ -200,11 +223,13 @@ export function BotWorkspaceChatRoom({
       <NativeChatMentionNamesContext.Provider value={names}>
         <NativeChatBotChatRoomContext.Provider value={room}>
           <NativeChatBotMentionTargetContext.Provider value={mentionTargets}>
-            <NativeChatBotChatPickerContext.Provider value={picker}>
-              <NativeChatBotChatTitleContext.Provider value={chatTitle}>
-                {children}
-              </NativeChatBotChatTitleContext.Provider>
-            </NativeChatBotChatPickerContext.Provider>
+            <LlwBotGroupMentionTargetContext.Provider value={groupMentionTargets}>
+              <NativeChatBotChatPickerContext.Provider value={picker}>
+                <NativeChatBotChatTitleContext.Provider value={chatTitle}>
+                  {children}
+                </NativeChatBotChatTitleContext.Provider>
+              </NativeChatBotChatPickerContext.Provider>
+            </LlwBotGroupMentionTargetContext.Provider>
           </NativeChatBotMentionTargetContext.Provider>
         </NativeChatBotChatRoomContext.Provider>
       </NativeChatMentionNamesContext.Provider>

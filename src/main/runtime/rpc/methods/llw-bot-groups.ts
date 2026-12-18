@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { BotFailureError } from '../../../../shared/bots/bot-failure-copy'
 import {
   botGroupTurnReplyText,
   type BotGroup,
@@ -18,7 +19,8 @@ import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { LlwBotGroupPolicyStore } from '../../../bots/llw-bot-group-policy-store'
 import {
   assertHumanOwnerPolicyCaller,
-  assertOwnerWorkspaceChatCaller
+  assertOwnerWorkspaceChatCaller,
+  isOwnerLocalCallerScope
 } from '../../../bots/llw-workspace-caller-guard'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { defineMethod, InvalidArgumentError } from '../core'
@@ -102,6 +104,10 @@ function formatPolicy(
   }
 }
 
+function isGroupRevisionConflict(error: unknown): boolean {
+  return error instanceof BotFailureError && error.data.botFailure.code === 'groupChangedBeforeSend'
+}
+
 export const LLW_BOT_GROUP_RPC_METHODS = [
   defineMethod({
     name: 'bots.groups.workspaceSend',
@@ -132,7 +138,15 @@ export const LLW_BOT_GROUP_RPC_METHODS = [
           { local: true }
         )
       }
-      const message = await sendOnce()
+      let message: BotGroupMessage
+      try {
+        message = await sendOnce()
+      } catch (error) {
+        if (!isGroupRevisionConflict(error)) {
+          throw error
+        }
+        message = await sendOnce()
+      }
       return {
         groupId: group.id,
         groupName: group.name,
@@ -190,7 +204,7 @@ export const LLW_BOT_GROUP_RPC_METHODS = [
     params: LlwBotGroupPolicyGetParams,
     handler: (params, context): LlwBotGroupWorkspacePolicy => {
       const { runtime } = context
-      if (context.callerScope !== undefined || context.plugin !== undefined) {
+      if (!isOwnerLocalCallerScope(context.callerScope) || context.plugin !== undefined) {
         throw new InvalidArgumentError('Workspace policy can only be queried on this host.')
       }
       const group = resolveBotGroupSelector(runtime, params.group)

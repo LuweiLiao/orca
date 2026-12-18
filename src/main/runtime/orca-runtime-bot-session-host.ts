@@ -27,6 +27,7 @@ import {
 } from '../../shared/execution-host/execution-host'
 import type { BotWorkspacePlace } from '../../shared/bots/bot-spawned-agent-mute'
 import { listeningClients } from './orchestration/federation/client-asks/client-ask-listeners'
+import { createLlwBotGroupSessionMentions } from '../bots/llw-bot-group-session-mentions'
 import { OrcaRuntimeWithBots } from './orca-runtime-bots'
 
 /** The bot side of the structured chat host and phone attention, layered on the bots it reads. */
@@ -99,6 +100,10 @@ export abstract class OrcaRuntimeWithBotSessionHost extends OrcaRuntimeWithBots 
         botChats: (bot, sessionId) => this.botSessions.chatsOf(bot, sessionId),
         pairedBotRosters: this.pairedBotRosters.read,
         clientName: (installationId) => listeningClients(this, installationId)[0]?.name ?? null,
+        botGroupMentionLines: createLlwBotGroupSessionMentions(
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this abstract base is only ever instantiated as OrcaRuntimeService.
+          this as unknown as OrcaRuntimeService
+        ),
         scrubToolSecrets: (bot, agent) => this.scrubBotToolSecrets(bot, agent),
         imessageBotId: () => this.imessageHost?.connectedBotId() ?? null
       }),
