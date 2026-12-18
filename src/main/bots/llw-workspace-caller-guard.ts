@@ -46,6 +46,15 @@ function forbidden(message: string): OrchestrationError {
   return new OrchestrationError('forbidden', message, { effectsApplied: false })
 }
 
+/** Local owner calls arrive unstamped (`undefined`) or stamped with `OWNER_RPC_CALLER_SCOPE`. */
+export function isOwnerLocalCallerScope(scope: RpcContext['callerScope']): boolean {
+  return scope === undefined || scope.kind === 'owner'
+}
+
+function isTeammateShareScope(scope: RpcContext['callerScope']): boolean {
+  return scope?.kind === 'bot-share'
+}
+
 /** Verifies the caller is a local, human-owned Workspace Chat (not a worker, bot, remote, external, or bare shell). */
 export async function assertOwnerWorkspaceChatCaller(
   runtime: OrcaRuntimeService,
@@ -62,7 +71,7 @@ export async function assertOwnerWorkspaceChatCaller(
   if (
     context.caller?.kind !== 'local-cli' ||
     context.pairedDeviceId !== undefined ||
-    context.callerScope !== undefined ||
+    !isOwnerLocalCallerScope(context.callerScope) ||
     context.plugin !== undefined
   ) {
     throw forbidden(
@@ -149,7 +158,7 @@ export async function assertLocalBotOrWorkspaceOfferCaller(
   if (
     context.caller?.kind !== 'local-cli' ||
     context.pairedDeviceId !== undefined ||
-    context.callerScope !== undefined ||
+    !isOwnerLocalCallerScope(context.callerScope) ||
     context.plugin !== undefined
   ) {
     throw forbidden(
@@ -222,10 +231,10 @@ export function assertStrictUiOwnerCaller(
   context: Pick<RpcContext, 'caller' | 'callerScope' | 'plugin'>,
   message = 'Only the human owner in Orca can approve or dismiss this card.'
 ): void {
-  if (context.callerScope !== undefined || context.plugin !== undefined) {
+  if (isTeammateShareScope(context.callerScope) || context.plugin !== undefined) {
     throw forbidden(message)
   }
-  if (context.caller?.kind === 'desktop') {
+  if (context.caller?.kind === 'desktop' && isOwnerLocalCallerScope(context.callerScope)) {
     return
   }
   if (context.caller?.kind === 'paired-device' && context.caller.agent !== true) {
@@ -247,13 +256,13 @@ export function assertHumanOwnerPolicyCaller(
     | 'orchestrationCompatibilityEvidence'
   >
 ): void {
-  if (context.callerScope !== undefined || context.plugin !== undefined) {
+  if (isTeammateShareScope(context.callerScope) || context.plugin !== undefined) {
     throw forbidden(
       'Only the human owner on this computer can change bot group workspace policies.'
     )
   }
 
-  if (context.caller?.kind === 'desktop') {
+  if (context.caller?.kind === 'desktop' && isOwnerLocalCallerScope(context.callerScope)) {
     return
   }
 
@@ -261,7 +270,11 @@ export function assertHumanOwnerPolicyCaller(
     return
   }
 
-  if (context.caller?.kind !== 'local-cli' || context.pairedDeviceId !== undefined) {
+  if (
+    context.caller?.kind !== 'local-cli' ||
+    context.pairedDeviceId !== undefined ||
+    !isOwnerLocalCallerScope(context.callerScope)
+  ) {
     throw forbidden(
       'Only the human owner on this computer can change bot group workspace policies.'
     )

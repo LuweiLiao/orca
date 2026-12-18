@@ -9,6 +9,7 @@ import { orcaDispatchTaskBodyOffset } from '../../orchestration/workers/orca-dis
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 import { splitBotMentions } from '../../bots/turns/bot-mention-context'
 import { namingMessageText } from '../../source-control/ai/naming/naming-message-text'
+import { splitBotGroupMentions } from '../../bots/llw-bot-group-mention-context'
 import { stripSentImagePromptMarkers } from '../../native-chat/transcript/images/native-chat-sent-image-prompt-markers'
 
 const STRUCTURED_CHAT_NAME_PROMPT_LIMIT = 4000
@@ -58,7 +59,13 @@ export function firstStructuredAgentSessionPrompt(
         prompt += sliceAtCodeUnitLimit(
           namingMessageText(
             splitBotMentions(stripSentImagePromptMarkers(text, imageCount))
-              .map((part) => (typeof part === 'string' ? part : `@${part.name}`))
+              .flatMap((part) =>
+                typeof part === 'string'
+                  ? splitBotGroupMentions(part).map((piece) =>
+                      typeof piece === 'string' ? piece : `@${piece.name}`
+                    )
+                  : [`@${part.name}`]
+              )
               .join('')
           ),
           STRUCTURED_CHAT_NAME_PROMPT_LIMIT - prompt.length

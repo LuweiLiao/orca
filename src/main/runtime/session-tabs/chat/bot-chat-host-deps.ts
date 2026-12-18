@@ -25,6 +25,7 @@ import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import { listeningClients } from '../../orchestration/federation/client-asks/client-ask-listeners'
 import { botsHearBotsInTeams, listsTeams } from '#shared/connector-cloud-features'
+import { createLlwBotGroupSessionMentions } from '../../../bots/llw-bot-group-session-mentions'
 import type { StructuredChatHostDeps } from './structured-chat-host-contract'
 
 type BotWiring = typeof botStructuredSessionWiring
@@ -131,6 +132,7 @@ function wireBotSessions(
     botChats: (bot, sessionId) => bots.botSessions.chatsOf(bot, sessionId),
     pairedBotRosters: bots.pairedBotRosters.read,
     clientName: (installationId) => listeningClients(host.key, installationId)[0]?.name ?? null,
+    botGroupMentionLines: createLlwBotGroupSessionMentions(host.service),
     scrubToolSecrets: (bot, agent) => bots.scrubBotToolSecrets(bot, agent),
     imessageBotId: () => bots.imessageHost?.connectedBotId() ?? null,
     cloudHasTeams: () => listsTeams(bots.getConnectorCloud()?.cloudFeatures()),

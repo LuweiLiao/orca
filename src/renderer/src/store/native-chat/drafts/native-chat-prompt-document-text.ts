@@ -13,6 +13,11 @@ import {
   promptDocument
 } from '../../../../../shared/native-chat/input/composer/dom/bot-mention'
 import {
+  BOT_GROUP_MENTION_NODE,
+  botGroupMentionContent,
+  botGroupMentionNodeText
+} from '../../../../../../shared/native-chat/input/composer/dom/llw-bot-group-mention'
+import {
   CONVERSATION_REFERENCE_NODE,
   conversationReferenceToken,
   splitConversationReferences
@@ -33,7 +38,7 @@ export const IMAGE_REFERENCE_NODE = 'nativeChatImageReference'
 export const FILE_REFERENCE_NODE = 'nativeChatFileReference'
 export const SIDE_CHAT_NODE = 'nativeChatSideChat'
 export const SOURCE_NODE = 'nativeChatSource'
-export { BOT_MENTION_NODE }
+export { BOT_GROUP_MENTION_NODE, BOT_MENTION_NODE }
 
 export function promptLeafString(
   type: string | undefined,
@@ -56,7 +61,18 @@ export function promptLeafString(
   if (type === BOT_MENTION_NODE) {
     return botMentionText(attrs)
   }
+  if (type === BOT_GROUP_MENTION_NODE) {
+    return botGroupMentionNodeText(attrs)
+  }
   return type === 'hardBreak' ? '\n' : (text ?? String(attrs?.token ?? ''))
+}
+
+function mentionNodesContent(text: string): JSONContent[] {
+  return botMentionContent(text).flatMap((part) =>
+    part.type === 'text' && typeof part.text === 'string'
+      ? botGroupMentionContent(part.text)
+      : [part]
+  )
 }
 
 /** Upgrade only paragraph text in an adopted draft; existing atoms and unknown blocks stay intact. */
@@ -74,8 +90,12 @@ function restorePromptBotMentions(document: JSONContent): JSONContent {
       if (node?.type !== 'text' || typeof node.text !== 'string' || !node.text) {
         return [node]
       }
-      const parts = botMentionContent(node.text)
-      if (!parts.some((part) => part.type === BOT_MENTION_NODE)) {
+      const parts = mentionNodesContent(node.text)
+      if (
+        !parts.some(
+          (part) => part.type === BOT_MENTION_NODE || part.type === BOT_GROUP_MENTION_NODE
+        )
+      ) {
         return [node]
       }
       upgraded = true
@@ -107,7 +127,7 @@ function promptLineContent(line: string): JSONContent[] {
               ? []
               : index % 2 === 1
                 ? [{ type: FILE_REFERENCE_NODE, attrs: { token: piece, path: '' } }]
-                : botMentionContent(piece)
+                : mentionNodesContent(piece)
           )
       : [{ type: IMAGE_REFERENCE_NODE, attrs: { attachmentId: part.attachmentId } }]
   )
