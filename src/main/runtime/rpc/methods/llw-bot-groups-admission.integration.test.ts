@@ -69,7 +69,7 @@ function makeSessionRecord(
   workspaceId: string,
   workspaceKind: 'git-worktree' | 'folder' = 'folder'
 ): AgentSessionRecord {
-  const now = Date.now()
+  const now = 1_700_000_000_000
   return {
     schemaVersion: AGENT_SESSION_RECORD_SCHEMA_VERSION,
     sessionId,
