@@ -3,6 +3,7 @@ import {
   isOrcaSessionId,
   type OrcaSessionId
 } from '../../../../shared/agent-session/identity/orca-session-address'
+import { BotFailureError } from '../../../../shared/bots/bot-failure-copy'
 import type { BotGroup, BotGroupMessage } from '../../../../shared/bots/bot-group'
 import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
 import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
@@ -12,6 +13,7 @@ import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import type { OrchestrationSessionCaller } from '../../orchestration/addressing/orchestration-caller-identity'
 import type { RpcContext, RpcMethod } from '../core'
 import { eraseRpcMethods } from '../core'
+import { OWNER_RPC_CALLER_SCOPE } from '../callers/rpc-caller-scope'
 import { LLW_BOT_GROUP_RPC_METHODS } from './llw-bot-groups'
 
 const openDbs: OrchestrationDb[] = []
@@ -123,6 +125,7 @@ function createFixture(groups: BotGroup[] = [makeGroup()]) {
     const ctx = {
       runtime: typedRuntime,
       caller: { kind: 'local-cli' as const },
+      callerScope: OWNER_RPC_CALLER_SCOPE,
       orchestrationCaller: makeSessionCaller(sessionId, workspaceId)
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: handlers only inspect runtime, caller, scope, plugin, and orchestrationCaller.
@@ -132,7 +135,8 @@ function createFixture(groups: BotGroup[] = [makeGroup()]) {
   const humanTerminalCtx = (): RpcContext => {
     const ctx = {
       runtime: typedRuntime,
-      caller: { kind: 'local-cli' as const }
+      caller: { kind: 'local-cli' as const },
+      callerScope: OWNER_RPC_CALLER_SCOPE
     }
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: human local terminal context has no agent session evidence.
     return ctx as unknown as RpcContext
@@ -281,5 +285,54 @@ describe('LLW_BOT_GROUP_RPC_METHODS', () => {
         expect.objectContaining({ id: 'm_3', sequence: 3, text: 'msg 3' })
       ]
     })
+  })
+
+  it('retries workspaceSend once with refreshed revision on groupChangedBeforeSend conflict', async () => {
+    const { botGroups, workspaceCtx } = createFixture()
+    const sentMessage: BotGroupMessage = {
+      id: 'msg_retry',
+      groupId: 'grp_release',
+      sequence: 8,
+      author: { kind: 'owner' },
+      text: 'retry check',
+      createdAt: 3000,
+      turns: []
+    }
+    const sendSpy = vi
+      .spyOn(botGroups, 'send')
+      .mockImplementationOnce(async () => {
+        botGroups.store.put(makeGroup({ revision: 4 }))
+        throw new BotFailureError('groupChangedBeforeSend')
+      })
+      .mockResolvedValueOnce(sentMessage)
+
+    const send = methodByName('bots.groups.workspaceSend')
+    const result = await send.handler({ group: 'grp_release', text: 'retry check' }, workspaceCtx())
+
+    expect(sendSpy).toHaveBeenCalledTimes(2)
+    expect(sendSpy.mock.calls[0]?.[0]).toMatchObject({ revision: 3 })
+    expect(sendSpy.mock.calls[1]?.[0]).toMatchObject({ revision: 4 })
+    expect(result).toMatchObject({ sequence: 8, messageId: 'msg_retry' })
+  })
+
+  it('rejects llwGetWorkspacePolicy for non-owner scopes while allowing OWNER_RPC_CALLER_SCOPE', async () => {
+    const { runtime, workspaceCtx } = createFixture()
+    const getPolicy = methodByName('bots.groups.llwGetWorkspacePolicy')
+
+    expect(await getPolicy.handler({ group: 'Release Team' }, workspaceCtx())).toMatchObject({
+      groupId: 'grp_release',
+      allowWorkspacePosts: true
+    })
+
+    const nonOwner: unknown = {
+      runtime,
+      caller: { kind: 'local-cli' as const },
+      callerScope: { kind: 'bot-share' as const, botId: 'b1', accountId: 'acc_1' }
+    }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: handler reads runtime, callerScope, and plugin.
+    const nonOwnerCtx = nonOwner as RpcContext
+    expect(() => getPolicy.handler({ group: 'Release Team' }, nonOwnerCtx)).toThrow(
+      /only be queried on this host/i
+    )
   })
 })

@@ -12,9 +12,12 @@ import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import type { OrchestrationSessionCaller } from '../runtime/orchestration/addressing/orchestration-caller-identity'
 import { runtimeBotGroups } from './bot-group-runtime'
+import { OWNER_RPC_CALLER_SCOPE } from '../runtime/rpc/callers/rpc-caller-scope'
 import {
   assertHumanOwnerPolicyCaller,
-  assertOwnerWorkspaceChatCaller
+  assertLocalBotOrWorkspaceOfferCaller,
+  assertOwnerWorkspaceChatCaller,
+  assertStrictUiOwnerCaller
 } from './llw-workspace-caller-guard'
 
 type SessionLocation = AgentSessionRecord['location']
@@ -111,7 +114,7 @@ function insertDispatch(
 }
 
 describe('assertOwnerWorkspaceChatCaller', () => {
-  it('allows verified local git-worktree and folder Workspace Chats', async () => {
+  it('allows verified local git-worktree and folder Workspace Chats (both unstamped and OWNER_RPC_CALLER_SCOPE)', async () => {
     const folderKey = folderWorkspaceKey('folder_1')
     const { runtime } = createHarness({
       sessions: {
@@ -122,15 +125,23 @@ describe('assertOwnerWorkspaceChatCaller', () => {
 
     const wt = await assertOwnerWorkspaceChatCaller(runtime, {
       caller: { kind: 'local-cli' },
+      callerScope: OWNER_RPC_CALLER_SCOPE,
       orchestrationCaller: makeCaller('chat_worktree_1', 'wt_main')
     })
     expect(wt).toMatchObject({ workspaceId: 'wt_main', workspaceKind: 'git-worktree' })
 
     const dir = await assertOwnerWorkspaceChatCaller(runtime, {
       caller: { kind: 'local-cli' },
+      callerScope: OWNER_RPC_CALLER_SCOPE,
       orchestrationCaller: makeCaller('chat_folder_1', folderKey)
     })
     expect(dir).toMatchObject({ workspaceId: folderKey, workspaceKind: 'folder' })
+
+    const unstamped = await assertOwnerWorkspaceChatCaller(runtime, {
+      caller: { kind: 'local-cli' },
+      orchestrationCaller: makeCaller('chat_folder_1', folderKey)
+    })
+    expect(unstamped).toMatchObject({ workspaceId: folderKey, workspaceKind: 'folder' })
   })
 
   it('rejects bare local terminal, paired device, teammate scope, plugin, and WSL host', async () => {
@@ -156,6 +167,22 @@ describe('assertOwnerWorkspaceChatCaller', () => {
         {
           caller: { kind: 'local-cli' as const },
           callerScope: { kind: 'bot-share' as const, botId: 'b1', accountId: 'acc_1' },
+          orchestrationCaller: caller
+        },
+        /local owner Workspace Chat/i
+      ],
+      [
+        {
+          caller: { kind: 'local-cli' as const },
+          callerScope: { kind: 'runtime-paired' as const, grants: [] },
+          orchestrationCaller: caller
+        },
+        /local owner Workspace Chat/i
+      ],
+      [
+        {
+          caller: { kind: 'local-cli' as const },
+          callerScope: { kind: 'mobile' as const },
           orchestrationCaller: caller
         },
         /local owner Workspace Chat/i
@@ -239,17 +266,96 @@ describe('assertOwnerWorkspaceChatCaller', () => {
   })
 })
 
+describe('assertLocalBotOrWorkspaceOfferCaller', () => {
+  it('allows local workspace and bot chats with OWNER_RPC_CALLER_SCOPE while rejecting non-owner scopes', async () => {
+    const botHomeId = 'bot_home_offer'
+    const { runtime } = createHarness({
+      sessions: {
+        chat_ws_offer: localLoc('wt_offer'),
+        bot_chat_offer: localLoc(folderWorkspaceKey(botHomeId), 'folder')
+      },
+      bots: [{ id: 'bot_1', name: 'Architect', folderWorkspaceId: botHomeId }]
+    })
+
+    const fromWs = await assertLocalBotOrWorkspaceOfferCaller(runtime, {
+      caller: { kind: 'local-cli' },
+      callerScope: OWNER_RPC_CALLER_SCOPE,
+      orchestrationCaller: makeCaller('chat_ws_offer', 'wt_offer')
+    })
+    expect(fromWs).toMatchObject({ sourceKind: 'workspace', workspaceId: 'wt_offer' })
+
+    const fromBot = await assertLocalBotOrWorkspaceOfferCaller(runtime, {
+      caller: { kind: 'local-cli' },
+      callerScope: OWNER_RPC_CALLER_SCOPE,
+      orchestrationCaller: makeCaller('bot_chat_offer', folderWorkspaceKey(botHomeId))
+    })
+    expect(fromBot).toMatchObject({ sourceKind: 'bot', sourceLabel: 'Architect' })
+
+    await expect(
+      assertLocalBotOrWorkspaceOfferCaller(runtime, {
+        caller: { kind: 'local-cli' },
+        callerScope: { kind: 'bot-share', botId: 'bot_1', accountId: 'acc_1' },
+        orchestrationCaller: makeCaller('chat_ws_offer', 'wt_offer')
+      })
+    ).rejects.toThrow(/local Workspace Chat or Bot chat/i)
+  })
+})
+
+describe('assertStrictUiOwnerCaller', () => {
+  it('allows desktop (unstamped/owner) and non-agent paired devices while rejecting CLI, agent, teammate, and plugins', () => {
+    for (const allowed of [
+      { caller: { kind: 'desktop' as const } },
+      { caller: { kind: 'desktop' as const }, callerScope: OWNER_RPC_CALLER_SCOPE },
+      {
+        caller: { kind: 'paired-device' as const, deviceId: 'phone_1' },
+        callerScope: { kind: 'mobile' as const }
+      },
+      {
+        caller: { kind: 'paired-device' as const, deviceId: 'remote_1' },
+        callerScope: { kind: 'runtime-paired' as const, grants: [] }
+      }
+    ]) {
+      expect(() => assertStrictUiOwnerCaller(allowed)).not.toThrow()
+    }
+
+    for (const denied of [
+      { caller: { kind: 'local-cli' as const }, callerScope: OWNER_RPC_CALLER_SCOPE },
+      {
+        caller: { kind: 'paired-device' as const, deviceId: 'dev_1', agent: true as const },
+        callerScope: { kind: 'runtime-paired' as const, grants: [] }
+      },
+      {
+        caller: { kind: 'paired-device' as const, deviceId: 'mate_1' },
+        callerScope: { kind: 'bot-share' as const, botId: 'b1', accountId: 'acc_1' }
+      },
+      { caller: { kind: 'desktop' as const }, plugin: { key: 'p1', name: 'Plugin' } }
+    ]) {
+      expect(() => assertStrictUiOwnerCaller(denied)).toThrow(/human owner/i)
+    }
+  })
+})
+
 describe('assertHumanOwnerPolicyCaller', () => {
-  it('allows desktop, non-agent paired device, and plain local terminal, while rejecting all agents', () => {
+  it('allows desktop, non-agent paired device, and plain local terminal (including OWNER_RPC_CALLER_SCOPE), while rejecting all agents and teammates', () => {
     const { db, runtime } = createHarness({ sessions: {} })
     insertDispatch(db, { assigneeHandle: 'term_worker_1' })
 
     for (const allowed of [
       { caller: { kind: 'desktop' as const } },
-      { caller: { kind: 'paired-device' as const, deviceId: 'phone_1' } },
+      { caller: { kind: 'desktop' as const }, callerScope: OWNER_RPC_CALLER_SCOPE },
+      {
+        caller: { kind: 'paired-device' as const, deviceId: 'phone_1' },
+        callerScope: { kind: 'mobile' as const }
+      },
+      {
+        caller: { kind: 'paired-device' as const, deviceId: 'remote_1' },
+        callerScope: { kind: 'runtime-paired' as const, grants: [] }
+      },
       { caller: { kind: 'local-cli' as const } },
+      { caller: { kind: 'local-cli' as const }, callerScope: OWNER_RPC_CALLER_SCOPE },
       {
         caller: { kind: 'local-cli' as const },
+        callerScope: OWNER_RPC_CALLER_SCOPE,
         orchestrationCompatibilityEvidence: { terminalHandle: 'term_human_shell' }
       }
     ]) {
@@ -260,6 +366,7 @@ describe('assertHumanOwnerPolicyCaller', () => {
       [
         {
           caller: { kind: 'local-cli' as const },
+          callerScope: OWNER_RPC_CALLER_SCOPE,
           orchestrationCaller: makeCaller('chat_agent_1', 'wt_1')
         },
         /Agents inside chats/i
@@ -267,6 +374,7 @@ describe('assertHumanOwnerPolicyCaller', () => {
       [
         {
           caller: { kind: 'local-cli' as const },
+          callerScope: OWNER_RPC_CALLER_SCOPE,
           orchestrationCompatibilityEvidence: { agentSessionId: 'chat_agent_1' }
         },
         /Agents inside chats/i
@@ -274,6 +382,7 @@ describe('assertHumanOwnerPolicyCaller', () => {
       [
         {
           caller: { kind: 'local-cli' as const },
+          callerScope: OWNER_RPC_CALLER_SCOPE,
           orchestrationCompatibilityEvidence: { launchToken: 'tok_1' }
         },
         /Agents inside chats/i
@@ -281,12 +390,30 @@ describe('assertHumanOwnerPolicyCaller', () => {
       [
         {
           caller: { kind: 'local-cli' as const },
+          callerScope: OWNER_RPC_CALLER_SCOPE,
           orchestrationCompatibilityEvidence: { terminalHandle: 'term_worker_1' }
         },
         /Dispatched terminal workers/i
       ],
       [
-        { caller: { kind: 'paired-device' as const, deviceId: 'dev_1', agent: true as const } },
+        {
+          caller: { kind: 'paired-device' as const, deviceId: 'dev_1', agent: true as const },
+          callerScope: { kind: 'runtime-paired' as const, grants: [] }
+        },
+        /human owner/i
+      ],
+      [
+        {
+          caller: { kind: 'paired-device' as const, deviceId: 'mate_1' },
+          callerScope: { kind: 'bot-share' as const, botId: 'b1', accountId: 'acc_1' }
+        },
+        /human owner/i
+      ],
+      [
+        {
+          caller: { kind: 'local-cli' as const },
+          callerScope: { kind: 'runtime-paired' as const, grants: [] }
+        },
         /human owner/i
       ]
     ] as const) {
