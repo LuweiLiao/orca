@@ -161,5 +161,6 @@ Run `ORCA skills get orca-cli --reference <page>` and read only the page your jo
 | Search what agents said in past sessions | `search` |
 | Schedules, reminders, event automations, webhooks, places, waits, `watch-pr` | `automations` |
 | Install, load, approve or publish a plugin; plugin catalogs. To write one, use the `orca-plugin-authoring` skill | `plugins` |
+| Posting to, reading, or proposing local Bot Groups from a local owner Workspace Chat (`orca bot group ...`) | `llw-bot-groups` |
 | You run as a bot | `bots`, which lists the rest |
 | Tap, type or take pictures in a phone emulator | the `orca-emulator` skill |
