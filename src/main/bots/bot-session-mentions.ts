@@ -10,6 +10,7 @@ import {
   mentionedServerBots,
   type BotMentionChat
 } from '../../shared/bots/turns/bot-mention-context'
+import { mergeOrcaMentionContext } from '../../shared/bots/llw-bot-group-mention-context'
 import { soulSpecialty } from '../../shared/bot-roster'
 import { botHomeFolder, localBotHomeFilesystem } from './bot-home'
 import { messageWords } from '../../shared/agent-session/lifecycle/stopping/agent-session-stopped-history'
@@ -37,6 +38,8 @@ export function createBotSessionMentions(deps: {
   pairedBotRosters?: (servers: ReadonlySet<string>) => Promise<readonly KnownPairedBotRoster[]>
   /** A paired computer's name while it is connected; null otherwise. */
   clientName?: (installationId: string) => string | null
+  /** LLW local owner workspace chat bot-group mention context lines. */
+  botGroupMentionLines?: (sessionId: string, words: string) => readonly string[]
 }): (sessionId: string, message: AgentJournalMessageItem) => Promise<string | null> {
   const serverBotLines = async (words: string) => {
     const picks = mentionedServerBots(words)
@@ -89,7 +92,7 @@ export function createBotSessionMentions(deps: {
       }
       return read
     }
-    return botMentionContext([
+    const baseContext = botMentionContext([
       ...(await Promise.all(
         named.map(async ({ bot, chatId }) => {
           const [soul, chat] = await Promise.all([
@@ -115,5 +118,7 @@ export function createBotSessionMentions(deps: {
         }
       }))
     ])
+    const groupLines = deps.botGroupMentionLines?.(sessionId, words) ?? []
+    return mergeOrcaMentionContext(baseContext, groupLines)
   }
 }
