@@ -4,7 +4,8 @@ import { recordMobileNativeChatSkillPick } from './drafts/mobile-native-chat-dra
 import { useMobileNativeChatComposerDictation } from './dictation/use-mobile-native-chat-composer-dictation'
 import {
   pruneMobileNativeChatDraftSkills,
-  useMobileComposerFocus
+  useMobileComposerFocus,
+  useMobileNativeChatDraftInputs
 } from './drafts/mobile-native-chat-draft-inputs'
 import { useMobileNativeChatAnnotations } from './annotations/use-mobile-native-chat-annotations'
 import { MobileNativeChatComposerAllocation } from './field/MobileNativeChatComposerAllocation'
@@ -110,7 +111,15 @@ export function MobileNativeChatComposer({
   )
   const files = structured?.files ?? NO_FILES
   const attachmentCount = attachments.length + files.length
-  const hidden = useMobileNativeChatHiddenCharacters(draftScopeKey, value, attachmentCount)
+  const pendingAnnotationCount = useMobileNativeChatDraftInputs(
+    editSession ? null : (draftScopeKey ?? null),
+    'annotations'
+  ).length
+  const hidden = useMobileNativeChatHiddenCharacters(
+    draftScopeKey,
+    value,
+    attachmentCount + pendingAnnotationCount
+  )
   const onWebPaste = mobileNativeChatComposerPasteHandler({
     disabled: disabled || offline || editSession?.locked === true,
     onPasteImages,
@@ -204,6 +213,7 @@ export function MobileNativeChatComposer({
       orca.consume(value) || goal.consumeBareGoal(value, () => onChangeText('')),
     deliver: delivery.send,
     sendThroughGoal: (text, nextIntent) => goal.send(onSend, text, nextIntent),
+    stripHiddenEdit: hidden.stripEdit,
     onAccepted: (keepFocus) => {
       menu.resetCursor()
       if (!editSession && !keepFocus) {
