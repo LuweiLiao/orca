@@ -147,9 +147,7 @@ async function runCodexAppServerSessionOnce<T>(
     lifetime.abort()
   })
   // Exit can race stdin.write(); reject RPCs on EPIPE instead of leaving an unhandled stream error.
-  child.stdin.on('error', (error) => {
-    failPending(error)
-  })
+  child.stdin.on('error', failPending)
 
   createProviderRecordReader({
     stdout: child.stdout,
@@ -271,18 +269,18 @@ async function runCodexAppServerSessionOnce<T>(
     return response.result
   }
 
-  function stderrDetail(): string {
-    return providerStderrDetail(managed.stderrTail())
-  }
+  const stderrDetail = (): string => providerStderrDetail(managed.stderrTail())
+  const unsupportedAppServerError = (): CodexAppServerUnsupportedError =>
+    new CodexAppServerUnsupportedError(
+      `codex CLI does not support the app-server subcommand: ${stderrDetail()}`
+    )
 
   function buildEarlyExitError(): Error {
     if (spawnError) {
       return spawnError
     }
     if (stderrIndicatesMissingAppServer(managed.stderrTail())) {
-      return new CodexAppServerUnsupportedError(
-        `codex CLI does not support the app-server subcommand: ${stderrDetail()}`
-      )
+      return unsupportedAppServerError()
     }
     return withLostProviderOutcome(
       new Error(
@@ -310,9 +308,7 @@ async function runCodexAppServerSessionOnce<T>(
       !(error instanceof CodexAppServerTimeoutError) &&
       stderrIndicatesMissingAppServer(managed.stderrTail())
     ) {
-      throw new CodexAppServerUnsupportedError(
-        `codex CLI does not support the app-server subcommand: ${stderrDetail()}`
-      )
+      throw unsupportedAppServerError()
     }
     throw error
   } finally {
