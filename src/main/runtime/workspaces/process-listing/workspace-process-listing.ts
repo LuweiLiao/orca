@@ -293,19 +293,14 @@ export abstract class OrcaRuntimeWithGetWorktreePs extends RuntimeChatWorkerEven
           this.prepareStructuredAgentLaunchAccountHome(record, launchDirectory, accountFence),
         prepareSelectedCodexHomeForChat: () => this.prepareSelectedCodexHomeForChat(),
         codexSystemDefaultHomeSelected: () => this.codexSystemDefaultHomeSelected(),
-        onStructuredRequestFailureForErrorMail: (failure) =>
-          this.onStructuredRequestFailureForErrorMail(failure),
-        onStructuredIdleProviderDeathForMail: (death) =>
-          this.onStructuredIdleProviderDeathForMail(death),
-        onStructuredTurnCompletionForMail: (completion) =>
-          this.onStructuredTurnCompletionForMail(completion),
-        onStructuredUserClosedProviderForMail: (closed) =>
-          this.onStructuredUserClosedProviderForMail(closed),
+        onStructuredRequestFailureForErrorMail: (f) =>
+          this.onStructuredRequestFailureForErrorMail(f),
+        onStructuredIdleProviderDeathForMail: (d) => this.onStructuredIdleProviderDeathForMail(d),
+        onStructuredTurnCompletionForMail: (c) => this.onStructuredTurnCompletionForMail(c),
+        onStructuredUserClosedProviderForMail: (c) => this.onStructuredUserClosedProviderForMail(c),
         notifyCrewChanges: (change) => this.crewChanges.notify(change),
-        onStructuredSessionStatusForMail: (summary) =>
-          this.onStructuredSessionStatusForMail(summary),
-        observeWorkerAutoReleaseChat: (summary) =>
-          this.workerAutoReleaseActivity.observeChat(summary),
+        onStructuredSessionStatusForMail: (s) => this.onStructuredSessionStatusForMail(s),
+        observeWorkerAutoReleaseChat: (s) => this.workerAutoReleaseActivity.observeChat(s),
         firstWorkRenameRuntime: this,
         structuredAgentStatusSinkFn: this.structuredAgentStatusSinkFn,
         onStructuredSessionTabHidden: (sessionId) => this.onStructuredSessionTabHidden(sessionId),
