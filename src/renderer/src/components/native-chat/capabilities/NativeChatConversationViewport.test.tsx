@@ -33,7 +33,6 @@ function draw() {
           messages: [],
           rail: {
             items,
-            listMode: false,
             maxTicks: 10,
             activeId: 'second',
             onActivate: () => {},
@@ -60,10 +59,8 @@ function draw() {
           showJump: false,
           onJump: () => {}
         }}
-        railRef={createRef<HTMLDivElement>()}
         railKey="chat"
         railListEnabled
-        onRailWheel={() => {}}
         newRowsMarked={false}
         olderHistory={null}
       >

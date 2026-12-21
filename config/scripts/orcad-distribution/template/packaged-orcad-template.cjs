@@ -15,8 +15,7 @@ const { basename, join, relative, resolve, sep } = require('node:path')
 const {
   ORCAD_CLI_PACKAGE_FILENAME,
   ORCAD_TEMPLATE_MANIFEST_FILENAME,
-  ORCAD_TEMPLATE_TARGETS_DIR,
-  ORCAD_CLI_PACKAGE_FILENAME
+  ORCAD_TEMPLATE_TARGETS_DIR
 } = require('../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts')
 const { verifyPackagedOrcadTemplate } = require('./verify-packaged-orcad-template.cjs')
 const {
