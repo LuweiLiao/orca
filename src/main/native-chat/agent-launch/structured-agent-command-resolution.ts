@@ -73,6 +73,16 @@ export type StructuredAgentCommandSettings = Partial<
 type CommandSettings = StructuredAgentCommandSettings
 type CommandOptions = NonNullable<Parameters<typeof resolveExecutableCommand>[1]>
 
+function overrideResult(
+  command: string | null,
+  plan: { program: string; prefixArgs: string[] } | null,
+  homePath?: string
+) {
+  return command && plan
+    ? { command, prefixArgs: expandHomeArgs(plan.prefixArgs, homePath), program: plan.program }
+    : null
+}
+
 function resolveOverride(
   agent: TuiAgent,
   settings: CommandSettings | null | undefined,
@@ -86,13 +96,7 @@ function resolveOverride(
         pathEnv: guestNativePathEnv(options.pathEnv ?? overlay?.PATH ?? overlay?.Path)
       })
     : null
-  return command && plan
-    ? {
-        command,
-        prefixArgs: expandHomeArgs(plan.prefixArgs, options.homePath),
-        program: plan.program
-      }
-    : null
+  return overrideResult(command, plan, options.homePath)
 }
 
 export type StructuredAgentCommand = {
@@ -124,13 +128,7 @@ async function resolveOverrideAsync(
         ? effectivePath
         : withoutWindowsDriveMountDirs(effectivePath, mounts)
   })
-  return command
-    ? {
-        command,
-        prefixArgs: expandHomeArgs(plan.prefixArgs, options.homePath),
-        program: plan.program
-      }
-    : null
+  return overrideResult(command, plan, options.homePath)
 }
 
 function finalizeOverride(
@@ -279,15 +277,13 @@ async function foundNothing<T extends { command: string }>(
   const from =
     (await waitForPromiseWithSignal(Promise.resolve(search.cwd?.()), signal)) ?? process.cwd()
   assertStructuredAgentResolutionCurrent(operation)
-  return waitForPromiseWithSignal(
-    bareCommandAbsentFromSpawnPath(
-      resolved.command,
-      relative.join(pathApi.delimiter),
-      from,
-      signal
-    ),
+  const check = bareCommandAbsentFromSpawnPath(
+    resolved.command,
+    relative.join(pathApi.delimiter),
+    from,
     signal
   )
+  return waitForPromiseWithSignal(check, signal)
 }
 
 /** On a miss, await a shell refresh started after this lookup and retry once; found programs never wait. */
