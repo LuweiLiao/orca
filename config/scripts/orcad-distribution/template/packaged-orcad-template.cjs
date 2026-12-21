@@ -17,8 +17,7 @@ const {
   ORCAD_PROCESS_QUERY_FILENAME,
   ORCAD_PROCESS_QUERY_SHA256_FILENAME,
   ORCAD_TEMPLATE_MANIFEST_FILENAME,
-  ORCAD_TEMPLATE_TARGETS_DIR,
-  ORCAD_CLI_PACKAGE_FILENAME
+  ORCAD_TEMPLATE_TARGETS_DIR
 } = require('../../../../src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts')
 const { verifyPackagedOrcadTemplate } = require('./verify-packaged-orcad-template.cjs')
 const {
