@@ -529,7 +529,7 @@
 1 src/main/ipc/ai-vault/ai-vault-search.ts
 1 src/main/ipc/ai-vault/ai-vault-subagent-list.ts
 1 src/main/ipc/ai-vault/conversation-reference.ts # per conversation-reference IPC: reaches the scanner service spawn (once per process)
-3 src/main/ipc/app.ts
+1 src/main/ipc/app.ts
 1 src/main/ipc/automations.ts
 1 src/main/ipc/browser/browser-extensions.ts
 1 src/main/ipc/browser/browser-passwords-import-ipc.ts

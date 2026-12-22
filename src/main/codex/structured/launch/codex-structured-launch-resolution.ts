@@ -273,16 +273,12 @@ export function codexStructuredLaunchPart(
     // Codex saves a thread at its first turn; one that exchanged a turn lost its history, not nothing.
     // Turns written since this thread's creation fence ran on it, even before Codex echoed the send.
     // Ephemeral read-only threads are never saved to disk, so a cold retry always replaces them.
+    const sid = record.sessionId
     const supersedeIfUnsaved =
       resumeThreadId !== null &&
       head?.origin === 'created' &&
       (basis.readOnly !== null ||
-        (await nothingExchangedOn(
-          deps.savedSession,
-          record.sessionId,
-          resumeThreadId,
-          head.mintedAtFence
-        )))
+        (await nothingExchangedOn(deps.savedSession, sid, resumeThreadId, head.mintedAtFence)))
     await clientVersionWarmed
     return {
       launch: {
