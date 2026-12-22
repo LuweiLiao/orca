@@ -277,9 +277,7 @@ export function startTerminalRuntimeStartupServices(): WindowsDesktopStartupServ
       logStartupMilestone('startup-service-start', { service: 'agent-hook-server' })
       const proof = pendingAgentHookBirthProof()
       if (proof) {
-        void proof.then(() => {
-          applyHookSettings(agentHookServer, state.store?.getSettings())
-        })
+        void proof.then(() => applyHookSettings(agentHookServer, state.store?.getSettings()))
       }
       await agentHookServer.start({
         ...hookServerSettings(settings, () => state.core.runtime),
