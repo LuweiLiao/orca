@@ -78,9 +78,10 @@ export async function installOnJournal(
   const registrations = STRUCTURED_AGENT_RUNTIME_REGISTRATIONS.map(
     ({ definition, createAdapter }) => ({ definition, adapter: createAdapter(context) })
   )
+  const adapters = registrations.map(({ adapter }) => adapter)
   const agents = new StructuredAgentRegistry(registrations)
   const adapter = new StructuredAgentSessionAdapterRouter(agents, async () => {
-    await Promise.all(registrations.map((registration) => registration.adapter.closeAll()))
+    await Promise.all(adapters.map((a) => a.closeAll()))
   })
   const providerNaming = createStructuredAgentSessionProviderNaming({
     adapter,
@@ -287,9 +288,7 @@ export async function installOnJournal(
     })
     bindHostChatFileCleanup(installedHost, chatFileCleanup)
     stopChatFileSweep = chatFileCleanup.start()
-    stopCommands = bindAtRestCommandContexts(
-      registrations.map(({ adapter }) => adapter.atRestCommands)
-    )
+    stopCommands = bindAtRestCommandContexts(adapters.map((a) => a.atRestCommands))
     detachCatalog = catalogOwner.attach({ store, host })
     void host.deps.modelCatalog?.prewarm()
     setStructuredAgentSessionHost(host)
@@ -303,11 +302,7 @@ export async function installOnJournal(
     adapter,
     journalDatabase,
     waitForRecovery: lifecycle.drain,
-    drainPendingWrites: createPendingWritesDrainer(
-      registrations.map(({ adapter }) => adapter),
-      store,
-      deps.logger
-    ),
+    drainPendingWrites: createPendingWritesDrainer(adapters, store, deps.logger),
     stopBackgroundWork: stopOwnedWork
   }
 }
