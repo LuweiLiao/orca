@@ -24,7 +24,6 @@ import {
   readNativeChatCopyImage,
   type NativeChatCopyImage
 } from '../../media/images/native-chat-image-copy'
-import { isMacPlatform } from '../routing/native-chat-shortcut'
 import { formatOptionalPrimaryShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { isEditableTarget } from '@/lib/text-input/focus/editable-target'

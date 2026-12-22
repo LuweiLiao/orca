@@ -132,7 +132,7 @@ export async function codexChatCapabilityLaunch(
   }
   if (selection.disabledSkills.length > 0) {
     const disabled = new Set(selection.disabledSkills)
-    const rows = await requestCodexSkillReport(connection, cwd, {
+    const { commands: rows } = await requestCodexSkillReport(connection, cwd, {
       timeoutMs
     }).catch(() => {
       throw unappliedSelection()
@@ -266,15 +266,12 @@ export function codexChatSelectionRestart(
     codexChatSelectionRequiresRestart(sessions.get(sessionId)?.chatCapabilities, options)
 }
 
-/** Skill and MCP changes the app-server reports: a fresh skill list, a server's startup status. */
+/** MCP startup changes the app-server reports for this session. */
 export function observeCodexToolNotification(
-  session: Pick<CodexSession, 'skillReport' | 'chatCapabilities' | 'threadId' | 'events'>,
+  session: Pick<CodexSession, 'chatCapabilities' | 'threadId' | 'events'>,
   method: string,
   params: unknown
 ): void {
-  if (method === 'skills/changed') {
-    session.skillReport?.refresh(true)
-  }
   if (observeCodexMcpStartup(session.chatCapabilities, method, params, session.threadId)) {
     session.events?.publish()
   }
