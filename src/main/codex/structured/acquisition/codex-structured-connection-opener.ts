@@ -312,13 +312,16 @@ export async function prepareCodexConnectionLaunch(
 // Acquisition publishes ownership before thread open, so named launches need the handshake now.
 export async function initializeNamedCodexLaunch(
   connection: CodexAppServerConnection,
+  command: string,
   cwd: string,
   mcpApps: boolean,
   { signal }: Pick<StructuredAgentSessionAcquireInput, 'signal'>
 ) {
   const wait = <T>(work: Promise<T>): Promise<T> => waitForPromiseWithSignal(work, signal)
   const init = await wait(
-    initializeCodexAppServerConnection(connection, DEFAULT_CODEX_REQUEST_TIMEOUT_MS, { mcpApps })
+    initializeCodexAppServerConnection(connection, command, DEFAULT_CODEX_REQUEST_TIMEOUT_MS, {
+      mcpApps
+    })
   )
   const configured = await wait(readCodexConfiguredLaunchDefaults(connection, undefined, cwd))
   if (!configured?.hostCredentials) {
