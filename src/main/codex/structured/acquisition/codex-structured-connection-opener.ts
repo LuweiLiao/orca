@@ -310,11 +310,12 @@ export async function prepareCodexConnectionLaunch(
 // Acquisition publishes ownership before thread open, so named launches need the handshake now.
 export async function initializeNamedCodexLaunch(
   connection: CodexAppServerConnection,
+  command: string,
   cwd: string,
   signal?: AbortSignal
 ) {
   const init = await waitForPromiseWithSignal(
-    initializeCodexAppServerConnection(connection, DEFAULT_CODEX_REQUEST_TIMEOUT_MS),
+    initializeCodexAppServerConnection(connection, command, DEFAULT_CODEX_REQUEST_TIMEOUT_MS),
     signal
   )
   const configured = await waitForPromiseWithSignal(

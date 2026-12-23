@@ -226,8 +226,9 @@ export async function acquireCodexStructuredSession(input: {
     }
     acquisitions.assertCurrent(sessionId, attempt)
     const process = await spawnIdentity.read(connection.pid)
+    const { command, cwd } = launch
     const named = acquireInput.targetAccount
-      ? await connOpener.initializeNamedCodexLaunch(connection, launch.cwd, acquireInput.signal)
+      ? await connOpener.initializeNamedCodexLaunch(connection, command, cwd, acquireInput.signal)
       : undefined
     acquisitions.assertCurrent(sessionId, attempt)
     if (connection.closed && exitedOnItsOwn) {
