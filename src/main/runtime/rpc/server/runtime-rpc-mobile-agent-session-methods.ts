@@ -82,6 +82,9 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   // Stored images back as previews when the phone has no copy of its own.
   'agentSessionAttachment.read',
   'agentSessionAttachment.readTextChunk',
+  // A conversation reference reads on the host that keeps the source conversation.
+  'conversation.createReference',
+  'conversation.read',
   // No-ops on a current host; kept until MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION passes the
   // mobile builds that still call them.
   'agentSession.hold',
