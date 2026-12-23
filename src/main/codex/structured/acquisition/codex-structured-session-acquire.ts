@@ -229,7 +229,13 @@ export async function acquireCodexStructuredSession(input: {
     // Only the journal translator captures an app's view, and a read-only thread runs no MCP servers.
     const mcpApps = translator !== null && !launch.readOnly
     const named = acquireInput.targetAccount
-      ? await connOpener.initializeNamedCodexLaunch(connection, launch.cwd, mcpApps, acquireInput)
+      ? await connOpener.initializeNamedCodexLaunch(
+          connection,
+          launch.command,
+          launch.cwd,
+          mcpApps,
+          acquireInput
+        )
       : undefined
     acquisitions.assertCurrent(sessionId, attempt)
     if (connection.closed && exitedOnItsOwn) {
