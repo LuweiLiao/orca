@@ -47,9 +47,6 @@ export const EXECUTION_HOST_METHODS = [
   'accounts.antigravityList',
   'accounts.antigravitySelect',
   ...MOBILE_BOT_RPC_METHODS,
-  // A conversation reference reads on the host that keeps the source conversation.
-  'conversation.createReference',
-  'conversation.read',
   'browser.back',
   // Gated on browser.certificate-trust.v1; older hosts refuse it here, which the phone treats as unavailable.
   'browser.certificate.proceed',
