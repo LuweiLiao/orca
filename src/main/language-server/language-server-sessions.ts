@@ -12,7 +12,7 @@ import type {
   LanguageServerMessageEvent,
   LanguageServerStartResult
 } from '../../shared/language-server-types'
-import { resolveCommandOnLocalPath } from '../ipc/command-path/command-path-resolver'
+import { resolveCommandOnLocalPath } from '../command-path/command-path-resolver'
 import { abortWhenRendererGone } from '../ipc/renderer-requests/renderer-lifetime-abort'
 import {
   hydrateShellPath,
