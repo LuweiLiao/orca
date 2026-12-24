@@ -1192,7 +1192,7 @@ module.exports = {
   },
   appImage: {
     artifactName: localLinuxBuildNumber
-      ? `orca-linux${isLinuxArm64Release ? '-arm64' : ''}-llw${localLinuxBuildNumber}` + '.${ext}'
+      ? `orca-linux${isLinuxArm64Release ? '-arm64' : ''}-llw${localLinuxBuildNumber}.\${ext}`
       : isLinuxArm64Release
         ? 'orca-linux-arm64.${ext}'
         : 'orca-linux.${ext}'

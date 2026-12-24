@@ -2,6 +2,7 @@ import { BrowserWindow, dialog, type MessageBoxOptions } from 'electron'
 import { translateMain } from '../i18n/main-i18n'
 import type { AgentSudoAskpassRequest } from './agent-sudo-askpass-server'
 import { describeSudoCommand } from './agent-sudo-decision'
+import { agentSudoService } from './agent-sudo-service'
 
 // Shorter than the helper's curl --max-time, so sudo sees a denial rather than a transport error.
 const CONFIRM_TIMEOUT_MS = 120_000
@@ -54,4 +55,13 @@ export async function confirmAgentSudoRequest(
     ? await dialog.showMessageBox(parent, options)
     : await dialog.showMessageBox(options)
   return result.response === 1 && !signal.aborted && !timeout.aborted
+}
+
+export async function startDesktopAgentSudo(
+  userDataPath: string,
+  endpointNamespace: string | undefined
+): Promise<void> {
+  await agentSudoService
+    .start({ userDataPath, endpointNamespace, confirm: confirmAgentSudoRequest })
+    .catch((error) => console.warn('[agent-sudo] failed to start sudo askpass service:', error))
 }

@@ -651,7 +651,6 @@
 6 src/main/kimi/hook-service.ts
 8 src/main/kiro/hook-service.ts
 5 src/main/kiro/standalone-hooks.ts
-1 src/main/language-server/language-server-ipc.ts # once per language-server start: the shared desktop path authorization every filesystem IPC uses
 16 src/main/linear/accounts/linear-account-client.ts
 1 src/main/linear/accounts/linear-legacy-viewer-store.ts
 1 src/main/linear/accounts/linear-login-store.ts

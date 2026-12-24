@@ -10,7 +10,7 @@ import { botCreateOfferLaunchText } from '../../../../shared/bots/bot-proposal'
 import { botTemplateText } from '../../../../shared/bots/bot-template-text'
 import type { LlwWorkspaceBotCreateOffer } from '../../../../shared/bots/llw-chat-offers'
 import { AgentIcon } from '../agent/icons/AgentIcon'
-import { BotAvatar } from '../bots/BotAvatar'
+import { BotAvatar } from '../bots/avatars/BotAvatar'
 import { NativeChatCardFact } from './NativeChatAutomationCardDetails'
 import { ProposalAvatar } from './NativeChatBotCreateOfferCard'
 import {
@@ -24,7 +24,7 @@ import { useNativeChatDisclosure } from './messages/disclosure/native-chat-discl
 import { useLlwWorkspaceBotOffer } from './use-llw-workspace-bot-offer'
 
 const LazyNewBotDialog = lazy(() =>
-  import('../bots/NewBotDialog').then((module) => ({ default: module.NewBotDialog }))
+  import('../bots/create/NewBotDialog').then((module) => ({ default: module.NewBotDialog }))
 )
 
 const DISCLOSURE_PREFIX = 'llw-workspace-bot-offer:'
