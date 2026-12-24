@@ -2,14 +2,14 @@ import { chmodSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } 
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { resolveCommandOnLocalPath } from '../ipc/command-path/command-path-resolver'
+import { resolveCommandOnLocalPath } from '../command-path/command-path-resolver'
 import {
   compilerDrivers,
   findCompilationDatabase,
   languageServerLaunch
 } from './language-server-catalog'
 
-vi.mock('../ipc/command-path/command-path-resolver', () => ({
+vi.mock('../command-path/command-path-resolver', () => ({
   resolveCommandOnLocalPath: vi.fn()
 }))
 
