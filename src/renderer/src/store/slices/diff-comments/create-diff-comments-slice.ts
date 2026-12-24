@@ -111,7 +111,7 @@ function reportLostDiffCommentOwner(action: 'save' | 'clear'): void {
 }
 
 async function persistSentAtChange(
-  set: Parameters<StateCreator<AppState>>[0],
+  set: AppStoreSet,
   get: () => AppState,
   owner: DiffCommentOwner,
   commentIds: readonly string[],

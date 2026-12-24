@@ -3,7 +3,7 @@ import path from 'node:path'
 import { parseWindowsCmdShim } from '@orca/process-host/windows-cmd-shim-resolution'
 import type { LanguageServerId } from '../../shared/language-server-types'
 import { isDescendantOrEqualExact } from '../filesystem/local-file-io/filesystem-path-containment'
-import { resolveCommandOnLocalPath } from '../ipc/command-path/command-path-resolver'
+import { resolveCommandOnLocalPath } from '../command-path/command-path-resolver'
 
 export type LanguageServerLaunch = {
   command: string
