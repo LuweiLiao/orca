@@ -3,7 +3,7 @@ import path from 'node:path'
 import type { Page } from '@stablyai/playwright-test'
 import { test } from '../../desktop/electron-fixtures/orca-app'
 import { expect } from '@stablyai/playwright-test'
-import { resolveCommandOnLocalPath } from '../../../../src/main/ipc/command-path/command-path-resolver'
+import { resolveCommandOnLocalPath } from '../../../../src/main/command-path/command-path-resolver'
 
 // Why the app's own lookup: it honors PATHEXT, so Windows finds npm's .cmd shims as Orca does.
 async function hasProgram(program: string): Promise<boolean> {

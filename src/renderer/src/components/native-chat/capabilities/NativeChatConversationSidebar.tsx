@@ -121,7 +121,7 @@ export function NativeChatConversationSidebar({
                 variant="ghost"
                 size="icon-xs"
                 aria-label={sidebarLabel()}
-                aria-expanded={true}
+                aria-expanded
                 onClick={onClose}
               >
                 <PanelRightClose />
