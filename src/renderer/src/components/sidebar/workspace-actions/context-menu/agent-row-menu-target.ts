@@ -43,7 +43,14 @@ export function useAgentRowMenuTrigger(
       }
     },
     onContextMenu: (event) =>
-      report({ event: event.nativeEvent, element: event.currentTarget, agent, open, dismiss, title })
+      report({
+        event: event.nativeEvent,
+        element: event.currentTarget,
+        agent,
+        open,
+        dismiss,
+        title
+      })
   }
 }
 

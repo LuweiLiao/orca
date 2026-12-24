@@ -106,13 +106,7 @@ function createRealGitRepoAndWorktree(options?: {
   if (options?.pushToRemote) {
     git(worktreePath, ['push', '-u', 'origin', branch])
   }
-  const repo: Repo = {
-    id: 'repo-1',
-    path: repoPath,
-    displayName: 'app',
-    badgeColor: '#000',
-    addedAt: 0
-  }
+  const repo = { id: 'repo-1', path: repoPath, displayName: 'app', badgeColor: '#000', addedAt: 0 }
   const gitWorktreePath = git(worktreePath, ['rev-parse', '--show-toplevel'])
   return { repo, worktreePath: gitWorktreePath, worktreeId: `${repo.id}::${gitWorktreePath}` }
 }
