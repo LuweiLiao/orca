@@ -3,7 +3,7 @@ import type { AgentJournalPlainStatusItem } from '../agent-session/journal/agent
 import type { NativeChatTextBlock } from '../native-chat/native-chat-types'
 import { BOT_AGENTS, BotNameSchema } from '../bot-types'
 import { BotGroupReplyMode } from './bot-group-schema'
-import { BotProposalSchema, botCreateOfferRunText } from './bot-proposal'
+import { BotProposalSchema, botCreateOfferRunText } from './create/bot-proposal'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 export const LLW_WORKSPACE_BOT_CREATE_OFFER_FRAME_KIND = 'llw:workspace-bot-create-offer.v1'

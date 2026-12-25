@@ -1,6 +1,6 @@
 import type { AppState } from '@/store/types'
-import { boundedLabel } from './dashboard-card-labels'
-import type { DashboardCardContext } from './dashboard-card-context'
+import { boundedLabel } from '@/components/dashboard/snapshot/dashboard-card-labels'
+import type { DashboardCardContext } from '@/components/dashboard/snapshot/dashboard-card-context'
 import { getRemoteRuntimePtyEnvironmentId } from '@/runtime/hosted-terminals/identity/remote-runtime-pty-owner'
 import {
   DASHBOARD_MAX_LABEL_LENGTH,
