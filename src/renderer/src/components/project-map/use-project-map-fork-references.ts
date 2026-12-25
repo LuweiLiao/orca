@@ -9,6 +9,7 @@ import {
 } from '../../../../shared/conversation-reference'
 import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import { carriesConversationReference } from './project-map-reference-drop'
 
 /**
@@ -48,7 +49,7 @@ export function useProjectMapForkReferences(
         current.some((reference) => reference.uri === made.uri) ? current : [...current, made]
       )
     } catch (failure) {
-      onError(failure instanceof Error ? failure.message : String(failure))
+      onError(errorMessage(failure))
     }
   }
 

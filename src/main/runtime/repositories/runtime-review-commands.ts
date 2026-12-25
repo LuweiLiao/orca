@@ -87,7 +87,7 @@ export class RuntimeReviewCommands {
     this.gitHubReviewQueries = new LazyRuntimeGitHubReviewQueryCommands(repo)
     this.gitHubReviewMutations = new LazyRuntimeGitHubReviewMutationCommands({
       ...repo,
-      ...(host.onGitHubPrMerged ? { onMerged: host.onGitHubPrMerged } : {})
+      onMerged: host.onGitHubPrMerged ?? (() => {})
     })
     this.gitHubIssueComments = new LazyRuntimeGitHubIssueCommentCommands({ ...repo, resolveTarget })
   }

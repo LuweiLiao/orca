@@ -1,7 +1,7 @@
 import { useCallback, useRef } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { DashboardAgentRow } from '@/components/dashboard/rows/dashboard-agent-row'
-import { orderWorktreeAgentRows } from './worktree-agent-row-order'
+import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
+import { orderWorktreeAgentRows } from '@/store/slices/agent-status/projection/worktree-agent-row-order'
 import { useAgentPresentation } from './useWorktreeAgentRows'
 
 function sameKeys(a: readonly string[], b: readonly string[]): boolean {
