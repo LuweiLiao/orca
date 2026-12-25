@@ -44,7 +44,7 @@ import {
   LlwBotGroupMentionTargetContext,
   useLlwBotGroupComposerMentions,
   useLlwBotGroupMentionTargets
-} from './llw-bot-group-composer-mentions'
+} from '../llw-bot-group-composer-mentions'
 
 /** `@` lists the owner's bots above files, each with what it is for, sent as `[Bot: <name>](bot:<id>)`
  *  so the host tells the agent how to ask them; in a bot's own chat that bot comes first, for its other

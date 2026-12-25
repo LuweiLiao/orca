@@ -59,8 +59,8 @@ function codexSteeringInputs(
 
 /** The next message needs a fresh child: Codex turn options changed, or a Skill/MCP selection did. */
 export async function nextMessageNeedsFreshChild(
-  record: Pick<AgentSessionRecord, 'provider' | 'sessionId'> | null,
-  journal: { reads: Pick<AgentSessionJournalReads, 'messageOptions'> },
+  record: Pick<AgentSessionRecord, 'provider' | 'sessionId' | 'providerSwitchedAtFence'> | null,
+  journal: AgentSessionJournal,
   next: AgentJournalSubmission,
   child: StructuredAgentSessionProviderChild,
   adapter: Pick<

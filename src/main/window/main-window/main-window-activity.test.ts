@@ -21,7 +21,11 @@ vi.mock('electron', () => ({
   }
 }))
 
-function createFakeActivityWindow(opts: { id: number; visible: boolean; focused: boolean }): ActivityWindow {
+function createFakeActivityWindow(opts: {
+  id: number
+  visible: boolean
+  focused: boolean
+}): ActivityWindow {
   const listeners = new Map<string, (() => void)[]>()
   return {
     isDestroyed: () => false,
@@ -37,16 +41,6 @@ function createFakeActivityWindow(opts: { id: number; visible: boolean; focused:
       const list = listeners.get(event) ?? []
       list.push(listener)
       listeners.set(event, list)
-    },
-    removeListener: (event, listener) => {
-      const list = listeners.get(event)
-      if (!list) {
-        return
-      }
-      listeners.set(
-        event,
-        list.filter((fn) => fn !== listener)
-      )
     },
     webContents: { id: opts.id, isDestroyed: () => false, send: () => undefined }
   }

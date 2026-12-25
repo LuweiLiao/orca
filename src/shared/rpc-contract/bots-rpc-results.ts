@@ -18,6 +18,12 @@ import type {
   ConnectorBotSlackViaOrcaResponse
 } from '../connector-bot-slack-contract'
 import type { SkillCloudOperation } from '../skills/sharing/skill-cloud-contract'
+import type {
+  LlwBotGroupAcceptOfferResult,
+  LlwChatOfferAcceptBotResult,
+  LlwChatOfferDismissResult,
+  LlwChatOfferGetStatesResult
+} from './llw-chat-offer-params'
 
 // Read loosely: a paired host of another version may send anything.
 type BotAgentChoicesAnswer = {
@@ -52,8 +58,12 @@ export type BotRpcResults = {
   'bots.create': { bot: Bot }
   'bots.discord.state': BotSlackResult<ConnectorDiscordState>
   'bots.groups.list': { groups: BotGroup[] }
+  'bots.groups.llwAcceptOffer': LlwBotGroupAcceptOfferResult
   'bots.import.sources': { sources: BotImportSource[] }
   'bots.list': BotsListAnswer
+  'bots.llwOfferAcceptBot': LlwChatOfferAcceptBotResult
+  'bots.llwOfferDismiss': LlwChatOfferDismissResult
+  'bots.llwOfferGetStates': LlwChatOfferGetStatesResult
   'bots.request.outcome': BotRequestCardReading
   'bots.roster': { bots: BotRosterEntry[] }
   'bots.session.start': { sessionId: string }

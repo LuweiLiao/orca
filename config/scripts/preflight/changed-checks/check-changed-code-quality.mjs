@@ -18,6 +18,7 @@ import { scanClassChainGrowth } from './class-chain-growth.mjs'
 import { scanFunctionGrowth } from './function-growth.mjs'
 import { ENFORCED_FROM, isGrowthEnforced } from './growth-rule-scope.mjs'
 import { scanUpwardImportGrowth } from './upward-import-growth.mjs'
+import { chunkForCommandLine } from './command-line-file-batches.mjs'
 import {
   JS_PLUGINS_CONFIG,
   JS_PLUGIN_DISABLE_PATTERN,

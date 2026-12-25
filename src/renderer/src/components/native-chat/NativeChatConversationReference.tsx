@@ -17,6 +17,7 @@ import {
   type ConversationReference,
   type ConversationReferenceMessage
 } from '../../../../shared/conversation-reference'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 export function NativeChatConversationReference({
   uri,
@@ -54,7 +55,7 @@ export function NativeChatConversationReference({
           onReplace?.(next)
           setOpen(false)
         } catch (failure) {
-          setError(failure instanceof Error ? failure.message : String(failure))
+          setError(errorMessage(failure))
         }
       },
       () => setSwitching(false)
@@ -88,7 +89,7 @@ export function NativeChatConversationReference({
           setWarnings(page.warnings)
         } catch (failure) {
           if (generation.current === request) {
-            setError(failure instanceof Error ? failure.message : String(failure))
+            setError(errorMessage(failure))
           }
         }
       },

@@ -5,7 +5,6 @@ import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { structuredSessionOperationId } from '@/components/native-chat/session/structured/writes/structured-agent-session-operation-id'
 import { agentSessionWriteFailureText } from '@/components/native-chat/messages/notices/agent-session-write-notice-text'
-import type { AgentSessionMutationResult } from '../../../../shared/agent-session/agent-session-wire'
 import {
   agentSessionRefusalFailure,
   agentSessionThrownFailure
@@ -13,6 +12,7 @@ import {
 import { structuredAgentSessionPayloadFingerprint } from '../../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import { AGENT_SESSION_CONVERSATION_STOP_RUNTIME_CAPABILITY } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-stop-capabilities'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import type { ProjectMapStopRoute } from './project-map-stop-route'
 
 const LOCAL: RuntimeClientTarget = { kind: 'local' }
@@ -55,7 +55,7 @@ export async function stopProjectMapRoute(route: ProjectMapStopRoute): Promise<v
         dispatch: route.dispatchId
       })
     } catch (error) {
-      throw new ProjectMapStopError(error instanceof Error ? error.message : String(error))
+      throw new ProjectMapStopError(errorMessage(error))
     }
     if (receipt.state !== 'stopped') {
       throw new ProjectMapStopError(
@@ -72,25 +72,21 @@ export async function stopProjectMapRoute(route: ProjectMapStopRoute): Promise<v
     )
   }
   const fields = {}
-  let result: AgentSessionMutationResult<unknown>
+  let result
   try {
-    result = await callRuntimeRpc<AgentSessionMutationResult<unknown>>(
-      target,
-      'agentSession.cancel',
-      {
-        envelope: {
+    result = await callRuntimeRpc(target, 'agentSession.cancel', {
+      envelope: {
+        sessionId: route.sessionId,
+        clientOperationId: structuredSessionOperationId(),
+        expectedRuntimeFence: null,
+        payloadFingerprint: structuredAgentSessionPayloadFingerprint({
+          method: 'agentSession.cancel',
           sessionId: route.sessionId,
-          clientOperationId: structuredSessionOperationId(),
-          expectedRuntimeFence: null,
-          payloadFingerprint: structuredAgentSessionPayloadFingerprint({
-            method: 'agentSession.cancel',
-            sessionId: route.sessionId,
-            fields
-          })
-        },
-        ...fields
-      }
-    )
+          fields
+        })
+      },
+      ...fields
+    })
   } catch (error) {
     throw new ProjectMapStopError(
       agentSessionWriteFailureText(

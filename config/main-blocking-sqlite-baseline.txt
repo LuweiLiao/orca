@@ -15,6 +15,8 @@
 17 src/main/bots/bot-replaced-home-requests.ts
 13 src/main/bots/bot-side-chat-active-runs.ts
 2 src/main/bots/bot-work-server-owned-worker-rows.ts
+5 src/main/bots/llw-bot-group-policy-store.ts # side-table policy store on existing orchestration SQLite connection for LLW workspace bot-group access
+11 src/main/bots/llw-chat-offer-store.ts # side-table offer store on existing orchestration SQLite connection for LLW workspace bot/group offers
 5 src/main/browser-passwords/browser-password-chromium-import.ts
 1 src/main/browser/cookies/chromium/prepare-import.ts
 5 src/main/browser/cookies/sources/browser-cookie-firefox-import.ts
@@ -190,8 +192,9 @@
 6 src/main/runtime/orchestration/db/runs/run-delivery.ts
 24 src/main/runtime/orchestration/db/runs/run-lookup.ts
 18 src/main/runtime/orchestration/db/schema/adopt-legacy-run.ts
+10 src/main/runtime/orchestration/db/project-flow/project-flow-log-store.ts # append-only project flow log on existing orchestration SQLite connection
 10 src/main/runtime/orchestration/db/schema/backfill-legacy-question-threads.ts
-15 src/main/runtime/orchestration/db/schema/create-tables.ts
+16 src/main/runtime/orchestration/db/schema/create-tables.ts # includes project_flow_log table creation on orchestration DB open
 4 src/main/runtime/orchestration/db/schema/ensure-runtime-schema-indexes.ts # one-shot post-migration column check and runtime index/trigger install moved out of orchestration-db.ts at database open
 13 src/main/runtime/orchestration/db/schema/migrate-legacy-contract-storage.ts
 2 src/main/runtime/orchestration/db/schema/migrate-mailbox-pointer-enter-v33.ts
@@ -323,6 +326,7 @@
 2 src/main/runtime/orchestration/workers/lifecycle/worker-created-terminal-owner.ts
 9 src/main/runtime/orchestration/workers/reports/unread-worker-mail-bounce.ts
 4 src/main/runtime/orchestration/workers/turn-stops/chat-request-error-read.ts
+2 src/main/runtime/orchestration/workers/turn-stops/chat-worker-unreported-turn-escalation.ts # reads orchestration dispatch row on unreported worker turn end
 4 src/main/runtime/orchestration/workers/turn-stops/restart-worker-stop-report.ts
 2 src/main/runtime/rpc/methods/orchestration/access/peer-run-access.ts
 2 src/main/runtime/rpc/methods/orchestration/federation/peer-run-methods.ts

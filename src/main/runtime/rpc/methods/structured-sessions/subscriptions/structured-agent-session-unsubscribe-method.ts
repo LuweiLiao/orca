@@ -1,4 +1,4 @@
-import { SHARE_BY_SESSION } from '../../../../../../shared/bots/bot-share-rpc-methods'
+import { SHARE_BY_SESSION } from '../../../../../../shared/bots/sharing/bot-share-rpc-methods'
 import { UnsubscribeParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
 import { defineMethod } from '../../../core'
 import { requireStructuredCleanupHost } from '../creation/structured-agent-session-gate'

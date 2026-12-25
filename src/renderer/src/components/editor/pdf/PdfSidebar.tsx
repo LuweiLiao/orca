@@ -5,7 +5,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import {
   readFileViewPreference,
   writeFileViewPreference
-} from '../view-mode/file-view-preference-storage'
+} from '@/lib/editor/appearance/file-view-preference-storage'
 import { PdfOutlineTree, usePdfOutline } from './PdfOutlineTree'
 import { PdfThumbnails } from './PdfThumbnails'
 
