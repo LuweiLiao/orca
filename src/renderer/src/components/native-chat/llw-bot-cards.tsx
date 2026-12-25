@@ -12,7 +12,6 @@ import {
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import type { NativeChatTextBlock } from '../../../../shared/native-chat/native-chat-types'
-import type { LlwChatOfferGetStatesResult } from '../../../../shared/rpc-contract/llw-chat-offer-params'
 
 const LLW_OFFER_STATE_EVENT = 'orca:llw-chat-offer-state'
 const cachedOfferStates = new Map<string, LlwChatOfferState>()
@@ -79,7 +78,7 @@ export function useLlwChatOfferState(
 
   useEffect(() => {
     let active = true
-    void callRuntimeRpc<LlwChatOfferGetStatesResult>(
+    void callRuntimeRpc(
       botHostTarget(hostId),
       'bots.llwOfferGetStates',
       { offerIds: [offerId] },

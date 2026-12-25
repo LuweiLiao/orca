@@ -8,7 +8,7 @@ import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/ag
 import type { Bot } from '../../shared/bot-types'
 import { makeTestBot } from '../../shared/bots/bot.test-fixture'
 import type { BotGroup } from '../../shared/bots/bot-group'
-import { botMentionToken } from '../../shared/bots/bot-mention-context'
+import { botMentionToken } from '../../shared/bots/turns/bot-mention-context'
 import { botGroupMentionToken } from '../../shared/bots/llw-bot-group-mention-context'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
