@@ -66,6 +66,12 @@ import type { SkillCloudOperation } from '../skills/sharing/skill-cloud-contract
 import type { BotOfferSourceState, BotRemoteOfferReceipt } from './bot-remote-offer-params'
 import type { BotItemChatOpenTargetResult } from './bots-items-params'
 import type { GoogleSetupKeyCandidate } from './google-setup-params'
+import type {
+  LlwBotGroupAcceptOfferResult,
+  LlwChatOfferAcceptBotResult,
+  LlwChatOfferDismissResult,
+  LlwChatOfferGetStatesResult
+} from './llw-chat-offer-params'
 
 type BotAgentChoicesAnswer =
   | {
@@ -199,6 +205,7 @@ export type BotRpcResults = {
   'bots.groups.create': { group: BotGroup }
   'bots.groups.delete': { deleted: boolean }
   'bots.groups.list': { groups: BotGroup[] }
+  'bots.groups.llwAcceptOffer': LlwBotGroupAcceptOfferResult
   'bots.groups.newThread': { group: BotGroup; threadId: string }
   'bots.groups.read': BotGroupTranscript
   'bots.groups.renameThread': { group: BotGroup }
@@ -240,6 +247,9 @@ export type BotRpcResults = {
   'bots.items.show': BotItemShown & { nextCursor?: string }
   'bots.kickoff.retry': { retried: boolean }
   'bots.list': BotsListAnswer
+  'bots.llwOfferAcceptBot': LlwChatOfferAcceptBotResult
+  'bots.llwOfferDismiss': LlwChatOfferDismissResult
+  'bots.llwOfferGetStates': LlwChatOfferGetStatesResult
   'bots.lookAround.lookNow': { started: true }
   'bots.lookAround.set': { change: string }
   'bots.memory.edit': { alreadyInMemory?: boolean }

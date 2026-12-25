@@ -6,7 +6,7 @@ import {
 import {
   readFileViewPreference,
   writeFileViewPreference
-} from '../view-mode/file-view-preference-storage'
+} from '@/lib/editor/appearance/file-view-preference-storage'
 import { readPdfViewPosition } from './pdf-view-position'
 
 export const PDF_VIEW_POSITIONS_STORAGE_KEY = 'orca.pdf.view-positions.v1'
