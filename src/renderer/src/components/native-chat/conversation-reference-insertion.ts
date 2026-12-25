@@ -6,6 +6,7 @@ import {
   conversationReferenceToken,
   type ConversationReferenceCreate
 } from '../../../../shared/conversation-reference'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import type { NativeChatComposerInput } from './composer/editor/native-chat-composer-input'
 import { appendNativeChatDraftCache } from './drafts/native-chat-draft-views'
 import { nativeChatComposerDraftWriteSettled } from './drafts/native-chat-composer-draft-persistence'
@@ -111,7 +112,7 @@ function reportDifferentHost(): void {
 }
 
 function reportError(error: unknown): void {
-  toast.error(error instanceof Error ? error.message : String(error))
+  toast.error(errorMessage(error))
 }
 
 /**

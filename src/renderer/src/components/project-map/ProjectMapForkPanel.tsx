@@ -8,6 +8,7 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { dashboardCardDisplayState } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import type { ProjectMapAgent } from './project-map-graph'
 import { projectMapAgentTitle } from './project-map-labels'
 import { forkProjectMapChat } from './project-map-native-fork'
@@ -103,7 +104,7 @@ export function ProjectMapForkPanel({
             setError(t('projectMap.fork.unavailable', 'This chat cannot be continued here.'))
           }
         } catch (failure) {
-          setError(failure instanceof Error ? failure.message : String(failure))
+          setError(errorMessage(failure))
         }
       },
       () => setPending(false)
