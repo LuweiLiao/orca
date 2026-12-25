@@ -29,6 +29,12 @@ import type { GoogleSetupBlocker } from '../google/google-setup-blocker'
 import type { GoogleSetupRun } from '../google/google-setup-run'
 import type { SkillCloudOperation } from '../skills/sharing/skill-cloud-contract'
 import type { MayLack } from './older-host-reply'
+import type {
+  LlwBotGroupAcceptOfferResult,
+  LlwChatOfferAcceptBotResult,
+  LlwChatOfferDismissResult,
+  LlwChatOfferGetStatesResult
+} from './llw-chat-offer-params'
 
 /** Hosts before v1.4.272 leave out `wait`. */
 export type BotItemAnswer = MayLack<BotItem, 'wait'>
@@ -106,6 +112,7 @@ export type BotRpcResults = {
     | BotGoogleSetupAnswer
     | { routed: 'offer' | 'on' | 'server'; message: string }
   'bots.groups.list': { groups: BotGroup[] }
+  'bots.groups.llwAcceptOffer': LlwBotGroupAcceptOfferResult
   'bots.import.done': { message: string }
   'bots.import.plan': { message: string }
   'bots.import.sources': { sources: BotImportSource[] }
@@ -125,6 +132,9 @@ export type BotRpcResults = {
   'bots.items.set': BotItemWriteAnswer
   'bots.items.show': Omit<BotItemShown, 'item'> & { item: BotItemAnswer; nextCursor?: string }
   'bots.list': BotsListAnswer
+  'bots.llwOfferAcceptBot': LlwChatOfferAcceptBotResult
+  'bots.llwOfferDismiss': LlwChatOfferDismissResult
+  'bots.llwOfferGetStates': LlwChatOfferGetStatesResult
   'bots.lookAround.set': { change: string }
   'bots.memory.forget': { forgot: boolean }
   'bots.request.outcome': BotRequestCardReading

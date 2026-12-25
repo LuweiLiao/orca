@@ -7,6 +7,7 @@ import type { ProjectMapAgent } from './project-map-graph'
 import { projectMapAgentTitle } from './project-map-labels'
 import { projectMapStopRouteOf } from './project-map-stop-route'
 import { stopProjectMapRoute } from './project-map-stop-run'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 /** Stop on one node: confirmed first, never put on the undo stack since a stop cannot be taken back. */
 export function useProjectMapStopCommand(): (agent: ProjectMapAgent) => Promise<void> {
@@ -46,7 +47,7 @@ export function useProjectMapStopCommand(): (agent: ProjectMapAgent) => Promise<
         toast.error(
           translate('projectMap.stop.failed', 'Could not stop "{{title}}": {{reason}}', {
             title,
-            reason: error instanceof Error ? error.message : String(error)
+            reason: errorMessage(error)
           })
         )
       }

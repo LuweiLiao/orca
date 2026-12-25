@@ -15,11 +15,7 @@ import {
   type LlwBotGroupCreateOffer
 } from '../../../../shared/bots/llw-chat-offers'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import type {
-  LlwBotGroupAcceptOfferResult,
-  LlwChatOfferDismissResult
-} from '../../../../shared/rpc-contract/llw-chat-offer-params'
-import { BotGroupFaceCluster } from '../bots/BotGroupFaceCluster'
+import { BotGroupFaceCluster } from '../bots/groups/BotGroupFaceCluster'
 import { botErrorMessage } from '../bots/bot-presentation'
 import {
   NativeChatCardActions,
@@ -81,11 +77,9 @@ export function LlwBotGroupCreateOfferCard({
     }
     inFlight.current = true
     setBusy(true)
-    void callRuntimeRpc<LlwBotGroupAcceptOfferResult>(
-      botHostTarget(LOCAL_EXECUTION_HOST_ID),
-      'bots.groups.llwAcceptOffer',
-      { offerId: offer.offerId }
-    )
+    void callRuntimeRpc(botHostTarget(LOCAL_EXECUTION_HOST_ID), 'bots.groups.llwAcceptOffer', {
+      offerId: offer.offerId
+    })
       .then((result) => {
         setCreatedFallback(result.group)
         applyState(result.state)
@@ -104,11 +98,9 @@ export function LlwBotGroupCreateOfferCard({
     }
     inFlight.current = true
     setBusy(true)
-    void callRuntimeRpc<LlwChatOfferDismissResult>(
-      botHostTarget(LOCAL_EXECUTION_HOST_ID),
-      'bots.llwOfferDismiss',
-      { offerId: offer.offerId }
-    )
+    void callRuntimeRpc(botHostTarget(LOCAL_EXECUTION_HOST_ID), 'bots.llwOfferDismiss', {
+      offerId: offer.offerId
+    })
       .then((result) => applyState(result.state))
       .catch((error: unknown) => toast.error(botErrorMessage(error)))
       .finally(() => {
