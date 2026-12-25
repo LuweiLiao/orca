@@ -4,16 +4,13 @@ import { Loader2, Lock, TriangleAlert } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AgentSudoStatus } from '../../../../../shared/agent-sudo-types'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 import { Button } from '../../ui/button'
 import { Input } from '../../ui/input'
 import { Label } from '../../ui/label'
 import { Switch } from '../../ui/switch'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { getAgentSudoExperimentalSearchEntry } from './agent-sudo-experimental-search'
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
 
 export function AgentSudoExperimentalSetting(): React.JSX.Element | null {
   const t = useTranslate()

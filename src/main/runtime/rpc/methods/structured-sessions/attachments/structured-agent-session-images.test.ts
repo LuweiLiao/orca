@@ -14,7 +14,7 @@ import {
   hostStub
 } from '../protocol/structured-agent-session-rpc.test-fixture'
 import { STRUCTURED_CLIENT } from '../protocol/structured-agent-session-rpc-client.test-fixture'
-import type { AgentSessionJournal } from '../../../../../native-chat/agent-session-journal/journal-store'
+import type { AgentSessionJournal } from '../../../../../native-chat/agent-session-journal/store/journal-store'
 import type { AgentSessionRecord } from '../../../../../../shared/agent-session/lifecycle/agent-session-record'
 import { agentJournalItemKey } from '../../../../../../shared/agent-session/journal/agent-session-journal-item-key'
 

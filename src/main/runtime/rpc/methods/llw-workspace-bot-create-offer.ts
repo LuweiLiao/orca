@@ -5,13 +5,13 @@ import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '../../../../shared/agent
 import { piModelOptionIdRefusal } from '../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-pi'
 import { parseBotAvatar, randomMascotAvatar } from '../../../../shared/bot-avatar'
 import { BOT_AGENTS, isBotAgent, type BotAgent } from '../../../../shared/bot-types'
-import { botFirstKickoff } from '../../../../shared/bots/bot-import'
-import { botMadeForWorkspacesKickoff } from '../../../../shared/bots/bot-made-for-workspaces'
+import { botFirstKickoff } from '../../../../shared/bots/create/bot-import'
+import { botMadeForWorkspacesKickoff } from '../../../../shared/bots/workspaces/bot-made-for-workspaces'
 import {
   botCreateOfferRunText,
   proposalCreateParams,
   type BotOfferDestination
-} from '../../../../shared/bots/bot-proposal'
+} from '../../../../shared/bots/create/bot-proposal'
 import {
   LLW_WORKSPACE_BOT_CREATE_OFFER_FRAME_KIND,
   LlwWorkspaceBotCreateOfferSchema,

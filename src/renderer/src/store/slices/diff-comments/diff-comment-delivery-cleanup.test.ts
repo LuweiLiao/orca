@@ -1,9 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  diffCommentSendKey,
-  isNoteInFlight
-} from '@/components/notes/delivery/notes-send-in-flight'
-import {
   createStore,
   host,
   note,
