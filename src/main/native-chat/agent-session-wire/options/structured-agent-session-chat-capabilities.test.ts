@@ -2,13 +2,13 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   isPersistedAgentSessionRecord,
   type AgentSessionRecord
-} from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import { agentSessionRecordFixture } from '../../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
+} from '#shared/agent-session/lifecycle/agent-session-record'
+import { agentSessionRecordFixture } from '#shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
 import {
   decodePersistedAgentSessionRecord,
   encodeAgentSessionRecord
-} from '../../../../shared/agent-session/lifecycle/records/agent-session-record-stored-form'
-import { readChatSelection } from '../../../../shared/agent-session/options/protocol/agent-session-chat-capabilities'
+} from '#shared/agent-session/lifecycle/records/agent-session-record-stored-form'
+import { readChatSelection } from '#shared/agent-session/options/protocol/agent-session-chat-capabilities'
 import { applyAgentSessionRecordCommand } from '../../../runtime/agent-session/records/agent-session-record-command'
 import { claudeAndCodexDeclared } from '../providers/testing/structured-agent-session-adapter-router.test-fixture'
 import { recordStructuredAgentSessionOptionIntent } from './structured-agent-session-option-intent'
@@ -30,7 +30,10 @@ describe('conversation tool selection persistence', () => {
     const store = {
       getRecord: () => record,
       replaceSessionOptions: vi.fn(),
-      updateRecord: async (_sessionId, command) => {
+      updateRecord: async (
+        _sessionId: string,
+        command: Parameters<typeof applyAgentSessionRecordCommand>[1]
+      ) => {
         const applied = applyAgentSessionRecordCommand(record, command)
         record = applied.record
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the store answers each command with its own result.

@@ -5,8 +5,8 @@ import {
   readChatSelection,
   type AgentSessionChatCapabilities,
   type AgentSessionChatMcpServer
-} from '../../../../shared/agent-session/options/protocol/agent-session-chat-capabilities'
-import { isPlainRecord as isRecord } from '../../../../shared/validation/plain-record'
+} from '#shared/agent-session/options/protocol/agent-session-chat-capabilities'
+import { isPlainRecord as isRecord } from '#shared/validation/plain-record'
 import type { CodexAppServerConnection } from '../../app-server/codex-app-server-connection-types'
 import { requestCodexSkillReport } from './codex-skill-list'
 import { CodexSkillReport } from './codex-structured-skill-report'

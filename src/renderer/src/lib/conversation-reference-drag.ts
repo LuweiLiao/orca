@@ -2,7 +2,7 @@ import {
   ConversationReferenceCreateParams,
   CONVERSATION_REFERENCE_DRAG_TYPE,
   type ConversationReferenceCreate
-} from '../../../shared/conversation-reference'
+} from '#shared/conversation-reference'
 
 export function writeConversationReferenceDrag(
   data: DataTransfer,

@@ -1,10 +1,10 @@
-import type { OrchestrationChatSession } from '../../../../shared/agent-status/contracts/agent-status-types'
+import type { OrchestrationChatSession } from '#shared/agent-status/contracts/agent-status-types'
 import type {
   DashboardCard,
   DashboardSnapshot,
   DashboardWorkspace
-} from '../../../../shared/agent-status/presentation/dashboard-snapshot'
-import type { AgentSessionReferenceLink } from '../../../../shared/agent-session/agent-session-reference-link'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
+import type { AgentSessionReferenceLink } from '#shared/agent-session/agent-session-reference-link'
 import type {
   ProjectMapChat,
   ProjectMapHistoryChat,

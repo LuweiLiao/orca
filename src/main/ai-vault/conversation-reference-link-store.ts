@@ -1,10 +1,10 @@
 import { appendFile, mkdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import {
   isAgentSessionReferenceLink,
   type AgentSessionReferenceLink
-} from '../../shared/agent-session/agent-session-reference-link'
+} from '#shared/agent-session/agent-session-reference-link'
 
 const LINK_FILE = 'conversation-reference-links.jsonl'
 

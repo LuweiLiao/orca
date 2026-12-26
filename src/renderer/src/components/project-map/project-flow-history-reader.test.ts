@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { PROJECT_FLOW_HISTORY_RUNTIME_CAPABILITY } from '../../../../shared/project-flow-history'
+import { PROJECT_FLOW_HISTORY_RUNTIME_CAPABILITY } from '#shared/project-flow-history'
 import {
   readProjectFlowTimeline,
   type ProjectFlowHistoryHost,

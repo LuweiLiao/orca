@@ -31,7 +31,7 @@ import { structuredAgentSessionOptionOverridesRefusal } from '../../../../../nat
 import {
   mergeCreateOptions,
   withoutCreateOnlyOptions
-} from '../../../../../../shared/agent-launch/catalog/claude-cli-launch-agents'
+} from '#shared/agent-launch/catalog/claude-cli-launch-agents'
 import type { StructuredAgentSessionCreateOptions } from '../../../../../native-chat/agent-session-wire/acquisition/structured-agent-session-create'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import {

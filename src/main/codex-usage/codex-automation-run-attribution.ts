@@ -1,7 +1,7 @@
 import type { AutomationRunUsage } from '#shared/automations/history/automation-run'
 import type { AutomationUsageInput } from '#shared/backend/backend-service-contract'
 import type { CodexUsagePersistedState } from './types'
-import { withoutFastLabel } from './codex-model-pricing'
+import { withoutFastLabel } from '#shared/agent-usage/pricing/codex-model-pricing'
 import { estimateCostUsd } from './codex-usage-cost-estimate'
 import { shouldForceAutomationUsageScan } from '../usage/provider-lifecycle/automation-usage-scan-forcing'
 import {

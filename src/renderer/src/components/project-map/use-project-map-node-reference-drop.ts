@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { readConversationReferenceDrag } from '@/lib/conversation-reference-drag'
-import type { ConversationReferenceCreate } from '../../../../shared/conversation-reference'
+import type { ConversationReferenceCreate } from '#shared/conversation-reference'
 import { carriesConversationReference } from './project-map-reference-drop'
 
 type DropHandlers = {

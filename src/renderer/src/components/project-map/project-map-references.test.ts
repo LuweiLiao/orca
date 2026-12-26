@@ -3,8 +3,8 @@ import type {
   DashboardCard,
   DashboardSnapshot,
   DashboardWorkspace
-} from '../../../../shared/agent-status/presentation/dashboard-snapshot'
-import type { AgentSessionReferenceLink } from '../../../../shared/agent-session/agent-session-reference-link'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
+import type { AgentSessionReferenceLink } from '#shared/agent-session/agent-session-reference-link'
 import { buildProjectMapGraph } from './project-map-graph'
 import { layoutProjectMap } from './project-map-layout'
 import { collapseProjectMapGraph } from './project-map-collapse'

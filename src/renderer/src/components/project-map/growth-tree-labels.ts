@@ -1,7 +1,7 @@
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { DashboardBucket } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+import type { DashboardBucket } from '#shared/agent-status/presentation/dashboard-snapshot'
 import type { GrowthTimeWindow } from './growth-tree-focus'
 import type { GrowthTreeLineKind } from './growth-tree-types'
 

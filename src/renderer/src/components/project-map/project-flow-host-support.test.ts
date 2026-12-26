@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PROJECT_FLOW_RUNTIME_CAPABILITY } from '../../../../shared/project-flow-event'
+import { PROJECT_FLOW_RUNTIME_CAPABILITY } from '#shared/project-flow-event'
 import { hostPublishesProjectFlow } from './project-flow-host-support'
 
 describe('hostPublishesProjectFlow', () => {

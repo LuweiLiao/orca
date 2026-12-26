@@ -1,7 +1,7 @@
 // A bot group picked under `@` in a local owner workspace chat: serialized as
 // `[Bot Group: <name>](bot-group:<groupId>)`, parsed linearly without regex backtracking,
 // and expanded into `<orca_context>` guidance only for eligible local workspace chats.
-import type { BotGroup } from './bot-group'
+import type { BotGroup } from './groups/bot-group'
 
 export const BOT_GROUP_MENTION_PREFIX = 'bot-group:'
 

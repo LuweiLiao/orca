@@ -3,7 +3,7 @@ import { isAbsolute, posix, win32 } from 'node:path'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
-import type { ClaudeLauncherAgent } from '../../../shared/agent-launch/catalog/claude-cli-launch-agents'
+import type { ClaudeLauncherAgent } from '#shared/agent-launch/catalog/claude-cli-launch-agents'
 import {
   expandHomeArgs,
   isSpawnableCommand,

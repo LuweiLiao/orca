@@ -1,4 +1,4 @@
-import type { NativeChatDefaultSettings } from '../../shared/agent-launch/choices/structured-native-chat-launch-route'
+import type { NativeChatDefaultSettings } from '#shared/agent-launch/choices/structured-native-chat-launch-route'
 
 export type AgentLaunchModeSettings = NativeChatDefaultSettings
 

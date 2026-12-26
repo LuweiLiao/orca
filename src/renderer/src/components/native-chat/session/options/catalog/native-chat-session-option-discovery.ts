@@ -18,7 +18,7 @@ import type { RuntimeGitContext } from '@/runtime/source-control/git/runtime-git
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { useAppStore } from '@/store/index'
 import { structuredAgentSessionHostKey } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
-import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { selectFileListWorktree } from '@/store/workspaces/selection/known-worktree-selection'
 import type { AgentType } from '../../../../../../../shared/agent-status/contracts/agent-status-types'
 import type { CatalogModel } from '../../../../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-types'

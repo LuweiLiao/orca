@@ -11,7 +11,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { useTranslate } from '@/i18n/use-translate'
-import type { DashboardBucket } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+import type { DashboardBucket } from '#shared/agent-status/presentation/dashboard-snapshot'
 import {
   GROWTH_EMPTY_FILTER,
   growthFilterActiveCount,

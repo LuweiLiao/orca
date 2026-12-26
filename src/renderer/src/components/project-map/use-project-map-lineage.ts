@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
-import { normalizeExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { normalizeExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   projectMapLineageFromFeeds,
   type ProjectMapChat,

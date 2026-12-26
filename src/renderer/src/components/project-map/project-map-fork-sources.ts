@@ -1,9 +1,9 @@
-import { latestAgentSessionContextClearSequence } from '../../../../shared/agent-session/conversation-context/agent-session-context-clear'
-import type { AgentJournalRenderItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import { latestAgentSessionContextClearSequence } from '#shared/agent-session/conversation-context/agent-session-context-clear'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   nativeChatForkInventory,
   nativeChatLatestForkItemId
-} from '../../../../shared/native-chat/transcript/turns/native-chat-fork-offer'
+} from '#shared/native-chat/transcript/turns/native-chat-fork-offer'
 import type { ProjectMapAgent } from './project-map-graph'
 
 /** A chat the map reaches by runtime RPC; SSH and WSL panes are not structured runtime chats. */

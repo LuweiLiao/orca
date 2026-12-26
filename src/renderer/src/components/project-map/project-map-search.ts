@@ -1,4 +1,4 @@
-import { dashboardCardDisplayState } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+import { dashboardCardDisplayState } from '#shared/agent-status/presentation/dashboard-snapshot'
 import type { ProjectMapGraph } from './project-map-graph'
 import { projectMapAgentTitle, projectMapStateLabel } from './project-map-labels'
 import type { Translate } from '../../i18n/use-translate'

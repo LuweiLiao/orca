@@ -2,7 +2,7 @@ import { useCallback, useSyncExternalStore } from 'react'
 import {
   assignmentCardsInSubmittedText,
   type OrchestrationAgentSelection
-} from '../../../../../shared/native-chat-orchestration-reference'
+} from '#shared/native-chat-orchestration-reference'
 import {
   nativeChatOrchestrationAttributes,
   nativeChatOrchestrationSeparator

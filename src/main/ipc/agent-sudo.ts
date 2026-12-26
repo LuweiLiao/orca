@@ -1,5 +1,5 @@
 import { ipcMain } from 'electron'
-import { isAgentSudoMode, isValidAgentSudoPassword } from '../../shared/agent-sudo-types'
+import { isAgentSudoMode, isValidAgentSudoPassword } from '#shared/agent-sudo-types'
 import { agentSudoService } from '../agent-sudo/agent-sudo-service'
 
 // Desktop IPC only: runtime RPC (mobile, paired web) must never read or enable a root credential.

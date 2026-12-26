@@ -26,7 +26,7 @@ import { structuredCallerFor } from '../structured-sessions/creation/structured-
 import { createStructuredAgentSessionForWorktree } from '../structured-sessions/creation/structured-agent-session-create'
 import { expectCreatorToReadPromptSuggestions } from '../structured-sessions/creation/structured-agent-session-creator-reads'
 import { supportedStructuredSeedOptions } from '../../../agent-session/installation/structured-agent-runtime-metadata'
-import { structuredLaunchProviderFor } from '../../../../../shared/agent-launch/catalog/claude-cli-launch-agents'
+import { structuredLaunchProviderFor } from '#shared/agent-launch/catalog/claude-cli-launch-agents'
 import { deliverTerminalAgentLaunchPrompt } from './agent-launch-terminal-prompt'
 import { AgentLaunchSessionAlreadyExistsError } from '../../../../../shared/agent-launch/contracts/agent-launch-session-already-exists'
 import { AGENT_SESSION_CREATE_MESSAGE_RUNTIME_CAPABILITY } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-create-capabilities'

@@ -70,6 +70,7 @@ export async function openCodexStructuredSession(
 ): Promise<StructuredAgentSessionProviderOpenResult> {
   const { input, deps, launch, sessions, acquisitions, attempt, connection, translator } = start
   const { sessionId } = input.identity
+  const log = { sessionId, ...(deps.logger ? { logger: deps.logger } : {}) }
   const { acquisitionGeneration: generation, freshness } = attempt
   if (
     generation === undefined ||

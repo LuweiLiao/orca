@@ -1,6 +1,6 @@
 import { Children, type ReactNode } from 'react'
-import { parseConversationReferenceUri } from '../../../../../shared/conversation-reference'
-import { parseOrchestrationReferenceUri } from '../../../../../shared/native-chat-orchestration-reference'
+import { parseConversationReferenceUri } from '#shared/conversation-reference'
+import { parseOrchestrationReferenceUri } from '#shared/native-chat-orchestration-reference'
 import { NativeChatConversationReference } from '../NativeChatConversationReference'
 import { NativeChatOrchestrationProposal } from '../orchestration-cards/NativeChatOrchestrationProposal'
 

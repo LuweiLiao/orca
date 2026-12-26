@@ -1,4 +1,4 @@
-import type { ProjectFlowEvent } from '../../../../shared/project-flow-event'
+import type { ProjectFlowEvent } from '#shared/project-flow-event'
 import { resolveProjectFlowEvent, type FlowLookup } from './project-flow-intake'
 import type { ProjectFlowHistoryCoverage } from './project-flow-history-reader'
 import type { ProjectFlowTimelineEntry } from './project-flow-history-timeline'

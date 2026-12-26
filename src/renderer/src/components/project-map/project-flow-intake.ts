@@ -1,9 +1,9 @@
-import { chatPaneKey } from '../../../../shared/agent-session/view/chat-pane-address'
+import { chatPaneKey } from '#shared/agent-session/view/chat-pane-address'
 import type {
   ProjectFlowEndpoint,
   ProjectFlowEvent,
   ProjectFlowKind
-} from '../../../../shared/project-flow-event'
+} from '#shared/project-flow-event'
 import type { FlowSignal, FlowSignalBus, FlowSignalTone } from './project-flow-signal'
 
 /** What this window already knows about the ends a host named. */

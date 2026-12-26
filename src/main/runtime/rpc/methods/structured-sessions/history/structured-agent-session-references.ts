@@ -1,6 +1,6 @@
 // `agentSession.references`: the conversations sent messages referenced, for the project map.
 
-import { ReferencesParams } from '../../../../../../shared/agent-session/agent-session-reference-link'
+import { ReferencesParams } from '#shared/agent-session/agent-session-reference-link'
 import { listConversationReferenceLinks } from '../../../../../ai-vault/conversation-reference-link-store'
 import { agentSessionReferenceView } from '../../../../../native-chat/agent-session-reference-links'
 import { defineMethod } from '../../../core'

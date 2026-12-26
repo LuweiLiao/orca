@@ -302,7 +302,7 @@ describe('structured mail: one turn per wake', () => {
       )
       const ids = bodies.map(
         (body) =>
-          db.insertMessage({
+          db.messages.insertMessage({
             from: 'orca_session_id:peer',
             to: MAILBOX,
             subject: 'Question',

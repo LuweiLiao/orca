@@ -23,7 +23,7 @@ import {
 import { sanitizeRecentTabIds } from './tab-selection-history'
 import { dedupeTabOrder } from '../../../../../shared/workspace-layout/tab-groups/tab-order'
 import { restoresSavedContentTab } from '../../../../../shared/workspace-layout/editor-tabs/saved-editor-tab-restore'
-import { removeGroupLayoutLeaves } from '../../../../../shared/workspace-layout/tab-groups/tab-group-layout-tree'
+import { removeGroupLayoutLeaves } from '#shared/workspace-layout/tab-groups/tab-group-layout-tree'
 
 export type RestoredTerminalTitleChange = { before: string; after: string }
 

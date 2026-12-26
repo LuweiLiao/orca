@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { assignmentCardsInSubmittedText } from '../../../../../shared/native-chat-orchestration-reference'
+import { assignmentCardsInSubmittedText } from '#shared/native-chat-orchestration-reference'
 import {
   hideNativeChatTextDelegation,
   showNativeChatTextDelegation,

@@ -1,8 +1,8 @@
 import type {
   AiVaultSearchHit,
   AiVaultSearchResponse
-} from '../../../../shared/ai-vault/search/ai-vault-search-types'
-import { toAiVaultProjectKey } from '../../../../shared/ai-vault/scanning/ai-vault-project-key'
+} from '#shared/ai-vault/search/ai-vault-search-types'
+import { toAiVaultProjectKey } from '#shared/ai-vault/scanning/ai-vault-project-key'
 import type { ProjectMapGraph } from './project-map-graph'
 
 export type ProjectMapMessageHit = {

@@ -8,7 +8,7 @@ import {
 import {
   LONG_CONTEXT_THRESHOLD_TOKENS,
   labelCodexModelForTier
-} from '../../shared/agent-usage/pricing/codex-model-pricing'
+} from '#shared/agent-usage/pricing/codex-model-pricing'
 import type { CodexUsageParsedEvent } from './types'
 
 type CodexUsageRawRecord = {

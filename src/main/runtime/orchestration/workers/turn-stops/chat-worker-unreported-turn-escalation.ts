@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { AgentSessionTurnCompletion } from '../../../../../shared/agent-session/view/agent-session-turn-completion-wire'
+import type { AgentSessionTurnCompletion } from '#shared/agent-session/view/agent-session-turn-completion-wire'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { escalateWorkerFailure } from '../reports/worker-failure-escalation'
 import { chatWorkerDispatches } from './chat-worker-error-escalation'

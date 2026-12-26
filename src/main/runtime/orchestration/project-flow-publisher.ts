@@ -1,4 +1,4 @@
-import type { ProjectFlowEndpoint, ProjectFlowEvent } from '../../../shared/project-flow-event'
+import type { ProjectFlowEndpoint, ProjectFlowEvent } from '#shared/project-flow-event'
 import type { OrchestrationDb } from './db/orchestration-db'
 import { projectFlowLogRowOf } from './db/project-flow/project-flow-log-store'
 import { currentRunCoordinatorOrcaSessionId } from './db/runs/run-coordinator-orca-session'
@@ -33,8 +33,10 @@ export function createProjectFlowPublisher(
   }
 }
 
-export type ProjectFlowSink = {
-  notifyProjectFlow: (event: ProjectFlowEvent) => void
+export type ProjectFlowSink = (
+  | { notifyProjectFlow: (event: ProjectFlowEvent) => void }
+  | { workspaceChanges: { notifyProjectFlow: (event: ProjectFlowEvent) => void } }
+) & {
   /** The flow log's database when one is open; a host with none records nothing. */
   getExistingOrchestrationDb?: () => OrchestrationDb | null
 }
@@ -76,8 +78,8 @@ function recordInFlowLog(
       return event
     }
     const dispatchId = dispatchIdOf(event.from, event.to)
-    const dispatch = dispatchId ? db.getDispatchContextById(dispatchId) : undefined
-    const run = dispatch?.run_id ? db.getRun(dispatch.run_id) : undefined
+    const dispatch = dispatchId ? db.dispatches.getDispatchContextById(dispatchId) : undefined
+    const run = dispatch?.run_id ? db.runs.getRun(dispatch.run_id) : undefined
     const named = withSessions(event, {
       worker:
         sessionIdFromStructuredWorkerIncarnation(dispatch?.process_incarnation) ??
@@ -110,7 +112,12 @@ export function publishProjectFlow(
   let publish = publishers.get(sink)
   if (!publish) {
     publish = createProjectFlowPublisher((deduped, ctx) => {
-      sink.notifyProjectFlow(recordInFlowLog(sink, deduped, ctx.runId))
+      const recorded = recordInFlowLog(sink, deduped, ctx.runId)
+      if ('notifyProjectFlow' in sink) {
+        sink.notifyProjectFlow(recorded)
+      } else {
+        sink.workspaceChanges.notifyProjectFlow(recorded)
+      }
     })
     publishers.set(sink, publish)
   }

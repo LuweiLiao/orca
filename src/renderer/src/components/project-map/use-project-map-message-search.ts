@@ -2,8 +2,8 @@ import { useMemo } from 'react'
 import { useAppStoreEntry } from '@/store/use-app-store-keys'
 
 import { useAiVaultPanelSearch } from '@/components/right-sidebar/ai-vault/search/use-ai-vault-search'
-import { ALL_EXECUTION_HOSTS_SCOPE } from '../../../../shared/execution-host/execution-host'
-import { AI_VAULT_AGENTS } from '../../../../shared/ai-vault/contracts/ai-vault-types'
+import { ALL_EXECUTION_HOSTS_SCOPE } from '#shared/execution-host/execution-host'
+import { AI_VAULT_AGENTS } from '#shared/ai-vault/contracts/ai-vault-types'
 import type { ProjectMapGraph } from './project-map-graph'
 import {
   projectMapMessageHits,

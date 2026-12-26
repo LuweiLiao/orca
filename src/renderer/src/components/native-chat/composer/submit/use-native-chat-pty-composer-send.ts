@@ -52,7 +52,7 @@ import {
   prepareNativeChatReviewNotesDelivery,
   resolvePtyChatWorktreeId
 } from '../../review-notes/native-chat-review-notes-delivery'
-import { withConversationReferenceInstructions } from '../../../../../../shared/conversation-reference'
+import { withConversationReferenceInstructions } from '#shared/conversation-reference'
 import { useNativeChatAnnotationComposer } from '../../annotations/native-chat-annotation-composer-context'
 import { promptOrchestrationCards } from '../../orchestration-cards/native-chat-prompt-orchestration-cards'
 import { withNativeChatTextDelegation } from '../../orchestration-cards/native-chat-text-delegation-store'

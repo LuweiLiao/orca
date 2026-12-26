@@ -4,7 +4,7 @@ import type {
   DashboardCardDotState,
   DashboardSnapshot,
   DashboardWorkspace
-} from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
 import { buildProjectMapGraph } from './project-map-graph'
 import { PROJECT_MAP_HISTORY_PANE_PREFIX } from './project-map-closed-chats'
 import { layoutProjectMap } from './project-map-layout'

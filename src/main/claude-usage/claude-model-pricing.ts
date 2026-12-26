@@ -15,7 +15,7 @@ import {
   resolveClaudeSessionModel,
   withoutFastLabel,
   type ClaudeTokenRates
-} from '../../shared/agent-usage/pricing/claude-model-pricing'
+} from '#shared/agent-usage/pricing/claude-model-pricing'
 
 export {
   labelClaudeModelForSpeed,

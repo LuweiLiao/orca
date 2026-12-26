@@ -4,11 +4,11 @@ import type {
   StructuredAgentSessionResumeSource,
   StructuredAgentSessionFirstMessage
 } from '../../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
-import { claudeLauncherFromOptions } from '../../../../../../shared/agent-launch/catalog/claude-cli-launch-agents'
+import { claudeLauncherFromOptions } from '#shared/agent-launch/catalog/claude-cli-launch-agents'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import type { StructuredAgentSessionCaller } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
 import type { StructuredAgentCliSourceEvidence } from '../../../../../native-chat/conversation-adoption/structured-agent-cli-source'
-import type { StructuredAgentId } from '../../../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
+import type { StructuredAgentId } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 
 /** New creates keep the immutable client intent in the ledger; legacy creates keep attach identity. */
 export function structuredAgentSessionCreateIntentFingerprint(params: {

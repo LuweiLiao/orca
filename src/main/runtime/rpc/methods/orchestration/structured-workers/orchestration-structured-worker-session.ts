@@ -4,18 +4,9 @@ import { closeStructuredAgentSessionChild } from '../../../../agent-session/life
  * Open dispatches retain agents through the idle sweep; settled workers rest and restart on mail. The preamble is a turn, never keystrokes. */
 
 import { randomUUID } from 'node:crypto'
-import { structuredLaunchProviderFor } from '../../../../../../shared/agent-launch/catalog/claude-cli-launch-agents'
+import { structuredLaunchProviderFor } from '#shared/agent-launch/catalog/claude-cli-launch-agents'
 import { isDefinitiveAgentSessionCreateRefusal } from '../../../../../../shared/agent-session/failures/agent-session-definitive-refusal'
 import type { AgentMessageSource } from '../../../../../../shared/agent-session/journal/agent-session-message-source'
-import { readAgentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
-import {
-  agentSessionFailureDetailText,
-  quotedProviderDetail
-} from '../../../../../../shared/agent-session/failures/agent-session-failure-quoted-detail'
-import type {
-  AgentJournalMessageItem,
-  AgentJournalSubmission
-} from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { preambleDispatchState } from './structured-worker-preamble-state'
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'

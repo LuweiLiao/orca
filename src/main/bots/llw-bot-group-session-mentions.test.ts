@@ -1,22 +1,22 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import type { AgentJournalMessageItem } from '../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
-import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
-import type { Bot } from '../../shared/bot-types'
-import { makeTestBot } from '../../shared/bots/bot.test-fixture'
-import type { BotGroup } from '../../shared/bots/bot-group'
-import { botMentionToken } from '../../shared/bots/turns/bot-mention-context'
-import { botGroupMentionToken } from '../../shared/bots/llw-bot-group-mention-context'
-import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
+} from '#shared/agent-session/identity/orca-session-address'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
+import type { Bot } from '#shared/bot-types'
+import { makeTestBot } from '#shared/bots/core/bot.test-fixture'
+import type { BotGroup } from '#shared/bots/groups/bot-group'
+import { botMentionToken } from '#shared/bots/turns/bot-mention-context'
+import { botGroupMentionToken } from '#shared/bots/llw-bot-group-mention-context'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import { runtimeBotGroups } from './bot-group-runtime'
-import { createBotSessionMentions } from './bot-session-mentions'
+import { runtimeBotGroups } from './groups/bot-group-runtime'
+import { createBotSessionMentions } from './turns/bot-session-mentions'
 import { LlwBotGroupPolicyStore } from './llw-bot-group-policy-store'
 import { createLlwBotGroupSessionMentions } from './llw-bot-group-session-mentions'
 
@@ -120,13 +120,13 @@ function createMentionFixture() {
     }
   }
 
-  const run = db.createRun({
+  const run = db.runs.createRun({
     objective: 'mention-test',
     coordinatorHandle: 'orca_session_id:ws_local_wt',
     coordinatorPaneKey: null
   })
-  const task = db.createTask({ runId: run.id, spec: 'worker' })
-  db.createDispatchContext({
+  const task = db.tasks.createTask({ runId: run.id, spec: 'worker' })
+  db.dispatches.createDispatchContext({
     taskId: task.id,
     assigneeHandle: 'orca_session_id:worker_chat_1',
     creator: { kind: 'session', orcaSessionId: toSessionId('ws_local_wt') },

@@ -13,8 +13,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
-import type { AgentSessionChatSelection } from '../../../../../shared/agent-session/options/protocol/agent-session-chat-capabilities'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import type { AgentSessionChatSelection } from '#shared/agent-session/options/protocol/agent-session-chat-capabilities'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import type { NativeChatRailItem } from '../viewport/rail/native-chat-message-rail-items'
 import {
   NativeChatCapabilitySection,

@@ -1,8 +1,8 @@
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { JSONContent } from '@tiptap/react'
-import type { DiffCommentDeliverySnapshot } from '../../../../../shared/file-review/diff-comment-mutation'
-import type { DiffComment } from '../../../../../shared/file-review/diff-comment-types'
-import { reviewNotesBlockEntries } from '../../../../../shared/file-review/review-notes-block'
+import type { DiffCommentDeliverySnapshot } from '#shared/file-review/diff-comment-mutation'
+import type { DiffComment } from '#shared/file-review/diff-comment-types'
+import { reviewNotesBlockEntries } from '#shared/file-review/review-notes-block'
 import {
   diffCommentOwnerKey,
   type DiffCommentOwner
@@ -10,7 +10,7 @@ import {
 import {
   promptLeafString,
   promptTextContent
-} from '../composer/editor/native-chat-prompt-document-text'
+} from '@/store/native-chat/drafts/native-chat-prompt-document-text'
 import { REVIEW_NOTES_NODE } from '../composer/editor/native-chat-prompt-review-notes'
 
 /** Tracks a single review note's owning workspace and revision while it waits in a chat draft. */

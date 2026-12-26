@@ -4,13 +4,13 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useBotsEnabled } from '@/lib/bot-catalog'
 import { useBotGroups } from '@/lib/bot-group-list'
 import { readBotGroupsOnHost, subscribeToBotGroupChanges } from '@/lib/bot-group-catalog-snapshot'
-import type { Bot } from '../../../../shared/bot-types'
-import { botGroupMentionToken } from '../../../../shared/bots/llw-bot-group-mention-context'
+import type { Bot } from '#shared/bot-types'
+import { botGroupMentionToken } from '#shared/bots/llw-bot-group-mention-context'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+} from '#shared/execution-host/execution-host'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import type { NativeChatRoomMention } from '../native-chat/composer/native-chat-composer-types'
 
 export const LLW_BOT_GROUP_MENTION_KEY_PREFIX = 'llw-bot-group:'

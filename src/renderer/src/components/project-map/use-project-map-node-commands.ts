@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
-import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
 import { forgetProjectMapClosedChat } from '@/lib/project-map-closed-by-map'
 import { hideProjectMapKeys, showProjectMapKeys } from '@/lib/project-map-hidden'
 import type { ProjectMapAgent, ProjectMapGraph } from './project-map-graph'

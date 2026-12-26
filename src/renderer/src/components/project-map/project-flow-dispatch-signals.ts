@@ -1,4 +1,4 @@
-import type { AgentStatusOrchestrationContext } from '../../../../shared/agent-status/contracts/agent-status-types'
+import type { AgentStatusOrchestrationContext } from '#shared/agent-status/contracts/agent-status-types'
 import type { FlowSignal } from './project-flow-signal'
 
 type DispatchContext = Pick<

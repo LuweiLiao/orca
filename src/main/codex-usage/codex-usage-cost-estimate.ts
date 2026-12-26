@@ -5,7 +5,7 @@ import {
   normalizeModelForPricing,
   withoutFastLabel,
   type CodexTokenRates
-} from '../../shared/agent-usage/pricing/codex-model-pricing'
+} from '#shared/agent-usage/pricing/codex-model-pricing'
 
 /** Long-context counts are subsets of the corresponding token totals. */
 type CodexBillableTokens = {

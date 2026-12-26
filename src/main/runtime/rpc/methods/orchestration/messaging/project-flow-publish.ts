@@ -22,7 +22,7 @@ export function publishMessageFlow(args: {
       ? reportFlowEvent(reconciled)
       : messageFlowEvent(message, sender, {
           runCoordinator: (runId) => {
-            const run = db.getRun(runId)
+            const run = db.runs.getRun(runId)
             return run ? runCoordinatorKey(run) : null
           },
           paneKeyOfHandle: (handle) => runtime.getTerminalPaneKey(handle)

@@ -1,7 +1,7 @@
 // Chats the person closed from the project map. A closed chat with no fork or reference has
 // nothing left to draw it, so this desktop remembers it as a grey node to reopen. Never sent.
 
-import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { createLocalBoundedListStore } from './local-bounded-list-store'
 
 const MAX_CLOSED = 50

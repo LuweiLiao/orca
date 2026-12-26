@@ -2,7 +2,7 @@ import type { DirectoryAccountAgentDefinition } from '../../../native-chat/agent
 import { CODEX_STRUCTURED_HANDLE_NAMESPACE } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { isCodexTurnOptionKey } from '../turns/codex-turn-option-keys'
 import { managedAgentCli } from '../../../managed-agent-cli/managed-agent-cli-registry'
-import { CHAT_CAPABILITIES_OPTION } from '../../../../shared/agent-session/options/protocol/agent-session-chat-capabilities'
+import { CHAT_CAPABILITIES_OPTION } from '#shared/agent-session/options/protocol/agent-session-chat-capabilities'
 
 export const CODEX_STRUCTURED_AGENT: DirectoryAccountAgentDefinition = {
   agent: 'codex',

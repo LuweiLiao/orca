@@ -1,24 +1,24 @@
 import { randomUUID } from 'node:crypto'
 import type { z } from 'zod'
-import type { AgentJournalPlainStatusItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '../../../../shared/agent-session/journal/agent-session-turn-notice'
-import { piModelOptionIdRefusal } from '../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-pi'
-import { parseBotAvatar, randomMascotAvatar } from '../../../../shared/bot-avatar'
-import { BOT_AGENTS, isBotAgent, type BotAgent } from '../../../../shared/bot-types'
-import { botFirstKickoff } from '../../../../shared/bots/create/bot-import'
-import { botMadeForWorkspacesKickoff } from '../../../../shared/bots/workspaces/bot-made-for-workspaces'
+import type { AgentJournalPlainStatusItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '#shared/agent-session/journal/agent-session-turn-notice'
+import { piModelOptionIdRefusal } from '#shared/agent-session/options/catalog-providers/agent-session-option-catalog-pi'
+import { parseBotAvatar, randomMascotAvatar } from '#shared/bot-avatar'
+import { BOT_AGENTS, isBotAgent, type BotAgent } from '#shared/bot-types'
+import { botFirstKickoff } from '#shared/bots/create/bot-import'
+import { botMadeForWorkspacesKickoff } from '#shared/bots/workspaces/bot-made-for-workspaces'
 import {
   botCreateOfferRunText,
   proposalCreateParams,
   type BotOfferDestination
-} from '../../../../shared/bots/create/bot-proposal'
+} from '#shared/bots/create/bot-proposal'
 import {
   LLW_WORKSPACE_BOT_CREATE_OFFER_FRAME_KIND,
   LlwWorkspaceBotCreateOfferSchema,
   llwWorkspaceBotCreateOfferText,
   type LlwWorkspaceBotCreateOffer
-} from '../../../../shared/bots/llw-chat-offers'
-import type { BotCreateOfferRequest } from '../../../../shared/rpc-contract/bots-params'
+} from '#shared/bots/llw-chat-offers'
+import type { BotCreateOfferRequest } from '#shared/rpc-contract/bots-params'
 import {
   LlwChatOfferAcceptBotParams,
   LlwChatOfferDismissParams,
@@ -26,9 +26,9 @@ import {
   type LlwChatOfferAcceptBotResult,
   type LlwChatOfferDismissResult,
   type LlwChatOfferGetStatesResult
-} from '../../../../shared/rpc-contract/llw-chat-offer-params'
-import { runtimeBotChats } from '../../../bots/bot-chat-session'
-import { createBotFromTemplate } from '../../../bots/bot-template-create'
+} from '#shared/rpc-contract/llw-chat-offer-params'
+import { runtimeBotChats } from '../../../bots/chats/bot-chat-session'
+import { createBotFromTemplate } from '../../../bots/create/bot-template-create'
 import {
   LlwChatOfferStore,
   runLlwOfferSerialized,

@@ -1,10 +1,10 @@
-import type { BotGroup } from '../../shared/bots/bot-group'
+import type { BotGroup } from '#shared/bots/groups/bot-group'
 import type {
   LlwBotGroupWorkspacePolicy,
   LlwBotGroupWorkspaceReadResult,
   LlwBotGroupWorkspaceSendResult
-} from '../../shared/rpc-contract/llw-bot-group-params'
-import type { LlwBotGroupCreateOfferResult } from '../../shared/rpc-contract/llw-chat-offer-params'
+} from '#shared/rpc-contract/llw-bot-group-params'
+import type { LlwBotGroupCreateOfferResult } from '#shared/rpc-contract/llw-chat-offer-params'
 import { readTextOrFileFlag } from '../arguments/command-body-input'
 import {
   getOptionalPositiveIntegerFlag,

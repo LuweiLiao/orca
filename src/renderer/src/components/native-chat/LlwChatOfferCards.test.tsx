@@ -1,17 +1,17 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Bot } from '../../../../shared/bot-types'
-import { makeTestBot } from '../../../../shared/bots/bot.test-fixture'
-import type { BotGroup } from '../../../../shared/bots/bot-group'
+import type { Bot } from '#shared/bot-types'
+import { makeTestBot } from '#shared/bots/core/bot.test-fixture'
+import type { BotGroup } from '#shared/bots/groups/bot-group'
 import {
   LLW_BOT_GROUP_CREATE_OFFER_FRAME_KIND,
   LLW_WORKSPACE_BOT_CREATE_OFFER_FRAME_KIND,
   type LlwBotGroupCreateOffer,
   type LlwChatOfferState,
   type LlwWorkspaceBotCreateOffer
-} from '../../../../shared/bots/llw-chat-offers'
-import type { NativeChatTextBlock } from '../../../../shared/native-chat/native-chat-types'
+} from '#shared/bots/llw-chat-offers'
+import type { NativeChatTextBlock } from '#shared/native-chat/native-chat-types'
 import { clearLlwOfferStateCacheForTests, llwNativeChatBotCard } from './llw-bot-cards'
 import { LlwBotGroupCreateOfferCard } from './LlwBotGroupCreateOfferCard'
 import { LlwWorkspaceBotCreateOfferCard } from './LlwWorkspaceBotCreateOfferCard'
