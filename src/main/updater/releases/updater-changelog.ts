@@ -1,9 +1,6 @@
 import { mainSessionFetch } from '../../network/main-session-fetch'
 import type { ChangelogData } from '#shared/updater/update-status-types'
-import {
-  MAIN_RELEASE_REPO,
-  getReleaseNotesUrlForVersion
-} from '#shared/updater/release-channel'
+import { MAIN_RELEASE_REPO, getReleaseNotesUrlForVersion } from '#shared/updater/release-channel'
 
 // LLW releases have no onorca.dev changelog; the update card shows the GitHub release notes.
 export async function fetchChangelog(

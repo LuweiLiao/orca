@@ -1,4 +1,4 @@
-import type { ConversationReferenceCreate } from '../../../../shared/conversation-reference'
+import type { ConversationReferenceCreate } from '#shared/conversation-reference'
 import type { ProjectMapAgent } from './project-map-graph'
 import { projectMapAgentTitle } from './project-map-labels'
 

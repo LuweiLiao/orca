@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { useDetectedAgents } from '@/lib/agent-session/launch/inventory/useDetectedAgents'
-import { listedAgentIds } from '../../../../../shared/agent-launch/picker/agent-launch-picker-listing'
-import { parseAgentDelegationTextRequest } from '../../../../../shared/agent-delegation-text-request'
-import { agentDelegationProviderNames } from '../../../../../shared/agent-delegation-text-vocabulary'
+import { listedAgentIds } from '#shared/agent-launch/picker/agent-launch-picker-listing'
+import { parseAgentDelegationTextRequest } from '#shared/agent-delegation-text-request'
+import { agentDelegationProviderNames } from '#shared/agent-delegation-text-vocabulary'
 import {
   agentDelegationCatalogAgents,
   agentDelegationTextSignature,
@@ -12,7 +12,7 @@ import {
   type AgentDelegationCatalogModel,
   type AgentDelegationCatalogs,
   type AgentDelegationTextResolution
-} from '../../../../../shared/agent-delegation-text-resolution'
+} from '#shared/agent-delegation-text-resolution'
 import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 import { pickerHost } from './NativeChatOrchestrationPicker'
 import {

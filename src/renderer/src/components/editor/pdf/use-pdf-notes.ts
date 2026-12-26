@@ -6,10 +6,7 @@ import { translate } from '@/i18n/i18n'
 import { isPdfComment } from '@/lib/source-control/review/comments/diff-comment-compat'
 import { useDiffCommentView } from '../../diff-comments/use-diff-comment-owner'
 import { addNoteToLastFocusedChat } from '../../native-chat/selection-quotes/last-focused-chat-note-delivery'
-import type {
-  DiffComment,
-  PdfNoteTexSource
-} from '../../../../../shared/file-review/diff-comment-types'
+import type { DiffComment, PdfNoteTexSource } from '#shared/file-review/diff-comment-types'
 import type { SynctexRect } from './pdf-synctex-parser'
 
 export type PdfNote = DiffComment & { source: 'pdf'; pdfRegion: SynctexRect }

@@ -1,4 +1,4 @@
-import type { DashboardBucket } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+import type { DashboardBucket } from '#shared/agent-status/presentation/dashboard-snapshot'
 import type { GrowthTree, GrowthTreeBar, GrowthTreeLineKind } from './growth-tree-types'
 
 export type GrowthTimeWindow = 'all' | 'today' | '7d' | '30d'

@@ -2,7 +2,7 @@ import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
 import {
   reviewNotesBlockEntries,
   type ReviewNotesBlock
-} from '../../../../../shared/file-review/review-notes-block'
+} from '#shared/file-review/review-notes-block'
 import { NativeChatReviewNotesPill } from './NativeChatReviewNotesPill'
 import { normalizeReviewNoteRefs } from './review-notes-document'
 

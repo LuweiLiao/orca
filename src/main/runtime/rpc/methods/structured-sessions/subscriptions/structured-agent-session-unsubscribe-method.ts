@@ -1,5 +1,5 @@
-import { SHARE_BY_SESSION } from '../../../../../../shared/bots/sharing/bot-share-rpc-methods'
-import { UnsubscribeParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
+import { SHARE_BY_SESSION } from '#shared/bots/sharing/bot-share-rpc-methods'
+import { UnsubscribeParams } from '#shared/rpc-contract/structured-agent-session/structured-agent-session-params'
 import { MEMBER_SCOPED } from '../../../callers/rpc-method-callers'
 import { defineMethod } from '../../../core'
 import { requireStructuredCleanupHost } from '../creation/structured-agent-session-gate'

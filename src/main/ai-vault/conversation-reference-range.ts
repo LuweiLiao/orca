@@ -1,5 +1,5 @@
-import type { AgentJournalSnapshot } from '../../shared/agent-session/journal/agent-session-journal-types'
-import type { ConversationReferenceRange } from '../../shared/conversation-reference'
+import type { AgentJournalSnapshot } from '#shared/agent-session/journal/agent-session-journal-types'
+import type { ConversationReferenceRange } from '#shared/conversation-reference'
 import type { ConversationReferenceCut } from './conversation-reference-store'
 
 /** A reference's cut narrowed to whole turns: it starts at one user message and stops at the end

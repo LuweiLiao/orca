@@ -9,7 +9,7 @@ import { PdfNotesToolbar } from './PdfNotesToolbar'
 import { usePdfNotes } from './use-pdf-notes'
 import { SelectionAddToChatPopover } from '../../native-chat/selection-quotes/SelectionAddToChatPopover'
 import { openAddToChatMenuAt } from '../../native-chat/selection-quotes/add-to-chat-point-menu'
-import { formatNativeChatQuote } from '../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
+import { formatNativeChatQuote } from '#shared/native-chat/input/quotes/native-chat-quote-selection'
 import { readPdfTextSelection, type PdfTextSelection } from './pdf-text-selection'
 
 /**

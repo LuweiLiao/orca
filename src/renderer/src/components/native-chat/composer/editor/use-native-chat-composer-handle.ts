@@ -9,7 +9,7 @@ import { useNativeChatPastedTextFile } from '../../paste/use-native-chat-pasted-
 import type { NativeChatComposerInput } from './native-chat-composer-input'
 import { glowNativeChatComposer } from '../../native-chat-composer-glow'
 import { stripNativeChatAddedText } from '../controls/native-chat-hidden-characters'
-import { readNativeChatDraftCache } from '../../drafts/native-chat-draft-views'
+import { readNativeChatDraftCache } from '@/store/native-chat/drafts/native-chat-draft-views'
 import { requestNativeChatComposerSend } from '../../orchestration-cards/native-chat-composer-send-request'
 
 type UseNativeChatComposerHandleArgs = Parameters<typeof useNativeChatTypedInsertion>[0] &

@@ -8,7 +8,7 @@ import {
   NativeChatOrchestrationProposalActions,
   NativeChatOrchestrationProposalProvider
 } from './NativeChatOrchestrationProposal'
-import { splitOrchestrationReferences } from '../../../../../shared/native-chat-orchestration-reference'
+import { splitOrchestrationReferences } from '#shared/native-chat-orchestration-reference'
 
 afterEach(cleanup)
 

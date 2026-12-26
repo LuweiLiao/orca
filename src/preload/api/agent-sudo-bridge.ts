@@ -1,5 +1,5 @@
 import { ipcRenderer } from 'electron'
-import type { AgentSudoMode, AgentSudoStatus } from '../../shared/agent-sudo-types'
+import type { AgentSudoMode, AgentSudoStatus } from '#shared/agent-sudo-types'
 
 export type AgentSudoApi = {
   getStatus: () => Promise<AgentSudoStatus>

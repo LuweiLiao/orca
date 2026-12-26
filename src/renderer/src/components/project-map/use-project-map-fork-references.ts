@@ -6,10 +6,10 @@ import {
   conversationReferenceToken,
   withConversationReferenceInstructions,
   type ConversationReference
-} from '../../../../shared/conversation-reference'
-import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { errorMessage } from '../../../../shared/errors/error-message'
+} from '#shared/conversation-reference'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import { errorMessage } from '#shared/errors/error-message'
 import { carriesConversationReference } from './project-map-reference-drop'
 
 /**

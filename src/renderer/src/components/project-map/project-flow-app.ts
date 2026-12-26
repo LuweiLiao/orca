@@ -1,5 +1,5 @@
-import { parseProjectFlowEvent } from '../../../../shared/project-flow-event'
-import type { RuntimeClientEvent } from '../../../../shared/remote-runtime/session-graph/runtime-client-events'
+import { parseProjectFlowEvent } from '#shared/project-flow-event'
+import type { RuntimeClientEvent } from '#shared/remote-runtime/session-graph/runtime-client-events'
 import { useAppStore } from '@/store'
 import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { createProjectFlowIntake, type FlowLookup } from './project-flow-intake'

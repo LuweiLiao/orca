@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import type { LanguageServerId } from '../../../../shared/language-server-types'
+import type { LanguageServerId } from '#shared/language-server-types'
 import { startLanguageServerClient, type LanguageServerClient } from './language-server-client'
 import type { LanguageServerConnection } from './language-server-connection'
 

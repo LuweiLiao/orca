@@ -1,5 +1,5 @@
-import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { DashboardCard } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
+import type { DashboardCard } from '#shared/agent-status/presentation/dashboard-snapshot'
 import { findRenamableUnifiedTab } from '@/store/terminals/tabs/presentation/renamable-unified-tab'
 import type { ProjectMapAgent, ProjectMapEdge } from './project-map-graph'
 import { projectMapConversationReference } from './project-map-reference'

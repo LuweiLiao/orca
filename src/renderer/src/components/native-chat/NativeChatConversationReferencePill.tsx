@@ -1,6 +1,6 @@
 import { NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
 import { NativeChatConversationReference } from './NativeChatConversationReference'
-import { conversationReferenceToken } from '../../../../shared/conversation-reference'
+import { conversationReferenceToken } from '#shared/conversation-reference'
 
 export function NativeChatConversationReferencePill({
   node,

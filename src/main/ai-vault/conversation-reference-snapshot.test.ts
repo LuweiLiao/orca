@@ -5,12 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   AgentJournalRenderItem,
   AgentJournalSnapshot
-} from '../../shared/agent-session/journal/agent-session-journal-types'
-import { setAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import { setAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import {
   conversationReferenceRangeStart,
   conversationReferenceSnapshotCount
-} from '../../shared/conversation-reference'
+} from '#shared/conversation-reference'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   createLocalConversationReference,

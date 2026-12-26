@@ -11,8 +11,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
-import { assignmentCardsInSubmittedText } from '../../../../../shared/native-chat-orchestration-reference'
-import type { NativeChatComposerHandle } from '../composer/native-chat-composer-types'
+import { assignmentCardsInSubmittedText } from '#shared/native-chat-orchestration-reference'
+import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 import {
   nativeChatOrchestrationAssignment,
   nativeChatOrchestrationAttributes,

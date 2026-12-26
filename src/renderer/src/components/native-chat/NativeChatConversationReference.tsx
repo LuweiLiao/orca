@@ -16,8 +16,8 @@ import {
   conversationReferenceSnapshotCount,
   type ConversationReference,
   type ConversationReferenceMessage
-} from '../../../../shared/conversation-reference'
-import { errorMessage } from '../../../../shared/errors/error-message'
+} from '#shared/conversation-reference'
+import { errorMessage } from '#shared/errors/error-message'
 
 export function NativeChatConversationReference({
   uri,
