@@ -1,6 +1,6 @@
 import { dirname, joinPath } from '@/lib/path'
-import { relativePathInsideRoot } from '../../../../../shared/file-access/cross-platform-path'
-import type { LanguageServerId } from '../../../../../shared/language-server-types'
+import { relativePathInsideRoot } from '#shared/file-access/cross-platform-path'
+import type { LanguageServerId } from '#shared/language-server-types'
 
 /** Files that mark a project root a server must start in, for servers that do not search. */
 const PROJECT_MARKERS: Partial<Record<LanguageServerId, readonly string[]>> = {

@@ -1,7 +1,7 @@
 import {
   nativeChatSelectionText,
   shadowTreeSelection
-} from '../../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
+} from '#shared/native-chat/input/quotes/native-chat-quote-selection'
 import { findEditablePrimarySelectionPasteTarget } from '@/lib/clipboard/primary-selection/primary-selection-paste'
 import { isMacPlatform } from '@/lib/keyboard/native-chat-shortcut'
 

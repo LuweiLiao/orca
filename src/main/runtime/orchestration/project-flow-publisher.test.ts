@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { testOrcaSessionId } from '../../../shared/agent-session/identity/orca-session-address-test-fixture'
+import { testOrcaSessionId } from '#shared/agent-session/identity/orca-session-address-test-fixture'
 import {
   mintStructuredWorkerHandle,
   mintStructuredWorkerPaneKey,
@@ -66,14 +66,14 @@ describe('publishProjectFlow', () => {
     const db = memoryDb()
     const coordinator = testOrcaSessionId('5c7e9b1d-3f6a-4c8e-9d1f-4a6c8e0b2d36')
     const worker = testOrcaSessionId('6d8f0c2e-4a7b-4d9f-8e2a-5b7d9f1c3e47')
-    const run = db.createRun({
+    const run = db.runs.createRun({
       objective: 'flow',
       coordinatorHandle: null,
       coordinatorPaneKey: null,
       coordinatorOrcaSessionId: coordinator
     })
-    const task = db.createTask({ runId: run.id, spec: 'work' })
-    const dispatch = db.createDispatchContext({
+    const task = db.tasks.createTask({ runId: run.id, spec: 'work' })
+    const dispatch = db.dispatches.createDispatchContext({
       taskId: task.id,
       assigneeHandle: mintStructuredWorkerHandle(),
       assigneePaneKey: mintStructuredWorkerPaneKey(worker),

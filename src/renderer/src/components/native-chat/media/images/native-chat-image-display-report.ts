@@ -1,5 +1,5 @@
-import type { NativeChatImageRefBlock } from '../../../../../../shared/native-chat/native-chat-types'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { NativeChatImageRefBlock } from '#shared/native-chat/native-chat-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 
 export function reportNativeChatImageDisplay(

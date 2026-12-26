@@ -1,19 +1,20 @@
-import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
+import { isOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
+import { isBotGroupMemberSession } from '#shared/bots/groups/bot-group'
 import {
   botGroupMentionContextLines,
   formatBotGroupReplyMode,
   uniqueBotGroupMentions,
   type BotGroupMentionContextEntry
-} from '../../shared/bots/llw-bot-group-mention-context'
-import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
+} from '#shared/bots/llw-bot-group-mention-context'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { resolveOrcaSessionParty } from '../runtime/orchestration/addressing/orchestration-party'
 import { structuredWorkerHostScope } from '../runtime/orchestration/terminal-authority/structured-sessions/structured-worker-identity'
 import { creatorSession } from '../runtime/rpc/methods/orchestration/messaging/bot-recipient'
-import { isBotSessionThreadLinked } from './bot-chat-replacement'
-import { runtimeBotGroups } from './bot-group-runtime'
-import { botOfSession } from './bot-session-tabs'
+import { isBotSessionThreadLinked } from './chats/bot-chat-replacement'
+import { runtimeBotGroups } from './groups/bot-group-runtime'
+import { botOfSession } from './chats/bot-session-tabs'
 import { LlwBotGroupPolicyStore } from './llw-bot-group-policy-store'
 
 function eligibleLocalWorkspaceId(runtime: OrcaRuntimeService, sessionId: string): string | null {
@@ -38,11 +39,15 @@ function eligibleLocalWorkspaceId(runtime: OrcaRuntimeService, sessionId: string
   if (isBotSessionThreadLinked(runtime, sessionId) || runtime.lookAround.botOfLook(sessionId)) {
     return null
   }
+  if (!isOrcaSessionId(sessionId)) {
+    return null
+  }
   const db = runtime.getOrchestrationDb()
   const party = resolveOrcaSessionParty(sessionId, db)
   if (
     creatorSession(db, party).dispatchId !== null ||
-    db.getActiveDispatchForIdentity(party.address, party.paneKey ?? undefined) !== undefined
+    db.dispatchLookup.getActiveDispatchForIdentity(party.address, party.paneKey ?? undefined) !==
+      undefined
   ) {
     return null
   }

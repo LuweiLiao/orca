@@ -3,15 +3,12 @@ import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { botHostTarget } from '@/lib/bot-hosts'
 import { onBotsChanged } from '@/lib/bots-changed-window-event'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import {
-  readLlwChatOfferFrame,
-  type LlwChatOfferState
-} from '../../../../shared/bots/llw-chat-offers'
+import { readLlwChatOfferFrame, type LlwChatOfferState } from '#shared/bots/llw-chat-offers'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import type { NativeChatTextBlock } from '../../../../shared/native-chat/native-chat-types'
+} from '#shared/execution-host/execution-host'
+import type { NativeChatTextBlock } from '#shared/native-chat/native-chat-types'
 
 const LLW_OFFER_STATE_EVENT = 'orca:llw-chat-offer-state'
 const cachedOfferStates = new Map<string, LlwChatOfferState>()

@@ -1,17 +1,17 @@
 import { stat } from 'node:fs/promises'
 import { isAbsolute, resolve } from 'node:path'
-import { agentJournalItemKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
-import type { AgentImageDisplayReceipt } from '../../../../shared/agent-session/image-display/agent-image-display'
-import type { NativeChatImageRefBlock } from '../../../../shared/native-chat/native-chat-types'
-import { nativeChatImageFileReference } from '../../../../shared/native-chat/tools/native-chat-output-images'
-import { isNativeLocalLocation } from '../../../../shared/execution-host/execution-host'
+import { agentJournalItemKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
+import type { AgentImageDisplayReceipt } from '#shared/agent-session/image-display/agent-image-display'
+import type { NativeChatImageRefBlock } from '#shared/native-chat/native-chat-types'
+import { nativeChatImageFileReference } from '#shared/native-chat/tools/native-chat-output-images'
+import { isNativeLocalLocation } from '#shared/execution-host/execution-host'
 import type {
   StructuredAgentSessionHostDeps,
   StructuredAgentSessionHostSession
 } from '../host/structured-agent-session-host-types'
 import type { AgentSessionJournal } from '../../agent-session-journal/store/journal-store'
 import type { StructuredAgentSessionHost } from '../host/structured-agent-session-host'
-import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import { AGENT_JOURNAL_THREAD_SCOPE } from '#shared/agent-session/journal/agent-session-journal-types'
 
 const identity = (id: string) => ({
   provider: 'orca' as const,

@@ -14,7 +14,7 @@ import type { ClaudeStructuredSessionEvent } from '../lifecycle/claude-structure
 import type { StructuredAgentSessionAdapter } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import { decodeStructuredAgentSessionOptionValue } from '../../../../shared/agent-session/options/selection/structured-agent-session-option-codec'
 export { claudeChatSelectionRestart } from './claude-chat-capabilities'
-import { CHAT_CAPABILITIES_OPTION } from '../../../../shared/agent-session/options/protocol/agent-session-chat-capabilities'
+import { CHAT_CAPABILITIES_OPTION } from '#shared/agent-session/options/protocol/agent-session-chat-capabilities'
 
 import { beginClaudeOptionMutation } from '../turns/claude-structured-execution-observations'
 import {

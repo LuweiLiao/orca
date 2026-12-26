@@ -2,16 +2,16 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
-import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
-import type { Bot } from '../../shared/bot-types'
-import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
+} from '#shared/agent-session/identity/orca-session-address'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
+import type { Bot } from '#shared/bot-types'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { setStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import type { OrchestrationSessionCaller } from '../runtime/orchestration/addressing/orchestration-caller-identity'
-import { runtimeBotGroups } from './bot-group-runtime'
+import { runtimeBotGroups } from './groups/bot-group-runtime'
 import { OWNER_RPC_CALLER_SCOPE } from '../runtime/rpc/callers/rpc-caller-scope'
 import {
   assertHumanOwnerPolicyCaller,
@@ -96,13 +96,13 @@ function insertDispatch(
     creatorOrcaSessionId?: string
   }
 ): string {
-  const run = db.createRun({
+  const run = db.runs.createRun({
     objective: 'guard-test',
     coordinatorHandle: 'coord',
     coordinatorPaneKey: null
   })
-  const task = db.createTask({ runId: run.id, spec: args.assigneeHandle })
-  const dispatch = db.createDispatchContext({
+  const task = db.tasks.createTask({ runId: run.id, spec: args.assigneeHandle })
+  const dispatch = db.dispatches.createDispatchContext({
     taskId: task.id,
     assigneeHandle: args.assigneeHandle,
     creator: args.creatorOrcaSessionId

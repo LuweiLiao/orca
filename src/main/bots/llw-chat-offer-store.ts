@@ -2,8 +2,8 @@ import type {
   LlwChatOfferKind,
   LlwChatOfferState,
   LlwChatOfferStatus
-} from '../../shared/bots/llw-chat-offers'
-import { runKeyedSerializedOperation } from '../../shared/concurrency/keyed-serialized-operations'
+} from '#shared/bots/llw-chat-offers'
+import { runKeyedSerializedOperation } from '#shared/concurrency/keyed-serialized-operations'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 
 type LlwChatOfferRow = {

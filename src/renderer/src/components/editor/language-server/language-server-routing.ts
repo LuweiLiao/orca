@@ -4,8 +4,8 @@ import { getConnectionIdForFileFromState } from '@/lib/workspace/ownership/conne
 import { getRuntimeTargetForFileOwner } from '@/lib/files/access/file-owner-runtime-target'
 import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import { selectKnownWorktreeById } from '@/store/workspaces/selection/known-worktree-selection'
-import type { LanguageServerId } from '../../../../../shared/language-server-types'
-import { relativePathInsideRoot } from '../../../../../shared/file-access/cross-platform-path'
+import type { LanguageServerId } from '#shared/language-server-types'
+import { relativePathInsideRoot } from '#shared/file-access/cross-platform-path'
 
 export const LANGUAGE_SERVER_ROUTE_OWNER_KEYS = [
   ...workspaceOwnerKeys,

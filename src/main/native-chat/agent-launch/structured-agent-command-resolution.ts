@@ -2,7 +2,7 @@ import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-sign
 import { isAbsolute, posix, win32 } from 'node:path'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
-import type { ClaudeLauncherAgent } from '../../../shared/agent-launch/catalog/claude-cli-launch-agents'
+import type { ClaudeLauncherAgent } from '#shared/agent-launch/catalog/claude-cli-launch-agents'
 import {
   expandHomeArgs,
   isSpawnableCommand,

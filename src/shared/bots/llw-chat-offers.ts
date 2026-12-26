@@ -2,7 +2,7 @@ import * as z from 'zod'
 import type { AgentJournalPlainStatusItem } from '../agent-session/journal/agent-session-journal-types'
 import type { NativeChatTextBlock } from '../native-chat/native-chat-types'
 import { BOT_AGENTS, BotNameSchema } from '../bot-types'
-import { BotGroupReplyMode } from './bot-group-schema'
+import { BotGroupReplyMode } from './groups/bot-group-schema'
 import { BotProposalSchema, botCreateOfferRunText } from './create/bot-proposal'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 

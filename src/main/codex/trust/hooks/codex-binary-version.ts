@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { runProcess } from '@orca/process-host'
-import { removeTree } from '../../../../shared/file-write/windows-transient-lock-removal'
-import { withCliRuntimeOnPathAsync } from '../../../../shared/shell/command-resolution/node-cli-command-async-resolution'
+import { removeTree } from '#shared/file-write/windows-transient-lock-removal'
+import { withCliRuntimeOnPathAsync } from '#shared/shell/command-resolution/node-cli-command-async-resolution'
 
 // Allow macOS first-run assessment, measured at 10–12s, off the launch path.
 const VERSION_TIMEOUT_MS = 30_000

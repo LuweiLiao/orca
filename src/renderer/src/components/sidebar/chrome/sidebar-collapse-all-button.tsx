@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
-import { LINEAGE_GROUP_PREFIX } from '../../../../../shared/sidebar-list/sections/group-keys'
+import { LINEAGE_GROUP_PREFIX } from '#shared/sidebar-list/sections/group-keys'
 import { getRenderedLineageChipKeys } from '../workspace-card/identity/child-workspaces-toggle-target'
 import {
   setAllWorktreeAgentListsCollapsed,

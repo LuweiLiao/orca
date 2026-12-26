@@ -1,4 +1,4 @@
-import type { AgentSudoMode } from '../../shared/agent-sudo-types'
+import type { AgentSudoMode } from '#shared/agent-sudo-types'
 import type { AgentSudoAskpassRequest } from './agent-sudo-askpass-server'
 
 export type AgentSudoConfirm = (

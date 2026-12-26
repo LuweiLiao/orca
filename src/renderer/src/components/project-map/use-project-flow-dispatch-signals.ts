@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import type { AgentStatusOrchestrationContext } from '../../../../shared/agent-status/contracts/agent-status-types'
+import type { AgentStatusOrchestrationContext } from '#shared/agent-status/contracts/agent-status-types'
 import { useAppStore } from '@/store'
 import { scheduleRuntimeGraphSync } from '@/runtime/sync-runtime-graph/graph-sync-scheduler'
 import { setProjectFlowRefresh } from './project-flow-app'

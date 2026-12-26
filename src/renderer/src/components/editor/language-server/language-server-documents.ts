@@ -1,6 +1,6 @@
 import { editor as monacoEditor, Uri, type editor, type IDisposable } from 'monaco-editor'
-import { ORCA_EDITOR_FILE_SAVED_EVENT } from '@/components/editor/autosave/editor-autosave'
-import type { LanguageServerId } from '../../../../../shared/language-server-types'
+import { ORCA_EDITOR_FILE_SAVED_EVENT } from '@/lib/editor/autosave/editor-autosave'
+import type { LanguageServerId } from '#shared/language-server-types'
 import type { LanguageServerClient } from '@/lib/language-server/language-server-client'
 import type { LspDiagnostic } from '@/lib/language-server/language-server-protocol'
 import { toLspRange, toMonacoMarker } from '@/lib/language-server/language-server-monaco-convert'

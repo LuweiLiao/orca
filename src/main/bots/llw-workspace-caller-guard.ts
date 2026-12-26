@@ -1,7 +1,7 @@
-import type { AgentSessionWorkspaceKind } from '../../shared/agent-session/lifecycle/agent-session-record'
-import type { Bot } from '../../shared/bot-types'
-import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
-import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
+import type { AgentSessionWorkspaceKind } from '#shared/agent-session/lifecycle/agent-session-record'
+import type { Bot } from '#shared/bot-types'
+import { isBotGroupMemberSession } from '#shared/bots/groups/bot-group'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import {
@@ -12,9 +12,9 @@ import { OrchestrationError } from '../runtime/orchestration/orchestration-error
 import { structuredWorkerHostScope } from '../runtime/orchestration/terminal-authority/structured-sessions/structured-worker-identity'
 import type { RpcContext } from '../runtime/rpc/core'
 import { creatorSession } from '../runtime/rpc/methods/orchestration/messaging/bot-recipient'
-import { isBotSessionThreadLinked } from './bot-chat-replacement'
-import { runtimeBotGroups } from './bot-group-runtime'
-import { botOfSession } from './bot-session-tabs'
+import { isBotSessionThreadLinked } from './chats/bot-chat-replacement'
+import { runtimeBotGroups } from './groups/bot-group-runtime'
+import { botOfSession } from './chats/bot-session-tabs'
 
 export type VerifiedOwnerWorkspaceChatCaller = {
   sessionId: string
@@ -102,7 +102,8 @@ export async function assertOwnerWorkspaceChatCaller(
   const db = runtime.getOrchestrationDb()
   if (
     creatorSession(db, caller).dispatchId !== null ||
-    db.getActiveDispatchForIdentity(caller.address, caller.paneKey ?? undefined) !== undefined
+    db.dispatchLookup.getActiveDispatchForIdentity(caller.address, caller.paneKey ?? undefined) !==
+      undefined
   ) {
     throw forbidden(
       'Dispatched workers cannot post to or read bot groups directly. Report back to your coordinator instead.'
@@ -184,7 +185,8 @@ export async function assertLocalBotOrWorkspaceOfferCaller(
   const db = runtime.getOrchestrationDb()
   if (
     creatorSession(db, caller).dispatchId !== null ||
-    db.getActiveDispatchForIdentity(caller.address, caller.paneKey ?? undefined) !== undefined
+    db.dispatchLookup.getActiveDispatchForIdentity(caller.address, caller.paneKey ?? undefined) !==
+      undefined
   ) {
     throw forbidden(
       'Dispatched workers cannot propose creating a bot group. Report back to your coordinator instead.'
@@ -295,7 +297,7 @@ export function assertHumanOwnerPolicyCaller(
   if (evidence?.terminalHandle || evidence?.paneKey) {
     const activeDispatch = runtime
       .getOrchestrationDb()
-      .getActiveDispatchForIdentity(evidence.terminalHandle ?? '', evidence.paneKey)
+      .dispatchLookup.getActiveDispatchForIdentity(evidence.terminalHandle ?? '', evidence.paneKey)
     if (activeDispatch) {
       throw forbidden(
         'Dispatched terminal workers cannot change bot group workspace policies. Run this command from your own local terminal.'
