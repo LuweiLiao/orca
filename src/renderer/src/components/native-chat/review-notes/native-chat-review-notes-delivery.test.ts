@@ -7,12 +7,12 @@ import type { DiffCommentOwner } from '@/store/slices/diff-comments/diff-comment
 import {
   applyDiffCommentWrite,
   type DiffCommentBaseMutation
-} from '../../../../../shared/file-review/diff-comment-mutation'
-import type { DiffComment } from '../../../../../shared/file-review/diff-comment-types'
-import { formatDiffComment } from '../../../../../shared/file-review/diff-comments-format'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../../shared/worktree/types'
-import { promptTextContent } from '../composer/editor/native-chat-prompt-document-text'
+} from '#shared/file-review/diff-comment-mutation'
+import type { DiffComment } from '#shared/file-review/diff-comment-types'
+import { formatDiffComment } from '#shared/file-review/diff-comments-format'
+import type { Repo } from '#shared/repository/repo-types'
+import type { Worktree } from '#shared/worktree/types'
+import { promptTextContent } from '@/store/native-chat/drafts/native-chat-prompt-document-text'
 import { NativeChatReviewNotes } from '../composer/editor/native-chat-prompt-pill-nodes'
 import { NativeChatPromptPillKeys } from '../composer/editor/native-chat-prompt-pill-keys'
 import { prepareNativeChatReviewNotesDelivery } from './native-chat-review-notes-delivery'

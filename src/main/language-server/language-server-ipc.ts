@@ -4,8 +4,8 @@ import {
   isLanguageServerId,
   type LanguageServerStartArgs,
   type LanguageServerStartResult
-} from '../../shared/language-server-types'
-import { resolveDesktopAuthorizedPath } from '../ipc/filesystem/access/local-file-access-resolution'
+} from '#shared/language-server-types'
+import { resolveDesktopAuthorizedPath } from '../filesystem/access/local-file-access-resolution'
 import {
   startLanguageServer,
   stopAllLanguageServers,

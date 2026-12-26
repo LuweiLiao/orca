@@ -4,12 +4,12 @@ import { Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import ReactMarkdown from 'react-markdown'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Bot } from '../../../../shared/bot-types'
-import { makeTestBot } from '../../../../shared/bots/bot.test-fixture'
-import type { BotGroup } from '../../../../shared/bots/bot-group'
-import { botGroupMentionToken } from '../../../../shared/bots/llw-bot-group-mention-context'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import type { Bot } from '#shared/bot-types'
+import { makeTestBot } from '#shared/bots/core/bot.test-fixture'
+import type { BotGroup } from '#shared/bots/groups/bot-group'
+import { botGroupMentionToken } from '#shared/bots/llw-bot-group-mention-context'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { applyNativeChatMention } from '../native-chat/composer/editor/native-chat-composer-input'
 import {
   nativeChatPromptPills,
@@ -20,7 +20,7 @@ import {
   BOT_MENTION_NODE,
   promptTextContent,
   restorePromptBotMentions
-} from '../native-chat/composer/editor/native-chat-prompt-document-text'
+} from '@/store/native-chat/drafts/native-chat-prompt-document-text'
 import { createNativeChatPromptInput } from '../native-chat/composer/editor/native-chat-prompt-input-adapter'
 import { nativeChatPromptPillKey } from '../native-chat/composer/editor/native-chat-prompt-pill-keys'
 import { createPromptTextPositionTracking } from '../native-chat/composer/editor/native-chat-prompt-text-position'

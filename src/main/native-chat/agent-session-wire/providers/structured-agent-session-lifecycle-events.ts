@@ -1,4 +1,4 @@
-import type { SubmissionRejectionFact } from '../../../../shared/agent-session/failures/agent-session-failure'
+import type { SubmissionRejectionFact } from '#shared/agent-session/failures/agent-session-failure'
 import type { StructuredAgentSessionProviderOpenResult } from '../startup/structured-agent-session-provider-open-contract'
 
 /** What a provider adapter reports about a session's lifetime: retiring, options reported, ended. */

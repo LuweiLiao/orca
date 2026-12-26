@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { DashboardCard } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
-import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { DashboardCard } from '#shared/agent-status/presentation/dashboard-snapshot'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 import type { ProjectMapAgent } from './project-map-graph'
 import {
   projectMapAgentActions,

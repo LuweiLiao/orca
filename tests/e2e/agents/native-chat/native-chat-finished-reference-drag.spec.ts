@@ -29,8 +29,12 @@ test('drags a finished chat without live metadata from the sidebar into a differ
     process.platform === 'win32' ? 'claude-fixture.exe' : 'claude-fixture'
   )
   if (process.platform === 'win32') {
+    const bunExecutable = resolvePinnedBunExecutable(process.cwd(), runProcessSync)
+    if (!bunExecutable) {
+      throw new Error('Pinned bun executable not found')
+    }
     const compiled = runProcessSync({
-      program: resolvePinnedBunExecutable(process.cwd(), runProcessSync),
+      program: bunExecutable,
       args: ['build', '--compile', '--target=bun-windows-x64', script, '--outfile', command],
       timeoutMs: 60000
     })

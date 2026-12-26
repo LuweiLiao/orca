@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ProjectFlowHistoryEntry } from '../../../../shared/project-flow-history'
+import type { ProjectFlowHistoryEntry } from '#shared/project-flow-history'
 import { mergeProjectFlowHistories } from './project-flow-history-timeline'
 
 const entry = (seq: number, occurredAt: number): ProjectFlowHistoryEntry => ({

@@ -1,4 +1,4 @@
-import type { AgentSessionReferenceLink } from '../../../../shared/agent-session/agent-session-reference-link'
+import type { AgentSessionReferenceLink } from '#shared/agent-session/agent-session-reference-link'
 import type { ProjectMapAgent, ProjectMapEdge } from './project-map-graph'
 
 /** One wire per source and target pair; a reference with no node on the map is only counted. */

@@ -1,8 +1,8 @@
 import {
   parseProjectFlowHistoryPage,
   type ProjectFlowHistoryEntry
-} from '../../../../shared/project-flow-history'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/project-flow-history'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   mergeProjectFlowHistories,
   type ProjectFlowTimelineEntry

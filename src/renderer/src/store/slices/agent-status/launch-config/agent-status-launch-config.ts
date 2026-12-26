@@ -17,7 +17,7 @@ import {
   getTabIdFromPaneKey
 } from '../pane-authority/agent-status-pane-key-tab-binding'
 import { launchConfigsEqual } from '../../../../../../shared/agent-session/lifecycle/resume/agent-resume-record-equivalence'
-import { isClaudeLauncherAgent } from '../../../../../../shared/agent-launch/catalog/claude-cli-launch-agents'
+import { isClaudeLauncherAgent } from '#shared/agent-launch/catalog/claude-cli-launch-agents'
 
 export function normalizeLaunchConfigRegistrationMetadata(
   paneKey: string,

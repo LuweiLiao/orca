@@ -10,9 +10,9 @@ import type {
   AgentSessionChatCapabilities,
   AgentSessionChatEntryLock,
   AgentSessionChatSelection
-} from '../../../../../shared/agent-session/options/protocol/agent-session-chat-capabilities'
-import type { AgentSessionSlashCommand } from '../../../../../shared/agent-session/agent-session-wire'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+} from '#shared/agent-session/options/protocol/agent-session-chat-capabilities'
+import type { AgentSessionSlashCommand } from '#shared/agent-session/agent-session-wire'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import {
   nativeChatCapabilityUsage,
   type NativeChatCapabilityUse

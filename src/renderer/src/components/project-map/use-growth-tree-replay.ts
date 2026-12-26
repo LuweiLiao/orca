@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
-import type { AgentStatusOrchestrationContext } from '../../../../shared/agent-status/contracts/agent-status-types'
+import type { AgentStatusOrchestrationContext } from '#shared/agent-status/contracts/agent-status-types'
 import type { FlowLookup } from './project-flow-intake'
 import { readProjectFlowTimeline, type ProjectFlowTimeline } from './project-flow-history-reader'
 import {

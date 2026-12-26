@@ -1,5 +1,5 @@
-import type { ConversationReferenceCreate } from '../../../../shared/conversation-reference'
-import { CONVERSATION_REFERENCE_DRAG_TYPE } from '../../../../shared/conversation-reference'
+import type { ConversationReferenceCreate } from '#shared/conversation-reference'
+import { CONVERSATION_REFERENCE_DRAG_TYPE } from '#shared/conversation-reference'
 import {
   addConversationReferenceToComposer,
   conversationReferenceComposerWithin

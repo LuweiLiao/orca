@@ -4,12 +4,12 @@ import { useAppStore } from '@/store'
 import { getStructuredChatTabNames } from '@/runtime/native-chat/naming/structured-chat-name-observation'
 import type { DiffCommentOwner } from '@/store/slices/diff-comments/diff-comment-owner'
 import { deriveNotesSendAgentTargets } from '@/lib/agent-session/messaging/notes-send-agent-targets'
-import { formatDiffComment } from '../../../../../shared/file-review/diff-comments-format'
-import type { DiffComment } from '../../../../../shared/file-review/diff-comment-types'
+import { formatDiffComment } from '#shared/file-review/diff-comments-format'
+import type { DiffComment } from '#shared/file-review/diff-comment-types'
 import {
   readNativeChatComposerDraft,
   updateNativeChatComposerDraft
-} from '../drafts/native-chat-composer-draft-store'
+} from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 import {
   promptDocumentText,
   toDiffCommentDeliverySnapshot,

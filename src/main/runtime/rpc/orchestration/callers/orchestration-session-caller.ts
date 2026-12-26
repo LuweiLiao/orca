@@ -38,8 +38,8 @@ import {
   BOT_ITEM_WRITE_METHOD_NAMES
 } from '../../../../../shared/bots/items/bot-items'
 import { CONNECTOR_POST_METHOD_NAMES } from '../../../../../shared/connector-action-contract'
-import { LLW_BOT_GROUP_SESSION_CALLER_METHODS } from '../../../../../shared/rpc-contract/llw-bot-group-params'
-import { LLW_CHAT_OFFER_SESSION_CALLER_METHODS } from '../../../../../shared/rpc-contract/llw-chat-offer-params'
+import { LLW_BOT_GROUP_SESSION_CALLER_METHODS } from '#shared/rpc-contract/llw-bot-group-params'
+import { LLW_CHAT_OFFER_SESSION_CALLER_METHODS } from '#shared/rpc-contract/llw-chat-offer-params'
 import type { RpcRequest } from '../../core'
 import { BACKGROUND_WAKE_SENDER } from '../../../../../shared/orchestration/mailbox/background-wake-sender'
 import { isOwnBackgroundWakeSend } from '../../../orchestration/mailbox/senders/own-background-wake'

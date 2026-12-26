@@ -1,5 +1,5 @@
 import type { JSONContent } from '@tiptap/react'
-import { splitReviewNotesBlocks } from '../../../../../../shared/file-review/review-notes-block'
+import { splitReviewNotesBlocks } from '#shared/file-review/review-notes-block'
 
 /** Kept here, not with the other node names, so this module needs nothing from the text one. */
 export const REVIEW_NOTES_NODE = 'nativeChatReviewNotes'

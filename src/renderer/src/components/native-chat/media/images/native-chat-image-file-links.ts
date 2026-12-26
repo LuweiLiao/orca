@@ -1,9 +1,9 @@
-import { nativeChatImageFileReference } from '../../../../../../shared/native-chat/tools/native-chat-output-images'
+import { nativeChatImageFileReference } from '#shared/native-chat/tools/native-chat-output-images'
 import {
   createNativeChatFileHref,
   routeNativeChatHref
-} from '../../../../../../shared/native-chat/file-access/native-chat-href-routing'
-import { linkNativeChatFilePaths } from '../../../../../../shared/native-chat/file-access/native-chat-file-link-tree'
+} from '#shared/native-chat/file-access/native-chat-href-routing'
+import { linkNativeChatFilePaths } from '#shared/native-chat/file-access/native-chat-file-link-tree'
 
 type MarkdownNode = {
   type: string

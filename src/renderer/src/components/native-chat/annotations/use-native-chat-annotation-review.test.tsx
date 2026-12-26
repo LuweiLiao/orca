@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { useNativeChatAnnotationReview } from './use-native-chat-annotation-review'
-import type { NativeChatComposerHandle } from '../composer/native-chat-composer-types'
+import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 import { getNativeChatAnnotationsStore } from './native-chat-annotations-store'
 vi.mock('react-i18next', () => ({ useTranslation: () => ({}) }))
 

@@ -11,13 +11,13 @@ import {
 import {
   matchesDeliveredDiffComment,
   type DiffCommentDeliverySnapshot
-} from '../../../../../shared/file-review/diff-comment-mutation'
-import { formatDiffComment } from '../../../../../shared/file-review/diff-comments-format'
+} from '#shared/file-review/diff-comment-mutation'
+import { formatDiffComment } from '#shared/file-review/diff-comments-format'
 import {
   reviewNotesBlockEntries,
   splitReviewNotesBlocks
-} from '../../../../../shared/file-review/review-notes-block'
-import { readNativeChatComposerDraft } from '../drafts/native-chat-composer-draft-store'
+} from '#shared/file-review/review-notes-block'
+import { readNativeChatComposerDraft } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 import {
   extractReviewNoteRefsFromProseMirrorDoc,
   extractReviewNotesFromDocument,
