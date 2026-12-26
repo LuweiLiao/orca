@@ -2,8 +2,8 @@ import { translate } from '@/i18n/i18n'
 import {
   orchestrationReferenceToken,
   type OrchestrationAgentSelection
-} from '../../../../../shared/native-chat-orchestration-reference'
-export type { OrchestrationAgentSelection } from '../../../../../shared/native-chat-orchestration-reference'
+} from '#shared/native-chat-orchestration-reference'
+export type { OrchestrationAgentSelection } from '#shared/native-chat-orchestration-reference'
 
 export function nativeChatOrchestrationAssignment(selection: OrchestrationAgentSelection): string {
   const { label, count, model } = selection

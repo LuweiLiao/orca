@@ -1,13 +1,13 @@
 import type {
   AgentStatusOrchestrationContext,
   OrchestrationChatSession
-} from '../../../../shared/agent-status/contracts/agent-status-types'
-import type { DashboardCard } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { isStructuredTab } from '../../../../shared/agent-session/view/structured-agent-session-tab'
-import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import type { AgentSessionConversationNames } from '../../../../shared/agent-session/conversation-naming/agent-session-conversation-names'
-import type { AgentSessionStatusSnapshot } from '../../../../shared/agent-session/view/agent-session-status-snapshot-fold'
+} from '#shared/agent-status/contracts/agent-status-types'
+import type { DashboardCard } from '#shared/agent-status/presentation/dashboard-snapshot'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import { isStructuredTab } from '#shared/agent-session/view/structured-agent-session-tab'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
+import type { AgentSessionConversationNames } from '#shared/agent-session/conversation-naming/agent-session-conversation-names'
+import type { AgentSessionStatusSnapshot } from '#shared/agent-session/view/agent-session-status-snapshot-fold'
 
 /** A structured chat behind a map card: its session and the host that runs it. */
 export type ProjectMapChat = {

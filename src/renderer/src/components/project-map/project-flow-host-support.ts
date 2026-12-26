@@ -1,5 +1,5 @@
-import { parseExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import { PROJECT_FLOW_RUNTIME_CAPABILITY } from '../../../../shared/project-flow-event'
+import { parseExecutionHostId } from '#shared/execution-host/execution-host'
+import { PROJECT_FLOW_RUNTIME_CAPABILITY } from '#shared/project-flow-event'
 
 /**
  * Whether this host sends `projectFlow` events. This machine and its SSH targets are driven by the

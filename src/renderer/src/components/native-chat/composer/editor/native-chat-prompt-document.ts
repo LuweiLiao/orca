@@ -26,12 +26,8 @@ import type { AgentJournalSkillRef } from '#shared/agent-session/journal/agent-s
 import { parseAgentSessionInteractionCommand } from '#shared/agent-session/options/permissions/agent-session-interaction-mode'
 
 export {
-  NativeChatBotMention,
-  NativeChatConversationReference,
   NativeChatFileReference,
   NativeChatImageReference,
-  NativeChatOrchestration,
-  NativeChatReviewNotes,
   NativeChatSkill,
   nativeChatPromptPills
 } from './native-chat-prompt-pill-nodes'

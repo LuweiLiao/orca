@@ -13,7 +13,7 @@ import {
   isApprovedRemoteChatImageUrl
 } from '#shared/native-chat/media/remote-chat-image-url'
 import { isNativeChatStagedFileInScope } from '@/store/native-chat/drafts/native-chat-draft-attachment-staging'
-import { resolveExplicitFileLinkTargetPath } from '../../../../../../shared/file-links/explicit-file-link-target'
+import { resolveExplicitFileLinkTargetPath } from '#shared/file-links/explicit-file-link-target'
 
 export type ImageRef = NativeChatViewedImage & {
   /** The file an image stands for while `path` is its saved copy. */

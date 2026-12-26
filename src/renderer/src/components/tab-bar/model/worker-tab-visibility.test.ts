@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 import { acceptedAgentStatuses } from '@/store/slices/agent-status/status-ownership/accepted-agent-statuses'
-import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import {
   hiddenWorkerTabIds,
   resetRevealedWorkerTabsForTests,

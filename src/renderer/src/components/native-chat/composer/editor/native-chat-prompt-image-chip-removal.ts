@@ -1,6 +1,6 @@
 import type { JSONContent } from '@tiptap/react'
 
-import { IMAGE_REFERENCE_NODE } from './native-chat-prompt-document-text'
+import { IMAGE_REFERENCE_NODE } from '@/store/native-chat/drafts/native-chat-prompt-document-text'
 
 /** The document side of withoutImageReference: each chip goes with one space after it. */
 export function withoutImageReferenceNodes(
@@ -8,7 +8,7 @@ export function withoutImageReferenceNodes(
   attachmentId: string
 ): JSONContent {
   const isChip = (node: JSONContent | undefined): boolean =>
-    node?.type === IMAGE_REFERENCE_NODE && node.attrs?.attachmentId === attachmentId
+    node?.type === IMAGE_REFERENCE_NODE && node?.attrs?.attachmentId === attachmentId
   return document.content
     ? {
         ...document,

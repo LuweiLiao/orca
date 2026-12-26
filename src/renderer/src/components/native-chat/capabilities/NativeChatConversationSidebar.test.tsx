@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { NativeChatConversationSidebar } from './NativeChatConversationSidebar'
 import { nativeChatCapabilityUsage } from './native-chat-capability-usage'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 
 afterEach(cleanup)
 const messages: NativeChatMessage[] = [

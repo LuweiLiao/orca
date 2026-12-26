@@ -8,7 +8,7 @@ import type {
   CodexUsageSummary
 } from '#shared/agent-usage/analytics/codex-usage-types'
 import type { CodexUsageDailyAggregate, CodexUsagePersistedState } from './types'
-import { withoutFastLabel } from './codex-model-pricing'
+import { withoutFastLabel } from '#shared/agent-usage/pricing/codex-model-pricing'
 import { estimateCostUsd } from './codex-usage-cost-estimate'
 import {
   getFilteredDaily,

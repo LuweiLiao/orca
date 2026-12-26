@@ -3,14 +3,14 @@ import type {
   DashboardCard,
   DashboardSnapshot,
   DashboardWorkspace
-} from '../../../../shared/agent-status/presentation/dashboard-snapshot'
-import type { AgentJournalRenderItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentSessionConversationNames } from '../../../../shared/agent-session/conversation-naming/agent-session-conversation-names'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import type { AgentSessionConversationNames } from '#shared/agent-session/conversation-naming/agent-session-conversation-names'
 import { buildProjectMapGraph } from './project-map-graph'
 import { layoutProjectMap, PROJECT_MAP_NODE } from './project-map-layout'
 import { projectMapForkSources, projectMapLatestForkItemId } from './project-map-fork-sources'
 import { projectMapLineageFromFeeds, type ProjectMapChat } from './project-map-lineage'
-import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionStatusSummary } from '#shared/agent-session/agent-session-wire'
 
 const workspace: DashboardWorkspace = {
   repoId: 'repo',

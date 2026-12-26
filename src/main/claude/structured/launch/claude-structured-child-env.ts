@@ -14,7 +14,7 @@ import { withCliRuntimeOnPath } from '../../../../shared/shell/command-resolutio
 import { withCliRuntimeOnPathAsync } from '../../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import { applyClaudeEnvPatch } from '../../../claude-accounts/runtime-auth/environment'
 import { resolveClaudeCommandAsync } from '../../../codex-cli/command'
-import type { ClaudeLauncherAgent } from '../../../../shared/agent-launch/catalog/claude-cli-launch-agents'
+import type { ClaudeLauncherAgent } from '#shared/agent-launch/catalog/claude-cli-launch-agents'
 import { withoutInheritedClaudeConfigDir } from './claude-config-dir-pin'
 import { stripInheritedAgentSessionEnv } from '../../../../shared/agent-launch/startup/parent-agent-session-env'
 import {

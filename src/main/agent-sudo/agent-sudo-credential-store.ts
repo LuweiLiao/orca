@@ -1,13 +1,13 @@
 import { readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { getSecretStore } from '../../shared/secure-storage/secret-store'
-import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
+import { getSecretStore } from '#shared/secure-storage/secret-store'
+import { writeSecureFileAsync } from '#shared/secure-storage/secure-file-async-write'
 import {
   DEFAULT_AGENT_SUDO_MODE,
   isAgentSudoMode,
   isValidAgentSudoPassword,
   type AgentSudoMode
-} from '../../shared/agent-sudo-types'
+} from '#shared/agent-sudo-types'
 
 type StoredAgentSudoCredential = {
   version: 1

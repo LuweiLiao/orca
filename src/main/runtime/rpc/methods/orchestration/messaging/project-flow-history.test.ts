@@ -8,7 +8,7 @@ import { createRootDispatch } from '../../../../orchestration/db/root-dispatch-t
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import { stopStructuredAgentSessionRuntime } from '../../../../agent-session/installation/structured-agent-session-runtime'
-import type { ProjectFlowHistoryPage } from '../../../../../../shared/project-flow-history'
+import type { ProjectFlowHistoryPage } from '#shared/project-flow-history'
 
 describe('projectFlow.history after real orchestration calls', () => {
   const h = createOrchestrationRpcHarness()
@@ -65,7 +65,7 @@ describe('projectFlow.history after real orchestration calls', () => {
 
   it('reads back exactly one report row for a settled worker_done', async () => {
     setup()
-    const task = db.createTask({ spec: 'work' })
+    const task = db.tasks.createTask({ spec: 'work' })
     const dispatch = createRootDispatch(db, task.id, 'term_worker', 'tab_worker:leaf_worker')
 
     await workerDone(task.id, dispatch.id)
@@ -86,7 +86,7 @@ describe('projectFlow.history after real orchestration calls', () => {
 
   it('writes nothing for a worker_done the host refused', async () => {
     setup()
-    const task = db.createTask({ spec: 'work' })
+    const task = db.tasks.createTask({ spec: 'work' })
     const dispatch = createRootDispatch(
       db,
       task.id,
@@ -106,7 +106,7 @@ describe('projectFlow.history after real orchestration calls', () => {
 
   it('does not write a second row when the same settled report is sent again', async () => {
     setup()
-    const task = db.createTask({ spec: 'work' })
+    const task = db.tasks.createTask({ spec: 'work' })
     const dispatch = createRootDispatch(db, task.id, 'term_worker', 'tab_worker:leaf_worker')
 
     await workerDone(task.id, dispatch.id)
@@ -132,8 +132,8 @@ describe('projectFlow.history after real orchestration calls', () => {
 
   it('records a worker stage change once, and not a write that changes nothing', () => {
     setup()
-    const task = db.createTask({ spec: 'work' })
-    const started = db.createStartingWorkerDispatch({
+    const task = db.tasks.createTask({ spec: 'work' })
+    const started = db.workerStarts.createStartingWorkerDispatch({
       creator: { kind: 'system' },
       maxDepth: Number.MAX_SAFE_INTEGER,
       taskId: task.id,
@@ -142,8 +142,11 @@ describe('projectFlow.history after real orchestration calls', () => {
     })
     const stage = started.worker.stage
 
-    db.recordWorkerStage({ dispatchId: started.dispatch.id, stage })
-    db.recordWorkerStage({ dispatchId: started.dispatch.id, stage: 'terminal_readying' })
+    db.workerStages.recordWorkerStage({ dispatchId: started.dispatch.id, stage })
+    db.workerStages.recordWorkerStage({
+      dispatchId: started.dispatch.id,
+      stage: 'terminal_readying'
+    })
 
     const states = db.readProjectFlowHistory({}).entries.filter((entry) => entry.kind === 'state')
     expect(states).toHaveLength(1)

@@ -9,7 +9,7 @@ import {
 } from '#shared/agent-session/view/structured-agent-session-composer'
 import type { Translate } from '../../../../i18n/use-translate'
 import { translate } from '@/i18n/i18n'
-import { readNativeChatComposerDraft } from '../../drafts/native-chat-composer-draft-store'
+import { readNativeChatComposerDraft } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 import { resolveNativeChatPastedText } from '../../paste/native-chat-composer-pasted-text-references'
 import { promptHasInteractionModeSkill } from '../editor/native-chat-prompt-document'
 

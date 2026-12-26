@@ -1,5 +1,5 @@
-import type { AgentStatusOrchestrationContext } from '../../../../shared/agent-status/contracts/agent-status-types'
-import { isLocalExecutionHost } from '../../../../shared/execution-host/execution-host'
+import type { AgentStatusOrchestrationContext } from '#shared/agent-status/contracts/agent-status-types'
+import { isLocalExecutionHost } from '#shared/execution-host/execution-host'
 import type { ProjectMapAgent } from './project-map-graph'
 import { projectMapAgentForkable } from './project-map-window-subject'
 

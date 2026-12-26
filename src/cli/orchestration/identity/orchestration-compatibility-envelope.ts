@@ -10,8 +10,8 @@ import { CONNECTOR_POST_METHOD_NAMES } from '../../../shared/connectors/connecto
 import {
   LLW_BOT_GROUP_POLICY_WRITE_METHOD,
   LLW_BOT_GROUP_SESSION_CALLER_METHODS
-} from '../../../shared/rpc-contract/llw-bot-group-params'
-import { LLW_CHAT_OFFER_SESSION_CALLER_METHODS } from '../../../shared/rpc-contract/llw-chat-offer-params'
+} from '#shared/rpc-contract/llw-bot-group-params'
+import { LLW_CHAT_OFFER_SESSION_CALLER_METHODS } from '#shared/rpc-contract/llw-chat-offer-params'
 import type { RuntimeOrchestrationEnvelope } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 
 export function createOrchestrationCompatibilityEnvelope(

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type {
   DashboardCard,
   DashboardWorkspace
-} from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
 import { projectMapDropSlot } from './project-map-drop-slot'
 import { buildProjectMapGraph, type ProjectMapGraph } from './project-map-graph'
 import { layoutProjectMap, PROJECT_MAP_GRID, PROJECT_MAP_NODE } from './project-map-layout'

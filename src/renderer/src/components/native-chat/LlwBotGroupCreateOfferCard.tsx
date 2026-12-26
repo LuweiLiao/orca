@@ -9,14 +9,14 @@ import { refreshBotGroups, useBotGroups } from '@/lib/bot-group-list'
 import { botHostTarget } from '@/lib/bot-hosts'
 import { cn } from '@/lib/class-names'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import type { BotGroup } from '../../../../shared/bots/bot-group'
+import type { BotGroup } from '#shared/bots/groups/bot-group'
 import {
   formatLlwBotGroupReplyModeLabel,
   type LlwBotGroupCreateOffer
-} from '../../../../shared/bots/llw-chat-offers'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+} from '#shared/bots/llw-chat-offers'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { BotGroupFaceCluster } from '../bots/groups/BotGroupFaceCluster'
-import { botErrorMessage } from '../bots/bot-presentation'
+import { botErrorMessage } from '../bots/core/bot-presentation'
 import {
   NativeChatCardActions,
   NativeChatCardFrame,

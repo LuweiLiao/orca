@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
-import { BotFailureError } from '../../../../shared/bots/bot-failure-copy'
-import type { BotGroup, BotGroupMessage } from '../../../../shared/bots/bot-group'
-import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
+} from '#shared/agent-session/identity/orca-session-address'
+import { BotFailureError } from '#shared/bots/core/bot-failure-copy'
+import type { BotGroup, BotGroupMessage } from '#shared/bots/groups/bot-group'
+import { runtimeBotGroups } from '../../../bots/groups/bot-group-runtime'
 import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { OrcaRuntimeService } from '../../orca-runtime'

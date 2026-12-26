@@ -1,6 +1,6 @@
 import { readNativeChatAnnotationRecord } from './native-chat-annotation-quarantine'
 import { getNativeChatAnnotationsStore } from './native-chat-annotations-store'
-import { formatNativeChatQuote } from '../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
+import { formatNativeChatQuote } from '#shared/native-chat/input/quotes/native-chat-quote-selection'
 import {
   isNativeChatAnnotation,
   isNativeChatAnnotationEditor,

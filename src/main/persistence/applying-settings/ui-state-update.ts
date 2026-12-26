@@ -4,7 +4,7 @@ import type { PersistedState } from '../../../shared/orca-profiles/persisted-sta
 import { getDefaultUIState } from '../../../shared/orca-profiles/constants'
 import { capActivityReadMarks } from '../../../shared/agent-status/activity-marks/activity-mark-patch'
 import { normalizeAgentActivityDisplayMode } from '../../../shared/agent-status/presentation/agent-activity-display-mode'
-import { normalizeWorktreeAgentOrder } from '../../../shared/agent-status/presentation/worktree-agent-order'
+import { normalizeWorktreeAgentOrder } from '#shared/agent-status/presentation/worktree-agent-order'
 import { normalizeWorktreeCardProperties } from '../../../shared/worktree/row-display/card-properties'
 import {
   normalizeWorkspaceStatuses,

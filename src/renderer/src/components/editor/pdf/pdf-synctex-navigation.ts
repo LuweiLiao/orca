@@ -3,14 +3,14 @@ import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
 import { translate } from '@/i18n/i18n'
-import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
+import { detectLanguage } from '#shared/editor-language/editor-language-detect'
 import { scheduleEditorLineReveal } from '@/store/slices/editor/focus/editor-focus-reveal'
 import {
   normalizeRuntimePathForComparison,
   relativePathInsideRoot
-} from '../../../../../shared/file-access/cross-platform-path'
+} from '#shared/file-access/cross-platform-path'
 import type { SynctexRect } from './pdf-synctex-parser'
-import type { PdfNoteTexSource } from '../../../../../shared/file-review/diff-comment-types'
+import type { PdfNoteTexSource } from '#shared/file-review/diff-comment-types'
 import { synctexForward, synctexRegionSource, synctexReverse } from './pdf-synctex-lookup'
 import { loadPdfSynctex } from './pdf-synctex-source'
 import { requestPdfReveal } from './pdf-reveal-request'

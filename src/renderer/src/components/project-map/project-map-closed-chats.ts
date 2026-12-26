@@ -1,7 +1,7 @@
 // Chats whose tabs are closed but that a fork or reference still connects to the map, or that were closed from it.
 
-import type { DashboardCard } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
-import { structuredAgentSessionTabId } from '../../../../shared/agent-session/view/structured-agent-session-projection'
+import type { DashboardCard } from '#shared/agent-status/presentation/dashboard-snapshot'
+import { structuredAgentSessionTabId } from '#shared/agent-session/view/structured-agent-session-projection'
 import type { ProjectMapForkInput, ProjectMapWorkspace } from './project-map-graph'
 import type { ProjectMapHistoryChat } from './project-map-lineage'
 

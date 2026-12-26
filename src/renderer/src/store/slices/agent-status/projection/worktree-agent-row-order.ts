@@ -1,5 +1,5 @@
-import type { WorktreeAgentOrder } from '../../../../../../shared/ui-chrome/ui-chrome-types'
-import { DEFAULT_WORKTREE_AGENT_ORDER } from '../../../../../../shared/agent-status/presentation/worktree-agent-order'
+import type { WorktreeAgentOrder } from '#shared/ui-chrome/ui-chrome-types'
+import { DEFAULT_WORKTREE_AGENT_ORDER } from '#shared/agent-status/presentation/worktree-agent-order'
 import type { DashboardAgentRow } from '@/lib/agent-status/presentation/dashboard-agent-row'
 
 function comparableNumber(value: number | undefined, fallback = 0): number {

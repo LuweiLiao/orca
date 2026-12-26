@@ -28,10 +28,13 @@
 2 src/main/agent-launch/trust/agent-workspace-trust.ts
 1 src/main/agent-launch/trust/antigravity-workspace-trust-ownership.ts
 8 src/main/agent-launch/trust/execution-host-workspace-trust.ts
+1 src/main/agent-sudo/agent-sudo-credential-store.ts # LLW agent-sudo encrypted credential persistence
+2 src/main/agent-sudo/agent-sudo-service.ts # LLW agent-sudo askpass credential store setup
 3 src/main/ai-vault-search/session-search-child-service.ts
 4 src/main/ai-vault-search/session-search-enablement.ts
 1 src/main/ai-vault-search/storage/session-search-schema.ts
 1 src/main/ai-vault-search/worker/session-search-worker-client.ts
+1 src/main/ai-vault/conversation-reference-reader.ts # LLW conversation reference reader delegates to ai-vault scanner child
 1 src/main/ai-vault/discovery/ai-vault-scan-roots.ts
 1 src/main/ai-vault/discovery/session-scanner-agent-sources.ts
 3 src/main/ai-vault/discovery/session-scanner-roots.ts
@@ -48,7 +51,7 @@
 1 src/main/ai-vault/prompts/session-first-user-prompt-handler.ts
 4 src/main/ai-vault/scan-service/session-scanner-background.ts
 1 src/main/ai-vault/scan-service/session-scanner-service-entry-path.ts
-11 src/main/ai-vault/scan-service/session-scanner-service-spawn.ts
+12 src/main/ai-vault/scan-service/session-scanner-service-spawn.ts # +1 LLW readConversationTranscriptInService entry path check
 2 src/main/ai-vault/scanners/devin/session-scanner-devin-db.ts
 1 src/main/ai-vault/scanners/hermes/session-scanner-hermes-sources.ts
 1 src/main/ai-vault/scanners/omp/omp-session-root.ts
@@ -545,6 +548,7 @@
 2 src/main/ipc/computer-use-permissions.ts
 2 src/main/ipc/custom-app-icon.ts
 1 src/main/ipc/desktop-core-owner-setting-ipc.ts # explicit user toggle of hidden experimental desktop-core-owner.json setting
+1 src/main/ipc/ai-vault/conversation-reference.ts # LLW conversation reference IPC delegates to local conversation reference reader
 22 src/main/ipc/diagnostics.ts
 1 src/main/ipc/emulator/emulator-video-stream.ts
 4 src/main/ipc/ephemeral-vm/ephemeral-vm-provision-handler.ts # split out of ephemeral-vm.ts; runs only on invoked provisions, never at boot
@@ -1066,8 +1070,9 @@
 1 src/main/runtime/orchestration/db/mutation-receipts/mutation-receipt-store.ts
 1 src/main/runtime/orchestration/db/orchestration-connection.ts # moved from orchestration-db.ts
 4 src/main/runtime/orchestration/db/orchestration-database.ts # legacyLiveBytes: once per clean desktop quit, one page-1 pragma statement on the runtime's own connection (~0.05 ms)
-24 src/main/runtime/orchestration/db/orchestration-db.ts # sets aside a corrupt database file once at open, installs unread_worker_report_dispatches and open_bot_requests side tables and triggers, runs one-shot paired_server_access carryover migration once at database open, installs cache revision triggers, and runs one-shot ensurePostMigrationColumns and ensureRuntimeIndexesAndTriggers moved out into schema/ensure-runtime-schema-indexes.ts
+28 src/main/runtime/orchestration/db/orchestration-db.ts # sets aside a corrupt database file once at open, installs unread_worker_report_dispatches and open_bot_requests side tables and triggers, runs one-shot paired_server_access carryover migration once at database open, installs cache revision triggers, runs one-shot ensurePostMigrationColumns and ensureRuntimeIndexesAndTriggers moved out into schema/ensure-runtime-schema-indexes.ts, and attaches LLW project flow log store
 1 src/main/runtime/orchestration/db/peer-runs/peer-worker-reports.ts
+3 src/main/runtime/orchestration/db/project-flow/project-flow-log-store.ts # LLW project flow log store helpers on orchestration SQLite
 1 src/main/runtime/orchestration/db/questions/question-threads.ts
 2 src/main/runtime/orchestration/db/questions/readerless-run-questions.ts
 18 src/main/runtime/orchestration/db/reader-worker/orchestration-reader-client.ts
@@ -1255,8 +1260,9 @@
 11 src/main/runtime/orchestration/workers/turn-stops/chat-worker-error-escalation.ts
 1 src/main/runtime/orchestration/workers/turn-stops/chat-worker-model-wait-report.ts
 3 src/main/runtime/orchestration/workers/turn-stops/chat-worker-provider-death.ts
-1 src/main/runtime/orchestration/workers/turn-stops/chat-worker-runtime-events.ts
+2 src/main/runtime/orchestration/workers/turn-stops/chat-worker-runtime-events.ts # +1 LLW escalateChatWorkerUnreportedTurn
 6 src/main/runtime/orchestration/workers/turn-stops/chat-worker-turn-stops.ts
+1 src/main/runtime/orchestration/workers/turn-stops/chat-worker-unreported-turn-escalation.ts # LLW unreported chat worker turn escalation helper
 1 src/main/runtime/orchestration/workers/turn-stops/chat-worker-usage-limit-stall-read.ts
 5 src/main/runtime/orchestration/workers/turn-stops/chat-worker-usage-limit-stall.ts
 2 src/main/runtime/orchestration/workers/turn-stops/failed-worker-start-report.ts
@@ -1303,6 +1309,7 @@
 1 src/main/runtime/rpc/methods/connectors/connector-react.ts
 1 src/main/runtime/rpc/methods/connectors/connector.ts
 1 src/main/runtime/rpc/methods/google/google-files.ts
+1 src/main/runtime/rpc/methods/history/conversation.ts # LLW conversation.read RPC delegates to local conversation reference reader
 1 src/main/runtime/rpc/methods/mcp-servers/mcp-servers-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 2 src/main/runtime/rpc/methods/mcp-servers/mcp-servers.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 1 src/main/runtime/rpc/methods/orcad/orcad-migration.ts

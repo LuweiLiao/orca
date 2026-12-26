@@ -1,4 +1,4 @@
-import { CHAT_CAPABILITIES_OPTION } from '../../../../shared/agent-session/options/protocol/agent-session-chat-capabilities'
+import { CHAT_CAPABILITIES_OPTION } from '#shared/agent-session/options/protocol/agent-session-chat-capabilities'
 
 // Kept apart from claude-structured-options so the boot-time agent definition skips the session option writers.
 const CLAUDE_STRUCTURED_OPTION_KEYS = new Set([

@@ -1,5 +1,5 @@
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { parseExecutionHostId } from '../../shared/execution-host/execution-host'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   parseConversationReferenceUri,
   ConversationReferenceSchema,
@@ -7,7 +7,7 @@ import {
   type ConversationReferenceCreate,
   type ConversationReferenceRead,
   type ConversationReferenceRetarget
-} from '../../shared/conversation-reference'
+} from '#shared/conversation-reference'
 import { callRuntimeEnvironment } from '../ipc/runtime-environments/requests/runtime-environment-transport-routing'
 
 export async function forwardConversationReference(

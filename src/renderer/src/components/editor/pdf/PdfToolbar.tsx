@@ -10,7 +10,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { useShortcutKeyDetails } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
-import type { PdfScalePreference } from './pdf-scale-preference'
+import type { PdfScalePreference } from '@/lib/editor/view-state/pdf-scale-preference'
 import { ViewerToolbarButton } from '../viewer-viewport/ViewerToolbarButton'
 
 type Props = {

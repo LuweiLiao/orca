@@ -1,4 +1,4 @@
-import { normalizeRuntimePathForComparison } from '../../../../../shared/file-access/cross-platform-path'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import type { SynctexData, SynctexRect } from './pdf-synctex-parser'
 
 export type SynctexSource = { file: string; line: number }

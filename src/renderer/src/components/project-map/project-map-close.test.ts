@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   DashboardCard,
   DashboardSnapshot
-} from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
 import { buildProjectMapGraph } from './project-map-graph'
 import type { ProjectMapChat } from './project-map-lineage'
 import type { ProjectMapClosedChat } from '@/lib/project-map-closed-by-map'

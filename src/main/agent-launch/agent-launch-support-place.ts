@@ -3,7 +3,7 @@ import {
   structuredAgentRuntimeMetadata
 } from '../runtime/agent-session/installation/structured-agent-runtime-metadata'
 import type { StructuredChatHost } from '../runtime/session-tabs/chat/structured-chat-host-contract'
-import { structuredLaunchProviderFor } from '../../shared/agent-launch/catalog/claude-cli-launch-agents'
+import { structuredLaunchProviderFor } from '#shared/agent-launch/catalog/claude-cli-launch-agents'
 
 export type StructuredCreateSupport = Awaited<
   ReturnType<StructuredChatHost['getStructuredAgentSessionCreateSupport']>

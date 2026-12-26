@@ -1,4 +1,4 @@
-import type { ProjectFlowHistoryEntry } from '../../../../shared/project-flow-history'
+import type { ProjectFlowHistoryEntry } from '#shared/project-flow-history'
 
 export type ProjectFlowHistoryOfHost = {
   hostId: string

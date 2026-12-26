@@ -1,4 +1,4 @@
-import type { ConversationReferencePage } from '../../../shared/conversation-reference'
+import type { ConversationReferencePage } from '#shared/conversation-reference'
 import type { ConversationTranscriptRead } from '../conversation-transcript-reader'
 import type {
   AiVaultListResult,

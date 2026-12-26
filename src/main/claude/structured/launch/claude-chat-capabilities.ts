@@ -3,7 +3,7 @@ import {
   CHAT_CAPABILITIES_OPTION,
   chatSelectionChanged,
   readChatSelection
-} from '../../../../shared/agent-session/options/protocol/agent-session-chat-capabilities'
+} from '#shared/agent-session/options/protocol/agent-session-chat-capabilities'
 import type { ClaudeSession } from '../claude-structured-session-state'
 import type { StructuredAgentSessionAdapter } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 

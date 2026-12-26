@@ -3,7 +3,7 @@ import {
   ImageDisplayTarget,
   ShowImageParams,
   ReportImageDisplayParams
-} from '../../../../../../shared/rpc-contract/structured-agent-session/agent-image-display-params'
+} from '#shared/rpc-contract/structured-agent-session/agent-image-display-params'
 import { requireInstalledStructuredHost } from '../creation/structured-agent-session-gate'
 import { hostImages } from '../../../../../native-chat/agent-session-wire/delivery/structured-agent-session-images'
 

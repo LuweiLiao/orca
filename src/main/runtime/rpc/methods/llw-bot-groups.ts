@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto'
-import { BotFailureError } from '../../../../shared/bots/bot-failure-copy'
+import { BotFailureError } from '#shared/bots/core/bot-failure-copy'
 import {
   botGroupTurnReplyText,
   type BotGroup,
   type BotGroupMessage
-} from '../../../../shared/bots/bot-group'
+} from '#shared/bots/groups/bot-group'
 import {
   LlwBotGroupPolicyGetParams,
   LlwBotGroupPolicySetParams,
@@ -14,8 +14,8 @@ import {
   type LlwBotGroupWorkspaceReadMessage,
   type LlwBotGroupWorkspaceReadResult,
   type LlwBotGroupWorkspaceSendResult
-} from '../../../../shared/rpc-contract/llw-bot-group-params'
-import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
+} from '#shared/rpc-contract/llw-bot-group-params'
+import { runtimeBotGroups } from '../../../bots/groups/bot-group-runtime'
 import { LlwBotGroupPolicyStore } from '../../../bots/llw-bot-group-policy-store'
 import {
   assertHumanOwnerPolicyCaller,

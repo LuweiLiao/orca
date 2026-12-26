@@ -1,8 +1,8 @@
 import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId
-} from '../../../../shared/execution-host/execution-host'
-import { PROJECT_FLOW_HISTORY_RUNTIME_CAPABILITY } from '../../../../shared/project-flow-history'
+} from '#shared/execution-host/execution-host'
+import { PROJECT_FLOW_HISTORY_RUNTIME_CAPABILITY } from '#shared/project-flow-history'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentSupportsCapability } from '@/runtime/rpc/compatibility/runtime-capability-proof'
 import type {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { AgentSudoMode } from '../../shared/agent-sudo-types'
+import type { AgentSudoMode } from '#shared/agent-sudo-types'
 import { createAgentSudoDecision, describeSudoCommand } from './agent-sudo-decision'
 
 function setup(mode: AgentSudoMode, confirmAnswer = true) {

@@ -1,12 +1,12 @@
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
-import { parseExecutionHostId } from '../../../shared/execution-host/execution-host'
+import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   ConversationReferenceCreateParams,
   ConversationReferenceReadParams,
   ConversationReferenceRetargetParams,
   ConversationReferenceSchema,
   parseConversationReferenceUri
-} from '../../../shared/conversation-reference'
+} from '#shared/conversation-reference'
 import {
   createLocalConversationReference,
   readLocalConversationReference,

@@ -68,5 +68,5 @@ it('offers the selection when Chromium dispatches selectionchange after mouseup'
   act(() => {
     vi.runOnlyPendingTimers()
   })
-  expect(screen.getByRole('button', { name: 'Add to chat' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Add to Chat' })).toBeTruthy()
 })

@@ -29,7 +29,7 @@ import {
   CHAT_CAPABILITIES_OPTION,
   readChatSelection,
   supportsChatCapabilities
-} from '../../../../shared/agent-session/options/protocol/agent-session-chat-capabilities'
+} from '#shared/agent-session/options/protocol/agent-session-chat-capabilities'
 
 function acceptsOptionPick(
   agents: Pick<StructuredAgentRegistry, 'definition'>,

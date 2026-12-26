@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest'
-import { pdfViewPositionCache } from '@/components/editor/model-lifetime/retention/editor-view-state-cache'
+import { pdfViewPositionCache } from '@/lib/editor/view-state/editor-view-state-cache'
 import { pdfViewPositionStore } from './pdf-view-position-storage'
 
 afterEach(() => {

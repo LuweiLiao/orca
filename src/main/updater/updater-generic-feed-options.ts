@@ -1,7 +1,6 @@
 import {
   hasDedicatedReleaseRepo,
   LEGACY_WINDOWS_ARM64_UPDATE_CHANNEL,
-  MAIN_RELEASE_REPO,
   WINDOWS_ARM64_UPDATE_CHANNEL,
   WINDOWS_X64_UPDATE_CHANNEL,
   type ReleaseChannel
@@ -50,10 +49,4 @@ export function getGenericUpdateFeedOptions(
     useMultipleRangeRequest: false,
     ...(channel ? { channel } : {})
   }
-}
-
-export function getMainReleaseFeedOptions(): GenericUpdateFeedOptions {
-  return getGenericUpdateFeedOptions(
-    `https://github.com/${MAIN_RELEASE_REPO}/releases/latest/download`
-  )
 }

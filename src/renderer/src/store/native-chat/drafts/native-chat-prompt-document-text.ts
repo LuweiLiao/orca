@@ -16,18 +16,18 @@ import {
   BOT_GROUP_MENTION_NODE,
   botGroupMentionContent,
   botGroupMentionNodeText
-} from '../../../../../../shared/native-chat/input/composer/dom/llw-bot-group-mention'
+} from '#shared/native-chat/input/composer/dom/llw-bot-group-mention'
 import {
   CONVERSATION_REFERENCE_NODE,
   conversationReferenceToken,
   splitConversationReferences
-} from '../../../../../shared/conversation-reference'
+} from '#shared/conversation-reference'
 import {
   ORCHESTRATION_REFERENCE_NODE,
   splitOrchestrationReferences
-} from '../../../../../shared/native-chat-orchestration-reference'
+} from '#shared/native-chat-orchestration-reference'
 import { nativeChatOrchestrationAttributes } from '@/components/native-chat/orchestration-cards/native-chat-orchestration-instruction'
-import { reviewNotesBlockToken } from '../../../../../shared/file-review/review-notes-block'
+import { reviewNotesBlockToken } from '#shared/file-review/review-notes-block'
 import {
   promptTextWithReviewNotes,
   REVIEW_NOTES_NODE

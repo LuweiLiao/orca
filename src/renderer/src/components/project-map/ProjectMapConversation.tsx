@@ -9,11 +9,11 @@ import {
   structuredAgentSessionTargetForHost
 } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { useTranslate } from '@/i18n/use-translate'
-import { isStructuredTab } from '../../../../shared/agent-session/view/structured-agent-session-tab'
-import { structuredAgentSessionTabId } from '../../../../shared/agent-session/view/structured-agent-session-projection'
-import type { OrchestrationChatSession } from '../../../../shared/agent-status/contracts/agent-status-types'
-import type { DashboardCard } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
-import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
+import { isStructuredTab } from '#shared/agent-session/view/structured-agent-session-tab'
+import { structuredAgentSessionTabId } from '#shared/agent-session/view/structured-agent-session-projection'
+import type { OrchestrationChatSession } from '#shared/agent-status/contracts/agent-status-types'
+import type { DashboardCard } from '#shared/agent-status/presentation/dashboard-snapshot'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
 import type { ProjectMapChat } from './project-map-lineage'
 
 function findStructuredTab(

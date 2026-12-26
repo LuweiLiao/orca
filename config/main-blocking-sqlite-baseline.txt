@@ -10,6 +10,8 @@
 8 src/main/bots/items/bot-items-edits.ts
 2 src/main/bots/items/bot-items-linked-worker-print-reads.ts
 2 src/main/bots/items/bot-items-linked-worker-prints.ts
+5 src/main/bots/llw-bot-group-policy-store.ts # LLW bot group workspace policy store on orchestration SQLite
+11 src/main/bots/llw-chat-offer-store.ts # LLW chat offer state store on orchestration SQLite
 15 src/main/bots/requests/bot-replaced-home-requests.ts
 13 src/main/bots/runs/bot-side-chat-active-runs.ts
 2 src/main/bots/work/bot-work-server-owned-worker-rows.ts
@@ -183,6 +185,7 @@
 6 src/main/runtime/orchestration/db/reset/removed-orchestration-work-store.ts
 2 src/main/runtime/orchestration/db/runs/active-runs.ts
 8 src/main/runtime/orchestration/db/runs/legacy-coordinator-mail-takeover.ts
+10 src/main/runtime/orchestration/db/project-flow/project-flow-log-store.ts # LLW project flow log persistence on orchestration SQLite
 10 src/main/runtime/orchestration/db/runs/run-binding.ts
 7 src/main/runtime/orchestration/db/runs/run-coordinator-handover.ts
 13 src/main/runtime/orchestration/db/runs/run-coordinator-mail-routing.ts
@@ -190,7 +193,7 @@
 29 src/main/runtime/orchestration/db/runs/run-store.ts # moved from run-lookup.ts and run-create.ts
 18 src/main/runtime/orchestration/db/schema/adopt-legacy-run.ts
 10 src/main/runtime/orchestration/db/schema/backfill-legacy-question-threads.ts
-15 src/main/runtime/orchestration/db/schema/create-tables.ts
+16 src/main/runtime/orchestration/db/schema/create-tables.ts # +1 LLW project_flow_log table creation at DB open
 4 src/main/runtime/orchestration/db/schema/ensure-runtime-schema-indexes.ts # one-shot post-migration column check and runtime index/trigger install moved out of orchestration-db.ts at database open
 13 src/main/runtime/orchestration/db/schema/migrate-legacy-contract-storage.ts
 2 src/main/runtime/orchestration/db/schema/migrate-mailbox-pointer-enter-v33.ts
@@ -323,6 +326,7 @@
 2 src/main/runtime/orchestration/workers/lifecycle/worker-created-terminal-owner.ts
 9 src/main/runtime/orchestration/workers/reports/unread-worker-mail-bounce.ts
 4 src/main/runtime/orchestration/workers/turn-stops/chat-request-error-read.ts
+2 src/main/runtime/orchestration/workers/turn-stops/chat-worker-unreported-turn-escalation.ts # LLW unreported chat worker turn escalation on orchestration SQLite
 4 src/main/runtime/orchestration/workers/turn-stops/restart-worker-stop-report.ts
 2 src/main/runtime/rpc/methods/orchestration/access/peer-run-access.ts
 2 src/main/runtime/rpc/methods/orchestration/federation/peer-run-methods.ts

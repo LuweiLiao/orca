@@ -1,4 +1,4 @@
-import { readNativeChatQuotableSelection } from '../../../../../shared/native-chat/input/quotes/native-chat-quote-selection'
+import { readNativeChatQuotableSelection } from '#shared/native-chat/input/quotes/native-chat-quote-selection'
 
 export type NativeChatAnnotationAnchor = {
   quote: string

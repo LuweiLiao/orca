@@ -4,7 +4,7 @@ import type {
   CodexUsageSessionRow
 } from '#shared/agent-usage/analytics/codex-usage-types'
 import type { CodexUsagePersistedState } from './types'
-import { withoutFastLabel } from './codex-model-pricing'
+import { withoutFastLabel } from '#shared/agent-usage/pricing/codex-model-pricing'
 import { getFilteredSessions, getScopedSessionModels } from './codex-usage-scope-filters'
 import { buildScopedUsageSessionRow } from '../usage/rollups/scoped-recent-session-rows'
 

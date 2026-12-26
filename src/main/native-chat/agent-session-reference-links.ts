@@ -4,13 +4,13 @@
 import type {
   AgentSessionReferenceLink,
   AgentSessionReferenceSession
-} from '../../shared/agent-session/agent-session-reference-link'
-import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
+} from '#shared/agent-session/agent-session-reference-link'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import {
   conversationReferenceSnapshotCount,
   parseConversationReferenceUri,
   splitConversationReferences
-} from '../../shared/conversation-reference'
+} from '#shared/conversation-reference'
 import { readConversationReferenceJournal } from '../ai-vault/conversation-reference-journal'
 import { journalConversationMessages } from '../ai-vault/conversation-reference-reader'
 import { saveConversationReferenceLinks } from '../ai-vault/conversation-reference-link-store'

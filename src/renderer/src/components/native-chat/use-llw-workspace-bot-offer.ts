@@ -13,20 +13,17 @@ import { botHostHas } from '@/lib/bot-host-status'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import { BOTS_TEMPLATES_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
-import { BOT_AGENTS, type Bot } from '../../../../shared/bot-types'
-import { proposalCreateParams } from '../../../../shared/bots/create/bot-proposal'
-import type {
-  LlwChatOfferState,
-  LlwWorkspaceBotCreateOffer
-} from '../../../../shared/bots/llw-chat-offers'
+import { BOTS_TEMPLATES_RUNTIME_CAPABILITY } from '#shared/bot-runtime-capabilities'
+import { BOT_AGENTS, type Bot } from '#shared/bot-types'
+import { proposalCreateParams } from '#shared/bots/create/bot-proposal'
+import type { LlwChatOfferState, LlwWorkspaceBotCreateOffer } from '#shared/bots/llw-chat-offers'
 import {
   LOCAL_EXECUTION_HOST_ID,
   UNRESOLVED_OWNER_HOST_ID
-} from '../../../../shared/execution-host/execution-host'
-import type { BotCreateParams } from '../../../../shared/rpc-contract/bots-params'
+} from '#shared/execution-host/execution-host'
+import type { BotCreateParams } from '#shared/rpc-contract/bots-params'
 import { botOfferRoutes, type BotOfferRoute } from '../bots/requests/bot-offer-acceptance'
-import { botErrorMessage } from '../bots/bot-presentation'
+import { botErrorMessage } from '../bots/core/bot-presentation'
 import type { BotOfferDialogAcceptance } from '../bots/requests/use-bot-offer-host-choice'
 import { useOwnInstallation } from '../bots/hosts/use-paired-server-client-mentions'
 import { useLlwChatOfferState } from './llw-bot-cards'

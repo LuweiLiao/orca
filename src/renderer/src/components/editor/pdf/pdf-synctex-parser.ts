@@ -1,4 +1,4 @@
-import { resolveRuntimePath } from '../../../../../shared/file-access/cross-platform-path'
+import { resolveRuntimePath } from '#shared/file-access/cross-platform-path'
 
 /** A rectangle on a PDF page in PDF points, origin at the page's top-left, y growing down. */
 export type SynctexRect = { page: number; left: number; top: number; width: number; height: number }

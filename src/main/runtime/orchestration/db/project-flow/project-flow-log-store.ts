@@ -1,13 +1,10 @@
-import type {
-  ProjectFlowEndpoint,
-  ProjectFlowEvent
-} from '../../../../../shared/project-flow-event'
+import type { ProjectFlowEndpoint, ProjectFlowEvent } from '#shared/project-flow-event'
 import {
   parseProjectFlowHistoryPage,
   PROJECT_FLOW_HISTORY_MAX_PAGE,
   type ProjectFlowHistoryKind,
   type ProjectFlowHistoryPage
-} from '../../../../../shared/project-flow-history'
+} from '#shared/project-flow-history'
 import { OrchestrationError } from '../../orchestration-error'
 import type { OrchestrationDb } from '../orchestration-db'
 
@@ -207,18 +204,4 @@ export function pruneProjectFlowLogIfDue(this: OrchestrationDb, now = Date.now()
   } catch (error) {
     console.warn('[orchestration] project flow log prune failed:', error)
   }
-}
-
-export type ProjectFlowLogStoreMethods = {
-  appendProjectFlowLog: typeof appendProjectFlowLog
-  readProjectFlowHistory: typeof readProjectFlowHistory
-  pruneProjectFlowLog: typeof pruneProjectFlowLog
-}
-
-export function attachProjectFlowLogStore(ctor: { prototype: object }): void {
-  Object.assign(ctor.prototype, {
-    appendProjectFlowLog,
-    readProjectFlowHistory,
-    pruneProjectFlowLog
-  })
 }

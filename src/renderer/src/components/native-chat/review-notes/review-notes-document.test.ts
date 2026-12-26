@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { matchesDeliveredDiffComment } from '../../../../../shared/file-review/diff-comment-mutation'
-import type { DiffComment } from '../../../../../shared/file-review/diff-comment-types'
+import { matchesDeliveredDiffComment } from '#shared/file-review/diff-comment-mutation'
+import type { DiffComment } from '#shared/file-review/diff-comment-types'
 import type { DiffCommentOwner } from '@/store/slices/diff-comments/diff-comment-owner'
-import { promptTextContent } from '../composer/editor/native-chat-prompt-document-text'
+import { promptTextContent } from '@/store/native-chat/drafts/native-chat-prompt-document-text'
 import {
   extractReviewNotesFromDocument,
   normalizeReviewNoteRefs,

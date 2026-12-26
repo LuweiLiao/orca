@@ -5,8 +5,8 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatMarkdownReviewCardQuote } from '@/lib/editor/markdown/review-notes/markdown-review-notes'
 import { ImeTextarea } from '@/lib/text-input/ime/ime-text-field'
-import type { PdfNoteTexSource } from '../../../../../shared/file-review/diff-comment-types'
-import { formatPdfNoteTexLocation } from '../../../../../shared/file-review/diff-comments-format'
+import type { PdfNoteTexSource } from '#shared/file-review/diff-comment-types'
+import { formatPdfNoteTexLocation } from '#shared/file-review/diff-comments-format'
 
 /** The note box for a region just marked on a PDF page: what it covers, and the note itself. */
 export function PdfNoteComposer({

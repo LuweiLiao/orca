@@ -1,5 +1,5 @@
 import type { JSONContent } from '@tiptap/core'
-import { withConversationReferenceInstructions } from '../../../../../../shared/conversation-reference'
+import { withConversationReferenceInstructions } from '#shared/conversation-reference'
 import { promptOrchestrationCards } from '../../orchestration-cards/native-chat-prompt-orchestration-cards'
 import { withNativeChatTextDelegation } from '../../orchestration-cards/native-chat-text-delegation-store'
 import {
@@ -7,7 +7,7 @@ import {
   prepareNativeChatAnnotatedMessage
 } from '../../annotations/native-chat-annotation-delivery'
 import { structuredSendOnSettled } from '../../review-notes/native-chat-review-notes-delivery'
-import type { StructuredAgentSessionSendRequest } from '../../session/structured/delivery/structured-agent-session-send-slot'
+import type { StructuredAgentSessionSendRequest } from '@/lib/agent-session/messaging/structured-delivery/structured-agent-session-send-slot'
 
 export function enrichNativeChatStructuredSend({
   hostCommand,
@@ -29,7 +29,7 @@ export function enrichNativeChatStructuredSend({
   stagedRelease: (() => void) | undefined
 }): {
   dispatchText: string
-  hooks: Pick<StructuredAgentSessionSendRequest, 'onCreated' | 'onSettled'>
+  hooks: Partial<Pick<StructuredAgentSessionSendRequest, 'onCreated' | 'onSettled'>>
 } {
   // Cards the composer showed for exactly the words they typed, unless it already holds some.
   const messageText = hostCommand

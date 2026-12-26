@@ -5,32 +5,68 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   AGENT_SESSION_RECORD_SCHEMA_VERSION,
   type AgentSessionRecord
-} from '../../../../shared/agent-session/lifecycle/agent-session-record'
+} from '#shared/agent-session/lifecycle/agent-session-record'
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
-import type { Bot } from '../../../../shared/bot-types'
-import { makeTestBot } from '../../../../shared/bots/bot.test-fixture'
-import type { BotGroup, BotGroupMessage } from '../../../../shared/bots/bot-group'
-import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
+} from '#shared/agent-session/identity/orca-session-address'
+import type { Bot } from '#shared/bot-types'
+import { makeTestBot } from '#shared/bots/core/bot.test-fixture'
+import type { BotGroup, BotGroupMessage } from '#shared/bots/groups/bot-group'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import { runtimeBotGroups } from '../../../bots/groups/bot-group-runtime'
 import { setStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
-import type { RpcRequest, RpcResponse } from '../core'
-import { RuntimeRpcRequestAdmission } from '../server/runtime-rpc-request-admission'
+import type { RpcAnyMethodDeclaration, RpcRequest, RpcResponse } from '../core'
+import { RpcDispatcher } from '../dispatcher'
+import { errorResponse } from '../responses/rpc-response'
+import { ClientAdmission } from '../server/client-admission'
+import { LocalRpcRequests } from '../server/local-rpc-requests'
+import { LongPollAdmission } from '../server/long-poll-admission'
 import { BOT_CREATE_OFFER_METHOD } from './bots-create-offer'
 import { LLW_BOT_GROUP_OFFER_RPC_METHODS } from './llw-bot-group-offers'
 import { LLW_BOT_GROUP_RPC_METHODS } from './llw-bot-groups'
 import { LLW_CHAT_OFFER_RPC_METHODS } from './llw-workspace-bot-create-offer'
 
-class LocalSocketAdmissionHarness extends RuntimeRpcRequestAdmission {
+class LocalSocketAdmissionHarness {
+  private readonly authToken = 'test-local-token'
+  private readonly dispatcher: RpcDispatcher
+  private readonly localRequests: LocalRpcRequests
+
+  constructor(options: {
+    runtime: OrcaRuntimeService
+    methods: readonly RpcAnyMethodDeclaration[]
+  }) {
+    this.dispatcher = new RpcDispatcher({ runtime: options.runtime, methods: options.methods })
+    this.localRequests = new LocalRpcRequests({
+      authToken: this.authToken,
+      admission: new ClientAdmission(false, {
+        runtimeId: () => options.runtime.getRuntimeId(),
+        isStreamingMethod: () => false
+      }),
+      longPolls: new LongPollAdmission(),
+      dispatcher: this.dispatcher,
+      buildError: (id, code, message) =>
+        errorResponse(id, { runtimeId: options.runtime.getRuntimeId() }, code, message),
+      ownerPairingAdmin: () => {
+        throw new Error('Unexpected pairing admin call in test harness')
+      }
+    })
+  }
+
   readonly token = () => this.authToken
 
   async sendLocal(request: Omit<RpcRequest, 'authToken'>): Promise<RpcResponse> {
-    return this.handleMessage(JSON.stringify({ ...request, authToken: this.authToken }))
+    return await new Promise<RpcResponse>((resolve) => {
+      void this.localRequests.receive(
+        JSON.stringify({ ...request, authToken: this.authToken }),
+        (raw) =>
+          // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: LocalRpcRequests.receive always serializes an RpcResponse.
+          resolve(JSON.parse(raw) as RpcResponse)
+      )
+    })
   }
 
   async dispatchScoped(
@@ -140,13 +176,13 @@ function createAdmissionFixture() {
     [workerSessionId, makeSessionRecord(workerSessionId, folderWsId, 'folder')]
   ])
 
-  const run = db.createRun({
+  const run = db.runs.createRun({
     objective: 'admission-test',
     coordinatorHandle: `orca_session_id:${wsSessionId}`,
     coordinatorPaneKey: null
   })
-  const task = db.createTask({ runId: run.id, spec: 'worker task' })
-  db.createDispatchContext({
+  const task = db.tasks.createTask({ runId: run.id, spec: 'worker task' })
+  db.dispatches.createDispatchContext({
     taskId: task.id,
     assigneeHandle: `orca_session_id:${workerSessionId}`,
     creator: { kind: 'session', orcaSessionId: toSessionId(wsSessionId) },
@@ -240,7 +276,6 @@ function createAdmissionFixture() {
 
   const admission = new LocalSocketAdmissionHarness({
     runtime: typedRuntime,
-    userDataPath,
     methods: [
       ...LLW_BOT_GROUP_RPC_METHODS,
       ...LLW_BOT_GROUP_OFFER_RPC_METHODS,

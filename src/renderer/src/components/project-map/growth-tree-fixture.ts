@@ -3,8 +3,8 @@ import type {
   DashboardCardDotState,
   DashboardSnapshot,
   DashboardWorkspace
-} from '../../../../shared/agent-status/presentation/dashboard-snapshot'
-import type { AgentSessionReferenceLink } from '../../../../shared/agent-session/agent-session-reference-link'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
+import type { AgentSessionReferenceLink } from '#shared/agent-session/agent-session-reference-link'
 import type { ProjectMapForkInput } from './project-map-graph'
 import type { GrowthTreeInput } from './growth-tree-build'
 

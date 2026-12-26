@@ -1,5 +1,5 @@
 import { remarkNativeChatImageFileLinks } from '../media/images/native-chat-image-file-links'
-import { withoutConversationReferenceInstructions } from '../../../../../shared/conversation-reference'
+import { withoutConversationReferenceInstructions } from '#shared/conversation-reference'
 import { renderLlwReferenceAnchor } from './native-chat-markdown-reference-anchor'
 import {
   Children,

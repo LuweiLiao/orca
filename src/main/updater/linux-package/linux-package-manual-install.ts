@@ -1,4 +1,4 @@
-import type { UpdateStatus } from '../../../shared/updater/update-status-types'
+import type { UpdateStatus } from '#shared/updater/update-status-types'
 import type { getLinuxPackageType } from './linux-update-package-type'
 import type { UpdateInstallMode } from '../lifecycle/updater-state'
 

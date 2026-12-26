@@ -1,22 +1,22 @@
 import { randomUUID } from 'node:crypto'
 import type { z } from 'zod'
-import type { AgentJournalPlainStatusItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '../../../../shared/agent-session/journal/agent-session-turn-notice'
-import type { Bot } from '../../../../shared/bot-types'
-import type { BotGroupReplyMode } from '../../../../shared/bots/bot-group'
+import type { AgentJournalPlainStatusItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '#shared/agent-session/journal/agent-session-turn-notice'
+import type { Bot } from '#shared/bot-types'
+import type { BotGroupReplyMode } from '#shared/bots/groups/bot-group'
 import {
   LLW_BOT_GROUP_CREATE_OFFER_FRAME_KIND,
   LlwBotGroupCreateOfferSchema,
   llwBotGroupCreateOfferText,
   type LlwBotGroupCreateOffer
-} from '../../../../shared/bots/llw-chat-offers'
+} from '#shared/bots/llw-chat-offers'
 import {
   LlwBotGroupAcceptOfferParams,
   LlwBotGroupCreateOfferParams,
   type LlwBotGroupAcceptOfferResult,
   type LlwBotGroupCreateOfferResult
-} from '../../../../shared/rpc-contract/llw-chat-offer-params'
-import { runtimeBotGroups } from '../../../bots/bot-group-runtime'
+} from '#shared/rpc-contract/llw-chat-offer-params'
+import { runtimeBotGroups } from '../../../bots/groups/bot-group-runtime'
 import {
   LlwChatOfferStore,
   runLlwOfferSerialized,

@@ -7,7 +7,7 @@ import { IMAGE_COMMAND_SPECS } from '../specs/image'
 import {
   ImageDisplayTarget,
   ShowImageParams
-} from '../../shared/rpc-contract/structured-agent-session/agent-image-display-params'
+} from '#shared/rpc-contract/structured-agent-session/agent-image-display-params'
 import type { RuntimeClient } from '../runtime/client'
 
 afterEach(() => {

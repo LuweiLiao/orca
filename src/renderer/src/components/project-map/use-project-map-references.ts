@@ -12,9 +12,9 @@ import {
   isAgentSessionReferenceSession,
   type AgentSessionReferenceLink,
   type AgentSessionReferenceSession
-} from '../../../../shared/agent-session/agent-session-reference-link'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import { normalizeExecutionHostId } from '../../../../shared/execution-host/execution-host'
+} from '#shared/agent-session/agent-session-reference-link'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import { normalizeExecutionHostId } from '#shared/execution-host/execution-host'
 import type { ProjectMapChat, ProjectMapHistoryChat } from './project-map-lineage'
 
 // Under the request's 2048 cap, so a project with more chats is read in pages instead of refused.
