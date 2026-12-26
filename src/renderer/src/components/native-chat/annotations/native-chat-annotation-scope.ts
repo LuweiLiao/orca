@@ -1,4 +1,4 @@
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 /** One structured conversation's annotations, shared by every pane that shows it. */
 export function structuredNativeChatAnnotationScopeKey(

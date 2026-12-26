@@ -1,9 +1,8 @@
 import { chmod, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { delimiter, join } from 'node:path'
 import { randomBytes } from 'node:crypto'
-import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
-import type { AgentSudoMode, AgentSudoStatus } from '../../shared/agent-sudo-types'
-import { readInheritedPath } from '../ipc/pty/host-env/path'
+import { writeSecureFileAsync } from '#shared/secure-storage/secure-file-async-write'
+import type { AgentSudoMode, AgentSudoStatus } from '#shared/agent-sudo-types'
 import {
   startAgentSudoAskpassServer,
   type AgentSudoAskpassServer
@@ -108,7 +107,7 @@ export class AgentSudoService {
       return
     }
     const { askpass, shimBinDir, endpoint } = this.paths
-    const others = readInheritedPath(env, platform)
+    const others = (env.PATH ?? process.env.PATH ?? '')
       .split(delimiter)
       .filter((entry) => entry.length > 0 && entry !== shimBinDir)
     if (!this.isActive()) {

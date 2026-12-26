@@ -11,9 +11,9 @@ import type {
   LanguageServerId,
   LanguageServerMessageEvent,
   LanguageServerStartResult
-} from '../../shared/language-server-types'
+} from '#shared/language-server-types'
 import { resolveCommandOnLocalPath } from '../command-path/command-path-resolver'
-import { abortWhenRendererGone } from '../ipc/renderer-requests/renderer-lifetime-abort'
+import { addFanoutListeners } from '../runtime/events/event-listener-fanout'
 import {
   hydrateShellPath,
   mergePathSegments
@@ -68,15 +68,21 @@ export async function startLanguageServer(
     return { ok: false, reason: 'failed', message: String(error) }
   }
   const sessionId = randomUUID()
-  const lifetime = abortWhenRendererGone(owner)
+  const releaseOwner = addFanoutListeners(
+    owner,
+    ['destroyed', 'render-process-gone', 'did-navigate'],
+    () => {
+      releaseOwner()
+      stopLanguageServer(sessionId)
+    }
+  )
   const session: Session = {
     child,
     owner,
     stderrTail: '',
-    releaseOwner: lifetime.dispose
+    releaseOwner
   }
   sessions.set(sessionId, session)
-  lifetime.signal.addEventListener('abort', () => stopLanguageServer(sessionId), { once: true })
 
   const reader = createLanguageServerMessageReader()
   child.stdout.on('data', (chunk: Buffer) => {

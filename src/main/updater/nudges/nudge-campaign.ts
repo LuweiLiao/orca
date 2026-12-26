@@ -1,5 +1,5 @@
 import { mainSessionFetch } from '../../network/main-session-fetch'
-import { MAIN_RELEASE_REPO } from '../../../shared/updater/release-channel'
+import { MAIN_RELEASE_REPO } from '#shared/updater/release-channel'
 import { compareVersions, isValidVersion } from '../releases/updater-fallback'
 import { recordRolloutPayload } from '../rollout/rollout-flags'
 

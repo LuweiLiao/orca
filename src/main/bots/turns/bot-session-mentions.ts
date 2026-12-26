@@ -10,7 +10,7 @@ import {
   mentionedServerBots,
   type BotMentionChat
 } from '../../../shared/bots/turns/bot-mention-context'
-import { mergeOrcaMentionContext } from '../../../shared/bots/llw-bot-group-mention-context'
+import { mergeOrcaMentionContext } from '#shared/bots/llw-bot-group-mention-context'
 import { soulSpecialty } from '../../../shared/bot-roster'
 import { botHomeFolder, localBotHomeFilesystem } from '../workspaces/bot-home'
 import { messageWords } from '../../../shared/agent-session/lifecycle/stopping/agent-session-stopped-history'

@@ -1,8 +1,8 @@
 import type { RefObject } from 'react'
-import { getNativeChatAgentProfile } from '../../../../../shared/native-chat/input/commands/native-chat-agent-profiles'
+import { getNativeChatAgentProfile } from '#shared/native-chat/input/commands/native-chat-agent-profiles'
 import type { NativeChatStructuredViewProps } from '../native-chat-view-types'
 import type { useStructuredAgentSession } from '../session/structured/use-structured-agent-session'
-import type { NativeChatComposerHandle } from '../composer/native-chat-composer-types'
+import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
 import type { NativeChatCapabilityControls } from './NativeChatCapabilityList'
 import { useNativeChatSkills } from '../composer/pickers/use-native-chat-skills'
 

@@ -1,4 +1,4 @@
-import { BROWSER_SITE_PERMISSION_LOCAL_FILES_ORIGIN } from '../../../../shared/browser/site-settings/browser-site-permission'
+import { BROWSER_SITE_PERMISSION_LOCAL_FILES_ORIGIN } from '#shared/browser/site-settings/browser-site-permission'
 
 /** The origin a page prompt names; null for opaque sites. */
 export function browserPagePromptOrigin(rawUrl: string | null): string | null {

@@ -1,6 +1,6 @@
-import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
-import { normalizeAgentActivityDisplayMode } from '../../../../../shared/agent-status/presentation/agent-activity-display-mode'
-import { normalizeWorktreeAgentOrder } from '../../../../../shared/agent-status/presentation/worktree-agent-order'
+import type { PersistedUIState } from '#shared/orca-profiles/persisted-ui-state-types'
+import { normalizeAgentActivityDisplayMode } from '#shared/agent-status/presentation/agent-activity-display-mode'
+import { normalizeWorktreeAgentOrder } from '#shared/agent-status/presentation/worktree-agent-order'
 
 export function hydrateAgentDisplayFields(ui: PersistedUIState) {
   return {

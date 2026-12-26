@@ -1,5 +1,5 @@
 import { translate } from '@/i18n/i18n'
-import type { LanguageServerId } from '../../../../shared/language-server-types'
+import type { LanguageServerId } from '#shared/language-server-types'
 import {
   createLanguageServerConnection,
   type LanguageServerConnection

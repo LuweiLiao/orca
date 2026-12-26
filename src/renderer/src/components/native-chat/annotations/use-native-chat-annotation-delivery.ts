@@ -1,5 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react'
-import type { AgentJournalSubmission } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
 import { getNativeChatAnnotationsStore } from './native-chat-annotations-store'
 import { nativeChatAnnotationDeliveryStorage } from './native-chat-annotation-delivery'
 

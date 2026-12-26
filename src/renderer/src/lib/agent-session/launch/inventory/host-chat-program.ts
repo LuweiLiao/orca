@@ -7,7 +7,7 @@ import {
 } from '../../../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 import { lastVerifiedRuntimeStatus } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
-import { isClaudeLauncherAgent } from '../../../../../../shared/agent-launch/catalog/claude-cli-launch-agents'
+import { isClaudeLauncherAgent } from '#shared/agent-launch/catalog/claude-cli-launch-agents'
 import type { AgentSessionChatProgram } from '../../../../../../shared/agent-session/agent-discovery/agent-session-agent-availability'
 import { chatProviderAgents } from '../../../../runtime/native-chat/agent-catalogs/chat-provider-agents'
 import {

@@ -1,9 +1,9 @@
-import { readAgentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
+import { readAgentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
 import {
   agentSessionFailureDetailText,
   quotedProviderDetail
-} from '../../../../../../shared/agent-session/failures/agent-session-failure-quoted-detail'
-import type { AgentJournalSubmission } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/failures/agent-session-failure-quoted-detail'
+import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 
 /** A submission reason as a clause: host sentences end in a period, legacy markers do not. */

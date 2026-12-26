@@ -1,7 +1,7 @@
 import { readdir, readFile, realpath, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { parseWindowsCmdShim } from '@orca/process-host/windows-cmd-shim-resolution'
-import type { LanguageServerId } from '../../shared/language-server-types'
+import type { LanguageServerId } from '#shared/language-server-types'
 import { isDescendantOrEqualExact } from '../filesystem/local-file-io/filesystem-path-containment'
 import { resolveCommandOnLocalPath } from '../command-path/command-path-resolver'
 

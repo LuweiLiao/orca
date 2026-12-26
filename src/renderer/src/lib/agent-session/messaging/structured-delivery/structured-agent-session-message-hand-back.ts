@@ -10,7 +10,7 @@ import {
   type ChatAttachmentSpan
 } from '../../../../../../shared/native-chat/attachments/native-chat-text-attachment-references'
 import type { AgentJournalMessageItem } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
-import { withoutConversationReferenceInstructions } from '../../../../../../shared/conversation-reference'
+import { withoutConversationReferenceInstructions } from '#shared/conversation-reference'
 import type {
   NativeChatComposerDraftImage,
   NativeChatComposerDraftOwner

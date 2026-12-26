@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type {
   AiVaultSearchHit,
   AiVaultSearchResponse
-} from '../../../../shared/ai-vault/search/ai-vault-search-types'
-import type { DashboardCard } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+} from '#shared/ai-vault/search/ai-vault-search-types'
+import type { DashboardCard } from '#shared/agent-status/presentation/dashboard-snapshot'
 import type { ProjectMapAgent, ProjectMapGraph } from './project-map-graph'
 import { projectMapMessageHits, projectMapSearchProjectKey } from './project-map-message-search'
 

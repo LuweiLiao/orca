@@ -4,7 +4,7 @@ import type {
   LanguageServerMessageEvent,
   LanguageServerStartArgs,
   LanguageServerStartResult
-} from '../../shared/language-server-types'
+} from '#shared/language-server-types'
 
 export type LanguageServerApi = {
   start: (args: LanguageServerStartArgs) => Promise<LanguageServerStartResult>

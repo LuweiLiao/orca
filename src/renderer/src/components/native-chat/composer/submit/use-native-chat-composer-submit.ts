@@ -14,10 +14,7 @@ import {
   clearNativeChatComposerDraftIfUnchanged,
   readNativeChatComposerDraft
 } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
-import {
-  isBareStructuredAgentSessionGoalCommand,
-  isStructuredAgentSessionHostCommand
-} from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
+import { isBareStructuredAgentSessionGoalCommand } from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
 import { isNativeChatComposerMessageDelivery } from './native-chat-composer-send-state'
 import {
   structuredAgentSessionGoalObjective,

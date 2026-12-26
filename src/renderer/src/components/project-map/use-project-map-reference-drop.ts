@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import type { ConversationReferenceCreate } from '../../../../shared/conversation-reference'
+import type { ConversationReferenceCreate } from '#shared/conversation-reference'
 import type { ProjectMapGraph } from './project-map-graph'
 import { insertReferenceInMapWindow } from './project-map-reference-drop'
 

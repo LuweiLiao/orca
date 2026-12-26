@@ -1,6 +1,6 @@
 import { STRUCTURED_AGENT_RUNTIME_METADATA } from '../runtime/agent-session/installation/structured-agent-runtime-metadata'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
-import { structuredLaunchProviderFor } from '../../shared/agent-launch/catalog/claude-cli-launch-agents'
+import { structuredLaunchProviderFor } from '#shared/agent-launch/catalog/claude-cli-launch-agents'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 
 export type StructuredCreateSupport = Awaited<

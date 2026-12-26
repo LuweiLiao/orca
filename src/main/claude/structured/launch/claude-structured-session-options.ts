@@ -13,7 +13,7 @@ import {
 } from '../../../native-chat/agent-session-wire/options/structured-agent-session-option-models'
 import { wireClaudeModels } from './claude-structured-catalog-listing'
 import { decodeStructuredAgentSessionOptionValue } from '../../../../shared/agent-session/options/selection/structured-agent-session-option-codec'
-import { readChatSelection } from '../../../../shared/agent-session/options/protocol/agent-session-chat-capabilities'
+import { readChatSelection } from '#shared/agent-session/options/protocol/agent-session-chat-capabilities'
 
 export function claudeObservedEffort(
   effort: string | null | undefined,

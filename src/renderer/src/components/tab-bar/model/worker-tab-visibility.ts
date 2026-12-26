@@ -2,8 +2,8 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { recomputeOn } from '@/lib/recompute-on'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
-import type { AgentStatusOrchestrationContext } from '../../../../../shared/agent-status/contracts/agent-status-types'
-import { parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
+import type { AgentStatusOrchestrationContext } from '#shared/agent-status/contracts/agent-status-types'
+import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
 
 // Why: dispatched workers already sit under their coordinator in the sidebar; one tab per worker
 // floods the strip. A worker tab shows once the user opens it (or it is active) and stays shown.

@@ -74,9 +74,6 @@ export const MOBILE_AGENT_SESSION_RPC_METHODS = [
   'agentSession.resumeUsageLimitContinue',
   // Skip on a Codex async question card; phones offer it where the host advertises it.
   'agentSession.skipAsyncQuestions',
-  // A conversation reference reads on the host that keeps the source conversation.
-  'conversation.createReference',
-  'conversation.read',
   // No-ops on a current host; kept until MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION passes the
   // mobile builds that still call them.
   'agentSession.hold',

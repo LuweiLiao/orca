@@ -2,19 +2,19 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AgentJournalPlainStatusItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalPlainStatusItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import type { Bot } from '../../../../shared/bot-types'
-import { makeTestBot } from '../../../../shared/bots/bot.test-fixture'
+} from '#shared/agent-session/identity/orca-session-address'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
+import type { Bot } from '#shared/bot-types'
+import { makeTestBot } from '#shared/bots/core/bot.test-fixture'
 import {
   LLW_BOT_GROUP_CREATE_OFFER_FRAME_KIND,
   readLlwChatOfferFrame
-} from '../../../../shared/bots/llw-chat-offers'
-import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+} from '#shared/bots/llw-chat-offers'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { OrchestrationSessionCaller } from '../../orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
@@ -40,7 +40,7 @@ vi.mock('../../../native-chat/agent-session-wire/host/structured-agent-session-r
   })
 }))
 
-vi.mock('../../../bots/bot-chat-session', () => ({
+vi.mock('../../../bots/chats/bot-chat-session', () => ({
   startBotSession: vi.fn(async () => 'bot-group-member-test-session'),
   requireStructuredHost: vi.fn(async () => ({}))
 }))

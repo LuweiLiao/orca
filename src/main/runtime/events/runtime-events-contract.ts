@@ -36,7 +36,6 @@ export type RuntimeEvents = {
   /** The host's activity marks while no window owns verdicts (not even withheld during reload); null otherwise. */
   readWindowlessMarks(): ActivityMarks | null
   notifyWorktreesChanged: WorkspaceChangeNotices['notifyWorktreesChanged']
-  notifyProjectFlow: WorkspaceChangeNotices['notifyProjectFlow']
   notifyReposChanged(): void
   notifyBranchRenamed(repoId: string): void
   notifyFolderWorkspaceChanged(): void
@@ -66,7 +65,6 @@ export const RUNTIME_EVENTS_API = [
   'notifyBranchRenamed',
   'notifyFolderWorkspaceChanged',
   'notifyMcpServersChanged',
-  'notifyProjectFlow',
   'notifyPullRequestChangedForRemoteClients',
   'notifyRelayHostRowsChanged',
   'notifyRelayHostsChanged',

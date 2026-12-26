@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import {
   reviewNotesBlockEntries,
   splitReviewNotesBlocks
-} from '../../../../../shared/file-review/review-notes-block'
+} from '#shared/file-review/review-notes-block'
 import { NativeChatReviewNotesPill } from './NativeChatReviewNotesPill'
 import { contentKeys } from './review-note-content-keys'
 

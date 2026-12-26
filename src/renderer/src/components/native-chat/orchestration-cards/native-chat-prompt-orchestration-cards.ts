@@ -2,7 +2,7 @@ import type { JSONContent } from '@tiptap/react'
 import {
   ORCHESTRATION_REFERENCE_NODE,
   type OrchestrationAgentSelection
-} from '../../../../../shared/native-chat-orchestration-reference'
+} from '#shared/native-chat-orchestration-reference'
 import { nativeChatOrchestrationSelection } from './native-chat-orchestration-instruction'
 
 /**

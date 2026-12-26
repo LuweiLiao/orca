@@ -2,18 +2,18 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { AgentJournalPlainStatusItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalPlainStatusItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../../../shared/agent-session/identity/orca-session-address'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import type { Bot } from '../../../../shared/bot-types'
-import { makeTestBot } from '../../../../shared/bots/bot.test-fixture'
+} from '#shared/agent-session/identity/orca-session-address'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
+import type { Bot } from '#shared/bot-types'
+import { makeTestBot } from '#shared/bots/core/bot.test-fixture'
 import {
   LLW_WORKSPACE_BOT_CREATE_OFFER_FRAME_KIND,
   readLlwChatOfferFrame
-} from '../../../../shared/bots/llw-chat-offers'
+} from '#shared/bots/llw-chat-offers'
 import { LlwChatOfferStore } from '../../../bots/llw-chat-offer-store'
 import type { StructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { OrchestrationSessionCaller } from '../../orchestration/addressing/orchestration-caller-identity'
@@ -43,7 +43,7 @@ vi.mock('../../../native-chat/agent-session-wire/host/structured-agent-session-r
   })
 }))
 
-vi.mock('../../../bots/bot-chat-session', () => ({
+vi.mock('../../../bots/chats/bot-chat-session', () => ({
   runtimeBotChats: () => ({ sendToChat: hoisted.sendToChat })
 }))
 
@@ -206,13 +206,13 @@ describe('LLW workspace bot create offer RPCs', () => {
   it('rejects workers, reports duplicate names, and persists dismissal', async () => {
     const workerSid = 'ws-worker-01'
     registerWorkspaceChat(workerSid)
-    const run = db.createRun({
+    const run = db.runs.createRun({
       objective: 'offer-test',
       coordinatorHandle: 'coord',
       coordinatorPaneKey: null
     })
-    const task = db.createTask({ runId: run.id, spec: workerSid })
-    db.createDispatchContext({
+    const task = db.tasks.createTask({ runId: run.id, spec: workerSid })
+    db.dispatches.createDispatchContext({
       taskId: task.id,
       assigneeHandle: `orca_session_id:${toSessionId(workerSid)}`,
       creator: { kind: 'system' },
