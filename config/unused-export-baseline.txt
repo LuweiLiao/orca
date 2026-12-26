@@ -101,6 +101,8 @@ mobile-relay-host-overlay-store.ts loadMobileRelayHostOverlays
 naming-settings-link.ts branchNamingSettingsTarget
 native-chat-image-thumbnail-codec.ts computeCompactThumbnailCacheKey
 native-chat-image-thumbnail-codec.ts isConfirmedStaticRasterBlob
+native-chat-image-reservation.ts forgetImageReservation
+native-chat-image-reservation.ts rememberImageReservation
 native-chat-media-ledger.ts nativeChatMediaBytesHeld
 native-chat-reveal-scheduler.ts nativeChatRevealStepFrames
 native-chat-slash-command-descriptions.ts findTruncatedDescriptionCollisions

@@ -2,7 +2,7 @@ import type { NotificationSettings } from '../../../shared/notifications/notific
 import type {
   ConversationReferenceCreate,
   ConversationReferenceRead
-} from '../../../shared/conversation-reference'
+} from '#shared/conversation-reference'
 
 /** Optional desktop facilities for runtime hosts, addressed by window id with plain data so a host outside Electron main can supply them.
  * Node hosts legitimately lack these; terminal creation uses background spawn without a window (#10333), and notifications route to paired clients. */

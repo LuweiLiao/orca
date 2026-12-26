@@ -1,4 +1,4 @@
-import { dashboardCardDisplayState } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+import { dashboardCardDisplayState } from '#shared/agent-status/presentation/dashboard-snapshot'
 import type { ProjectMapAgent, ProjectMapEdge, ProjectMapGraph } from './project-map-graph'
 
 /** A parent delegating at least this many chats shows them as one stack until expanded. */

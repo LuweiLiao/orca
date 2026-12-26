@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
-import type { SessionOptionDescriptor } from '../../../../../shared/native-chat/input/native-chat-session-options'
+import type { SessionOptionDescriptor } from '#shared/native-chat/input/native-chat-session-options'
 import {
   longContextPricingStage,
   longContextPricingThresholdTokens,
   type LongContextPricing
-} from '../../../../../shared/agent-usage/pricing/long-context-pricing-threshold'
+} from '#shared/agent-usage/pricing/long-context-pricing-threshold'
 import type { NativeChatStructuredComposerTransport } from '../composer/submit/native-chat-structured-composer-transport'
 
 function currentModelId(snapshot: readonly SessionOptionDescriptor[]): string | null {

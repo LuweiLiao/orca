@@ -24,7 +24,7 @@ import {
   updateStructuredAgentSessionPendingSend,
   type StructuredAgentSessionPendingSend
 } from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'
-import { structuredNativeChatAnnotationScopeKey } from '../../../annotations/native-chat-annotation-scope'
+import { structuredNativeChatAnnotationScopeKey } from '@/components/native-chat/annotations/native-chat-annotation-scope'
 
 export const STRUCTURED_AGENT_SESSION_SEND_BUDGET_MS = 30_000
 

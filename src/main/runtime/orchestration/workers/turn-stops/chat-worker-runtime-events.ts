@@ -2,7 +2,7 @@ import { ChatWorkerMoves } from './chat-worker-move'
 import type { AccountMove } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-account-move-transition'
 import { escalateChatWorkerError } from './chat-worker-error-escalation'
 import { escalateChatWorkerUnreportedTurn } from './chat-worker-unreported-turn-escalation'
-import type { AgentSessionTurnCompletion } from '../../../../../shared/agent-session/view/agent-session-turn-completion-wire'
+import type { AgentSessionTurnCompletion } from '#shared/agent-session/view/agent-session-turn-completion-wire'
 import type {
   StructuredAgentSessionIdleDeath,
   StructuredAgentSessionRequestFailure

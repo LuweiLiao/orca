@@ -13,7 +13,7 @@ import {
   BOT_GROUP_MENTION_PREFIX,
   botGroupMentionLabel,
   botGroupMentionTokens
-} from '../../../../shared/bots/llw-bot-group-mention-context'
+} from '#shared/bots/llw-bot-group-mention-context'
 import { BOT_ADDRESS_PREFIX } from '../../../../shared/bot-roster'
 import {
   showSlackBold,

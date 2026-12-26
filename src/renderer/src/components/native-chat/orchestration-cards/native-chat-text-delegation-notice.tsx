@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
-import type { AgentDelegationUnresolved } from '../../../../../shared/agent-delegation-text-resolution'
+import type { AgentDelegationUnresolved } from '#shared/agent-delegation-text-resolution'
 import type { NativeChatComposerNotice } from '../composer/controls/native-chat-composer-notice'
 import {
   nativeChatOrchestrationAssignment,

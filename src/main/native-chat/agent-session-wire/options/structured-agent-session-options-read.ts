@@ -26,7 +26,7 @@ import {
   type StructuredAgentSessionLiveOptionsContext
 } from './structured-agent-session-live-options-read'
 import { structuredAgentSessionImmediatePermission } from './structured-agent-session-launch-permission'
-import { chatCapabilitiesReport } from '../../../../shared/agent-session/options/protocol/agent-session-chat-capabilities'
+import { chatCapabilitiesReport } from '#shared/agent-session/options/protocol/agent-session-chat-capabilities'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import { readStructuredSessionRecovery } from '../recovery/structured-agent-session-recovery-read'
 import { fillUnknownModelEfforts } from '../../../../shared/agent-session/options/model-catalog/agent-session-model-efforts'

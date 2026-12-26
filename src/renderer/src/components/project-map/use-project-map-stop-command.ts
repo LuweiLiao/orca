@@ -2,12 +2,12 @@ import { useCallback } from 'react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
-import { useConfirmationDialog } from '@/components/dismiss/confirmation/confirmation-dialog-context'
+import { useConfirmationDialog } from '@/lib/confirmation/confirmation-dialog-context'
 import type { ProjectMapAgent } from './project-map-graph'
 import { projectMapAgentTitle } from './project-map-labels'
 import { projectMapStopRouteOf } from './project-map-stop-route'
 import { stopProjectMapRoute } from './project-map-stop-run'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** Stop on one node: confirmed first, never put on the undo stack since a stop cannot be taken back. */
 export function useProjectMapStopCommand(): (agent: ProjectMapAgent) => Promise<void> {

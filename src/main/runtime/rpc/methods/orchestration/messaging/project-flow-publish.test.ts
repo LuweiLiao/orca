@@ -13,14 +13,16 @@ function setup() {
   } as unknown as OrcaRuntimeService
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: publishMessageFlow only calls getRun.
   const db = {
-    getRun: (id: string) =>
-      id === 'run1'
-        ? {
-            coordinator_handle: null,
-            coordinator_pane_key: 'coord-pane',
-            coordinator_orca_session_id: null
-          }
-        : undefined
+    runs: {
+      getRun: (id: string) =>
+        id === 'run1'
+          ? {
+              coordinator_handle: null,
+              coordinator_pane_key: 'coord-pane',
+              coordinator_orca_session_id: null
+            }
+          : undefined
+    }
   } as unknown as OrchestrationDb
   return { notifyProjectFlow, runtime, db }
 }

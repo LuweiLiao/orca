@@ -25,7 +25,7 @@ import * as ExecutionHost from '../../../../../shared/execution-host/execution-h
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { useAgentMenuDetection } from './use-agent-menu-detection'
 import { useAgentMenuSettingsSubscription } from './use-agent-menu-settings-subscription'
-import * as ClaudeLaunchers from '../../../../../shared/agent-launch/catalog/claude-cli-launch-agents'
+import * as ClaudeLaunchers from '#shared/agent-launch/catalog/claude-cli-launch-agents'
 import { publishedChatAnswer } from './published-chat-answer'
 import { workspaceKindForWorktreeId } from '../../../../../shared/agent-launch/contracts/workspace-launch-kind'
 import {

@@ -1,8 +1,8 @@
-import type { OrchestrationChatSession } from '../../../../shared/agent-status/contracts/agent-status-types'
+import type { OrchestrationChatSession } from '#shared/agent-status/contracts/agent-status-types'
 import {
   dashboardCardDisplayState,
   type DashboardSnapshot
-} from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
 import {
   buildProjectMapGraph,
   type ProjectMapAgent,

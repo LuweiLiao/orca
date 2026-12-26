@@ -13,7 +13,7 @@ import {
 import {
   DEFAULT_WORKTREE_AGENT_ORDER,
   normalizeWorktreeAgentOrder
-} from '../../../../../shared/agent-status/presentation/worktree-agent-order'
+} from '#shared/agent-status/presentation/worktree-agent-order'
 import { DEFAULT_SHOW_SLEEPING_WORKSPACES } from '../../../../../shared/workspace-view/sleeping-workspace-visibility'
 import { DEFAULT_STATUS_BAR_ITEMS } from '../../../../../shared/status-bar/status-bar-defaults'
 import {

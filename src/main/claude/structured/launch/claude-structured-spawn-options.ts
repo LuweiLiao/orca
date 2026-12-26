@@ -12,7 +12,7 @@ import {
 } from './claude-structured-options'
 import type { ClaudeCliFlagFact } from '../../cli-capabilities/claude-cli-flag-support'
 import { claudeChatCapabilitySettings } from './claude-chat-capabilities'
-import { CHAT_CAPABILITIES_OPTION } from '../../../../shared/agent-session/options/protocol/agent-session-chat-capabilities'
+import { CHAT_CAPABILITIES_OPTION } from '#shared/agent-session/options/protocol/agent-session-chat-capabilities'
 
 /** Saved choices replace configured flags so the CLI receives each flag once. */
 function withoutConfiguredFlag(

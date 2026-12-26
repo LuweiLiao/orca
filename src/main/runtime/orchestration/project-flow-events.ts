@@ -1,5 +1,5 @@
-import type { ProjectFlowEndpoint, ProjectFlowEvent } from '../../../shared/project-flow-event'
-import { parseOrcaSessionAddress } from '../../../shared/agent-session/identity/orca-session-address'
+import type { ProjectFlowEndpoint, ProjectFlowEvent } from '#shared/project-flow-event'
+import { parseOrcaSessionAddress } from '#shared/agent-session/identity/orca-session-address'
 import type { LifecycleReconciliationResult } from './workers/lifecycle/lifecycle-reconciliation'
 import type { OrchestrationCoordinatorKey } from './addressing/orchestration-caller-identity'
 import type { MessageRow } from './db/orchestration-records'

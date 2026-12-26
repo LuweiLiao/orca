@@ -1,5 +1,5 @@
-import type { AiVaultSession } from '../../../shared/ai-vault/contracts/ai-vault-types'
-import type { ConversationReferenceCreate } from '../../../shared/conversation-reference'
+import type { AiVaultSession } from '#shared/ai-vault/contracts/ai-vault-types'
+import type { ConversationReferenceCreate } from '#shared/conversation-reference'
 
 export function aiVaultConversationReference(
   session: AiVaultSession,

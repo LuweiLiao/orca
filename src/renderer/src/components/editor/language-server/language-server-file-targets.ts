@@ -7,9 +7,9 @@ import {
   type IRange
 } from 'monaco-editor'
 import { useAppStore } from '@/store'
-import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
+import { detectLanguage } from '#shared/editor-language/editor-language-detect'
 import { scheduleEditorLineReveal } from '@/store/slices/editor/focus/editor-focus-reveal'
-import { relativePathInsideRoot } from '../../../../../shared/file-access/cross-platform-path'
+import { relativePathInsideRoot } from '#shared/file-access/cross-platform-path'
 import { languageServerDocumentFor } from './language-server-documents'
 
 // Why a cap: a references result can name hundreds of files; Peek previews only the few seen.

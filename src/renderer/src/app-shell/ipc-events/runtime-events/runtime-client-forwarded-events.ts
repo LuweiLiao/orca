@@ -6,7 +6,7 @@ import { useAppStore } from '@/store/index'
 import { parseRemoteRuntimePtyId } from '#shared/remote-runtime/remote-runtime-pty-id'
 import type { TerminalSideEffectBatch } from '#shared/terminal/output/terminal-side-effect-facts'
 import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
-import type { RuntimeClientEvent } from '../../../../../shared/remote-runtime/session-graph/runtime-client-events'
+import type { RuntimeClientEvent } from '#shared/remote-runtime/session-graph/runtime-client-events'
 
 /** Panes here know a host terminal by its handle, not the host's PTY id; the pane key is what both sides share. */
 function clientPtyIdOf(batch: TerminalSideEffectBatch, environmentId: string): string | null {

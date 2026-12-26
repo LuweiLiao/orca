@@ -1,20 +1,13 @@
-import type { AgentType } from '../../../../shared/agent-status/contracts/agent-status-types'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
 import type {
   DashboardBucket,
   DashboardCardDisplayState,
   DashboardCardHostKind,
   DashboardCardWorkspaceKind
-} from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+} from '#shared/agent-status/presentation/dashboard-snapshot'
 import type { ProjectMapAgent, ProjectMapWorkspace } from './project-map-graph'
 
 export type GrowthTreeEdgeKind = 'derive' | 'delegate' | 'handoff' | 'merge'
-
-export const GROWTH_TREE_EDGE_KINDS: readonly GrowthTreeEdgeKind[] = [
-  'derive',
-  'delegate',
-  'handoff',
-  'merge'
-]
 
 /** Every kind of line the tree draws; a reference is a pointer, so it is not an edge. */
 export type GrowthTreeLineKind = GrowthTreeEdgeKind | 'reference'

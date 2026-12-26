@@ -1,4 +1,4 @@
-import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid as createBrowserUuid } from '#shared/identifiers/non-secure-context-uuid'
 import type { NativeChatAnnotationAnchor } from './native-chat-annotation-anchor'
 import {
   nativeChatAnnotationDeliveryStorage,

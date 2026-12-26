@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { ProjectFlowEvent } from '../../../../shared/project-flow-event'
-import { chatPaneKey } from '../../../../shared/agent-session/view/chat-pane-address'
+import type { ProjectFlowEvent } from '#shared/project-flow-event'
+import { chatPaneKey } from '#shared/agent-session/view/chat-pane-address'
 import {
   createProjectFlowIntake,
   resolveProjectFlowEvent,
