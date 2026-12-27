@@ -1,3 +1,7 @@
+import type {
+  LongContextPricing,
+  LongContextPricingStage
+} from '../../native-chat/native-chat-context-usage-summary'
 import { longContextThresholdTokens as claudeLongContextThreshold } from './claude-model-pricing'
 import {
   LONG_CONTEXT_THRESHOLD_TOKENS as CODEX_LONG_CONTEXT_THRESHOLD,
@@ -17,7 +21,7 @@ export function longContextPricingThresholdTokens(model: string | null): number 
 /** Share of the threshold at which the chat starts warning. */
 export const LONG_CONTEXT_APPROACHING_RATIO = 0.9
 
-export type LongContextPricingStage = 'approaching' | 'over'
+export type { LongContextPricing, LongContextPricingStage }
 
 export function longContextPricingStage(
   usedTokens: number,
@@ -30,11 +34,4 @@ export function longContextPricingStage(
     return 'over'
   }
   return usedTokens >= thresholdTokens * LONG_CONTEXT_APPROACHING_RATIO ? 'approaching' : null
-}
-
-/** A chat's position against its model's long-context price tier. */
-export type LongContextPricing = {
-  thresholdTokens: number
-  usedTokens: number
-  stage: LongContextPricingStage | null
 }

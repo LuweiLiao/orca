@@ -5,7 +5,7 @@ import { withNativeChatTextDelegation } from '../../orchestration-cards/native-c
 import {
   nativeChatAnnotationSendHooks,
   prepareNativeChatAnnotatedMessage
-} from '../../annotations/native-chat-annotation-delivery'
+} from '@/lib/agent-session/annotations/native-chat-annotation-delivery'
 import { structuredSendOnSettled } from '../../review-notes/native-chat-review-notes-delivery'
 import type { StructuredAgentSessionSendRequest } from '@/lib/agent-session/messaging/structured-delivery/structured-agent-session-send-slot'
 

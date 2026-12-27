@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { NativeChatMarkdown } from '../markdown/NativeChatMarkdown'
-import { nativeChatOrchestrationAttributes } from './native-chat-orchestration-instruction'
+import { nativeChatOrchestrationAttributes } from '@/store/native-chat/drafts/native-chat-orchestration-instruction'
 import {
   NativeChatOrchestrationProposalActions,
   NativeChatOrchestrationProposalProvider

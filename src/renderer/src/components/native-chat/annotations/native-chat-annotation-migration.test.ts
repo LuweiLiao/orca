@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { nativeChatAnnotationStorage } from './native-chat-annotation-storage'
+import { nativeChatAnnotationStorage } from '@/lib/agent-session/annotations/native-chat-annotation-storage'
 
 const anchor = { messageId: 'reply', quote: 'Saved text', startOffset: 0 }
 const note = { ...anchor, id: 'note', comment: 'Legacy note', createdAt: 1 }
@@ -87,9 +87,9 @@ it('keeps readable legacy notes and editor available when every migration write 
     throw new Error('Full')
   })
   vi.resetModules()
-  const store = (await import('./native-chat-annotations-store')).getNativeChatAnnotationsStore(
-    scope
-  )
+  const store = (
+    await import('@/lib/agent-session/annotations/native-chat-annotations-store')
+  ).getNativeChatAnnotationsStore(scope)
   expect(store.getSnapshot()).toEqual({ notes: [note], editor, persistenceError: 'Full' })
   expect(store.retryPersistence()).toBe(false)
   expect(localStorage.getItem(key)).toContain('Legacy note')

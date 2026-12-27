@@ -36,7 +36,7 @@ import type { NativeChatOptionPickerRequest } from '../../session/options/contro
 import type { NativeChatSteerChordPreview } from '../../../../../../shared/native-chat/input/composer/use-native-chat-steer-chord-preview'
 import type { NativeChatStructuredComposerTransport } from '../submit/native-chat-structured-composer-transport'
 import { NativeChatOrchestrationPicker } from '../../orchestration-cards/NativeChatOrchestrationPicker'
-import type { OrchestrationAgentSelection } from '../../orchestration-cards/native-chat-orchestration-instruction'
+import type { OrchestrationAgentSelection } from '@/store/native-chat/drafts/native-chat-orchestration-instruction'
 
 export type NativeChatComposerActionsProps = {
   editSession?: { cancel: () => void; saveBlockedReason?: string }

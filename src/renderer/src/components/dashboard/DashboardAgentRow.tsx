@@ -181,13 +181,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
   const rowAt = startedAt === null && doneAt === null ? null : agentRowTimeAt(agent)
   const conversationName = useAgentRowConversationName(agent)
   const prompt = conversationName ?? getAgentRowPrimaryText(agent.entry)
-  const menuTrigger = useAgentRowMenuTrigger(
-    agent,
-    handleActivate,
-    sendTargetStatus,
-    undefined,
-    prompt
-  )
+  const menuTrigger = useAgentRowMenuTrigger(agent, handleActivate, sendTargetStatus, prompt)
   // Why: prompt is '' when unknown, so fall back to the state label to keep the row labeled.
   const displayLabel =
     prompt ||

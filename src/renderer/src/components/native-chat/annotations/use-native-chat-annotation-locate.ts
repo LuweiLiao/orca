@@ -3,7 +3,7 @@ import { motionSafeScrollBehavior } from '@/hooks/theme/usePrefersReducedMotion'
 import {
   resolveNativeChatAnnotationRange,
   type NativeChatAnnotationAnchor
-} from './native-chat-annotation-anchor'
+} from '@/lib/agent-session/annotations/native-chat-annotation-anchor'
 import type { NativeChatMessageListHandle } from '../messages/actions/use-native-chat-reveal-latest'
 
 export type NativeChatAnnotationNavigation = Pick<

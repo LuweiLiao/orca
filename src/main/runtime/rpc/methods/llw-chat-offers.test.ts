@@ -21,7 +21,7 @@ import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { OrcaRuntimeService } from '../../orca-runtime'
 import { eraseRpcMethods, type RpcContext, type RpcMethod } from '../core'
 import { needsOrchestrationCallerResolution } from '../orchestration/callers/orchestration-session-caller'
-import { BOT_CREATE_OFFER_METHOD } from './bots-create-offer'
+import { BOT_CREATE_OFFER_METHOD } from './bots/requests/create-offer'
 import { LLW_CHAT_OFFER_RPC_METHODS } from './llw-workspace-bot-create-offer'
 
 const hoisted = vi.hoisted(() => ({

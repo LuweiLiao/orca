@@ -14,7 +14,10 @@ import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
-import type { DiffCommentOwner } from '@/store/slices/diff-comments/diff-comment-owner'
+import {
+  diffCommentOwnerKey,
+  type DiffCommentOwner
+} from '@/store/slices/diff-comments/diff-comment-owner'
 import { formatMarkdownReviewCardQuote } from '@/lib/editor/markdown/review-notes/markdown-review-notes'
 import { DiffCommentCard } from '../../diff-comments/DiffCommentCard'
 import { getDiffCommentLineMetaLabel } from '../../diff-comments/diff-comment-line-meta-label'
@@ -326,6 +329,7 @@ function PdfNoteMark({
       >
         <div className="p-1">
           <DiffCommentCard
+            editKey={`${owner ? diffCommentOwnerKey(owner) : ''}:${note.id}`}
             lineNumber={note.lineNumber}
             label={getDiffCommentLineMetaLabel(note, t)}
             quote={formatMarkdownReviewCardQuote(note.selectedText)}

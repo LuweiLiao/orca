@@ -97,6 +97,10 @@ export class RuntimeEventsPart implements RuntimeEvents {
     this.workspaceChanges.notifyWorktreesChanged(...args)
   }
 
+  notifyProjectFlow(...args: Parameters<WorkspaceChangeNotices['notifyProjectFlow']>): void {
+    this.workspaceChanges.notifyProjectFlow(...args)
+  }
+
   publishWorkspaceMetadataSet(set: WorkspaceMetadataSet): void {
     this.workspaceChanges.publishWorkspaceMetadataSet(set)
   }
