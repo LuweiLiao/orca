@@ -36,6 +36,7 @@ export function createProjectFlowPublisher(
 export type ProjectFlowSink = (
   | { notifyProjectFlow: (event: ProjectFlowEvent) => void }
   | { workspaceChanges: { notifyProjectFlow: (event: ProjectFlowEvent) => void } }
+  | { parts: { events: { notifyProjectFlow: (event: ProjectFlowEvent) => void } } }
 ) & {
   /** The flow log's database when one is open; a host with none records nothing. */
   getExistingOrchestrationDb?: () => OrchestrationDb | null
@@ -115,6 +116,8 @@ export function publishProjectFlow(
       const recorded = recordInFlowLog(sink, deduped, ctx.runId)
       if ('notifyProjectFlow' in sink) {
         sink.notifyProjectFlow(recorded)
+      } else if ('parts' in sink) {
+        sink.parts.events.notifyProjectFlow(recorded)
       } else {
         sink.workspaceChanges.notifyProjectFlow(recorded)
       }

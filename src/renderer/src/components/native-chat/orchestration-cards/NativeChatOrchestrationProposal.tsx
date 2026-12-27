@@ -18,7 +18,7 @@ import {
   nativeChatOrchestrationAttributes,
   nativeChatOrchestrationSeparator,
   type OrchestrationAgentSelection
-} from './native-chat-orchestration-instruction'
+} from '@/store/native-chat/drafts/native-chat-orchestration-instruction'
 
 type ProposalComposer = Pick<
   NativeChatComposerHandle,

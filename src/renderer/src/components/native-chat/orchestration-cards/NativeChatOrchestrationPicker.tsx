@@ -27,7 +27,7 @@ import {
   discoveryContextForTransport,
   resolveNativeChatModelDiscoveryContext
 } from '../session/options/catalog/native-chat-session-option-discovery'
-import type { OrchestrationAgentSelection } from './native-chat-orchestration-instruction'
+import type { OrchestrationAgentSelection } from '@/store/native-chat/drafts/native-chat-orchestration-instruction'
 import {
   discoverOrchestrationModels,
   type OrchestrationModel,

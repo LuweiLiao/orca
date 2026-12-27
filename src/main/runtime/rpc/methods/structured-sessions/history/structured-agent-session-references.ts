@@ -11,6 +11,7 @@ export const STRUCTURED_AGENT_SESSION_REFERENCES_METHODS = [
     name: 'agentSession.references',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: ReferencesParams,
     handler: async (params, ctx) => {
       const host = await requireInstalledStructuredHost(ctx)

@@ -11,7 +11,7 @@ import { runChatPaneCommand } from '../routing/chat-pane-navigation'
 import { runNativeChatSplitTarget } from '../routing/native-chat-layout-actions'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
-import { structuredNativeChatAnnotationScopeKey } from '../../annotations/native-chat-annotation-scope'
+import { structuredNativeChatAnnotationScopeKey } from '@/lib/agent-session/annotations/native-chat-annotation-scope'
 
 /** A structured chat's own menu rows and split target, for its chat surface. */
 export function useStructuredNativeChatPaneCommands({

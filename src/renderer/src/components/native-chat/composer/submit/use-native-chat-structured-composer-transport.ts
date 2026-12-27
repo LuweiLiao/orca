@@ -25,7 +25,7 @@ import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { nativeChatShowsPromptSuggestions } from '../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
 import { useNativeChatAnnotationDelivery } from '../../annotations/use-native-chat-annotation-delivery'
-import { structuredNativeChatAnnotationScopeKey } from '../../annotations/native-chat-annotation-scope'
+import { structuredNativeChatAnnotationScopeKey } from '@/lib/agent-session/annotations/native-chat-annotation-scope'
 
 function nativeChatSessionAttachmentNotReadyNotice(
   agent: AgentType,

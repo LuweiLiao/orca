@@ -47,7 +47,7 @@ import {
   answerNativeChatCommandInComposer,
   type NativeChatLocalCommandAnswer
 } from '../../session/options/terminal/use-native-chat-local-command-answer'
-import { prepareNativeChatAnnotatedMessage } from '../../annotations/native-chat-annotation-delivery'
+import { prepareNativeChatAnnotatedMessage } from '@/lib/agent-session/annotations/native-chat-annotation-delivery'
 import {
   prepareNativeChatReviewNotesDelivery,
   resolvePtyChatWorktreeId

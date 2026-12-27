@@ -8,7 +8,7 @@ import {
   nativeChatOrchestrationAssignment,
   nativeChatOrchestrationSeparator,
   type OrchestrationAgentSelection
-} from './native-chat-orchestration-instruction'
+} from '@/store/native-chat/drafts/native-chat-orchestration-instruction'
 import { useNativeChatTextDelegation } from './use-native-chat-text-delegation'
 
 /** The row above the composer that says which agent cards sending this draft adds, if any. */

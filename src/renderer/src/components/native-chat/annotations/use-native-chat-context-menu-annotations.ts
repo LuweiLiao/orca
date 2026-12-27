@@ -3,7 +3,7 @@ import type { NativeChatComposerHandle } from '@/store/native-chat/mounted-compo
 import {
   readNativeChatAnnotationAnchor,
   type NativeChatAnnotationAnchor
-} from './native-chat-annotation-anchor'
+} from '@/lib/agent-session/annotations/native-chat-annotation-anchor'
 import type { NativeChatAnnotationNavigation } from './use-native-chat-annotation-locate'
 import { useNativeChatAnnotationReview } from './use-native-chat-annotation-review'
 import type { NativeChatAnnotationComposer } from './native-chat-annotation-composer-context'

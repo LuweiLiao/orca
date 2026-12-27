@@ -6,7 +6,7 @@ import {
   nativeChatOrchestrationAttributes,
   nativeChatOrchestrationSeparator,
   type OrchestrationAgentSelection
-} from './native-chat-orchestration-instruction'
+} from '@/store/native-chat/drafts/native-chat-orchestration-instruction'
 
 /** Inserts picked assignment cards at the caret; their tokens come back as pills in the editor. */
 export function useNativeChatOrchestrationInsert(

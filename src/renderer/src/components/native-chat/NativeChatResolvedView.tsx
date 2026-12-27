@@ -19,7 +19,7 @@ import { selectNativeChatViewState } from './session/status/native-chat-view-sta
 import { NativeChatSubagentTranscripts } from './subagents/NativeChatSubagentTranscripts'
 import { NativeChatSubagentSheetLayer } from './subagents/NativeChatSubagentSheetLayer'
 import { NativeChatDock, NativeChatDockTranscript } from './pane/dock/NativeChatDock'
-import { terminalNativeChatAnnotationScopeKey } from './annotations/native-chat-annotation-scope'
+import { terminalNativeChatAnnotationScopeKey } from '@/lib/agent-session/annotations/native-chat-annotation-scope'
 import {
   useNativeChatInteractiveSendReveal,
   useNativeChatRevealLatest

@@ -8,7 +8,7 @@ import {
   type ConversationReferenceRead,
   type ConversationReferenceRetarget
 } from '#shared/conversation-reference'
-import { callRuntimeEnvironment } from '../ipc/runtime-environments/requests/runtime-environment-transport-routing'
+import { callRuntimeEnvironment } from '../runtime/environments/requests/runtime-environment-transport-routing'
 
 export async function forwardConversationReference(
   method: 'conversation.createReference' | 'conversation.read' | 'conversation.retargetReference',

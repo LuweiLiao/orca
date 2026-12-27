@@ -7,9 +7,13 @@ afterEach(() => vi.restoreAllMocks())
 
 async function contexts(scope: string) {
   vi.resetModules()
-  const a = (await import('./native-chat-annotations-store')).getNativeChatAnnotationsStore(scope)
+  const a = (
+    await import('@/lib/agent-session/annotations/native-chat-annotations-store')
+  ).getNativeChatAnnotationsStore(scope)
   vi.resetModules()
-  const b = (await import('./native-chat-annotations-store')).getNativeChatAnnotationsStore(scope)
+  const b = (
+    await import('@/lib/agent-session/annotations/native-chat-annotations-store')
+  ).getNativeChatAnnotationsStore(scope)
   return { a, b }
 }
 
@@ -26,9 +30,9 @@ it('preserves additions from two contexts, even when writes interleave after bot
   })
   a.add(anchor, 'A')
   vi.resetModules()
-  const restored = (await import('./native-chat-annotations-store')).getNativeChatAnnotationsStore(
-    'concurrent-add'
-  )
+  const restored = (
+    await import('@/lib/agent-session/annotations/native-chat-annotations-store')
+  ).getNativeChatAnnotationsStore('concurrent-add')
   expect(
     restored
       .getSnapshot()
@@ -50,9 +54,9 @@ it('keeps unrelated notes while another context edits, deletes or transfers its 
   a.consume(transferred)
   a.remove(second.id)
   vi.resetModules()
-  const restored = (await import('./native-chat-annotations-store')).getNativeChatAnnotationsStore(
-    'concurrent-edits'
-  )
+  const restored = (
+    await import('@/lib/agent-session/annotations/native-chat-annotations-store')
+  ).getNativeChatAnnotationsStore('concurrent-edits')
   expect(restored.getSnapshot().notes.map((note) => note.comment)).toEqual([
     'A edited elsewhere',
     'new after transfer began'

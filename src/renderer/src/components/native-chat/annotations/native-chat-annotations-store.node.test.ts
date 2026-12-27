@@ -4,7 +4,8 @@ afterEach(() => vi.unstubAllGlobals())
 
 it('imports without browser storage and keeps an undefined scope stable and inactive', async () => {
   vi.stubGlobal('localStorage', undefined)
-  const { getNativeChatAnnotationsStore } = await import('./native-chat-annotations-store')
+  const { getNativeChatAnnotationsStore } =
+    await import('@/lib/agent-session/annotations/native-chat-annotations-store')
   const store = getNativeChatAnnotationsStore(undefined)
   const snapshot = store.getSnapshot()
   const listener = vi.fn()

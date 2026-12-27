@@ -11,7 +11,7 @@ import { SelectionAddToChatPopover } from './SelectionAddToChatPopover'
 import {
   readNativeChatAnnotationAnchor,
   type NativeChatAnnotationAnchor
-} from '../annotations/native-chat-annotation-anchor'
+} from '@/lib/agent-session/annotations/native-chat-annotation-anchor'
 import { nativeChatAnnotationCopy } from '../annotations/native-chat-annotation-copy'
 
 function copyTranscriptSelectionOnSelect(root: HTMLElement): void {

@@ -3,7 +3,7 @@ import {
   ORCHESTRATION_REFERENCE_NODE,
   type OrchestrationAgentSelection
 } from '#shared/native-chat-orchestration-reference'
-import { nativeChatOrchestrationSelection } from './native-chat-orchestration-instruction'
+import { nativeChatOrchestrationSelection } from '@/store/native-chat/drafts/native-chat-orchestration-instruction'
 
 /**
  * The assignment pills in a composer document: what the person picked or inserted, sent beside
