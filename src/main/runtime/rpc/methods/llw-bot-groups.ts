@@ -113,6 +113,7 @@ export const LLW_BOT_GROUP_RPC_METHODS = [
     name: 'bots.groups.workspaceSend',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LlwBotGroupWorkspaceSendParams,
     handler: async (params, context): Promise<LlwBotGroupWorkspaceSendResult> => {
       const { runtime } = context
@@ -171,6 +172,7 @@ export const LLW_BOT_GROUP_RPC_METHODS = [
     name: 'bots.groups.workspaceRead',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LlwBotGroupWorkspaceReadParams,
     handler: async (params, context): Promise<LlwBotGroupWorkspaceReadResult> => {
       const { runtime } = context
@@ -201,6 +203,7 @@ export const LLW_BOT_GROUP_RPC_METHODS = [
     name: 'bots.groups.llwGetWorkspacePolicy',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LlwBotGroupPolicyGetParams,
     handler: (params, context): LlwBotGroupWorkspacePolicy => {
       const { runtime } = context
@@ -216,6 +219,7 @@ export const LLW_BOT_GROUP_RPC_METHODS = [
     name: 'bots.groups.llwSetWorkspacePolicy',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LlwBotGroupPolicySetParams,
     handler: (params, context): LlwBotGroupWorkspacePolicy => {
       const { runtime } = context

@@ -6,7 +6,7 @@ import {
 import {
   nativeChatOrchestrationAttributes,
   nativeChatOrchestrationSeparator
-} from './native-chat-orchestration-instruction'
+} from '@/store/native-chat/drafts/native-chat-orchestration-instruction'
 
 /** The cards a composer shows for its draft, which a send of exactly that draft carries. */
 type Shown = { owner: symbol; typed: string; cards: readonly OrchestrationAgentSelection[] }

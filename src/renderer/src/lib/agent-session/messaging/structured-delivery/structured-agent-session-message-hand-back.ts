@@ -26,7 +26,7 @@ import {
   promptTextContent,
   seedPromptSkillReferences
 } from '@/store/native-chat/drafts/native-chat-prompt-document-text'
-import { restoreNativeChatAnnotationMessage } from '@/components/native-chat/annotations/native-chat-annotation-delivery'
+import { restoreNativeChatAnnotationMessage } from '@/lib/agent-session/annotations/native-chat-annotation-delivery'
 
 function seedPromptFileReferences(
   document: JSONContent,

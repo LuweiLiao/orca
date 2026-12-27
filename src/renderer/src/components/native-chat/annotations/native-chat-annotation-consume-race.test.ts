@@ -7,15 +7,21 @@ afterEach(() => vi.restoreAllMocks())
 
 async function contexts(scope: string) {
   vi.resetModules()
-  const a = (await import('./native-chat-annotations-store')).getNativeChatAnnotationsStore(scope)
+  const a = (
+    await import('@/lib/agent-session/annotations/native-chat-annotations-store')
+  ).getNativeChatAnnotationsStore(scope)
   vi.resetModules()
-  const b = (await import('./native-chat-annotations-store')).getNativeChatAnnotationsStore(scope)
+  const b = (
+    await import('@/lib/agent-session/annotations/native-chat-annotations-store')
+  ).getNativeChatAnnotationsStore(scope)
   return { a, b }
 }
 
 async function reload(scope: string) {
   vi.resetModules()
-  return (await import('./native-chat-annotations-store')).getNativeChatAnnotationsStore(scope)
+  return (
+    await import('@/lib/agent-session/annotations/native-chat-annotations-store')
+  ).getNativeChatAnnotationsStore(scope)
 }
 
 it('retries failed consumption of the exact old revision without removing a newer comment', async () => {
