@@ -26,12 +26,9 @@ import {
   ORCHESTRATION_REFERENCE_NODE,
   splitOrchestrationReferences
 } from '#shared/native-chat-orchestration-reference'
-import { nativeChatOrchestrationAttributes } from '@/components/native-chat/orchestration-cards/native-chat-orchestration-instruction'
+import { nativeChatOrchestrationAttributes } from './native-chat-orchestration-instruction'
 import { reviewNotesBlockToken } from '#shared/file-review/review-notes-block'
-import {
-  promptTextWithReviewNotes,
-  REVIEW_NOTES_NODE
-} from '@/components/native-chat/composer/editor/native-chat-prompt-review-notes'
+import { promptTextWithReviewNotes, REVIEW_NOTES_NODE } from './native-chat-prompt-review-notes'
 
 export const SKILL_NODE = 'nativeChatSkill'
 export const IMAGE_REFERENCE_NODE = 'nativeChatImageReference'

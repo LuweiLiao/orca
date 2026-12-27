@@ -8,6 +8,7 @@ export const STRUCTURED_AGENT_SESSION_UNSUBSCRIBE_METHOD = defineMethod({
   name: 'agentSession.unsubscribe',
   permission: 'workspace',
   share: SHARE_BY_SESSION,
+  callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
   params: UnsubscribeParams,
   handler: async (params, ctx) => {
     requireStructuredCleanupHost(ctx)

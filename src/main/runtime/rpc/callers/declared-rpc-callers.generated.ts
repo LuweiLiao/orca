@@ -192,6 +192,14 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'agentSession.imageRendered': {
+    phone: 'execution-host',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
+  'agentSession.imageStatus': {
+    phone: 'execution-host',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
   'agentSession.item': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
@@ -264,6 +272,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'agentSession.references': { phone: 'refused', teammate: 'refused' },
   'agentSession.regenerateName': {
     phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'none' }
@@ -321,6 +330,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'agentSession.showImage': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'agentSession.signInEnv': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'agentSession.skipAsyncQuestions': {
     phone: 'execution-host',
@@ -577,6 +587,10 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'bots.groups.create': { phone: 'execution-host', teammate: 'refused' },
   'bots.groups.delete': { phone: 'execution-host', teammate: 'refused' },
   'bots.groups.list': { phone: 'execution-host', teammate: 'refused' },
+  'bots.groups.llwAcceptOffer': { phone: 'refused', teammate: 'refused' },
+  'bots.groups.llwCreateOffer': { phone: 'refused', teammate: 'refused' },
+  'bots.groups.llwGetWorkspacePolicy': { phone: 'refused', teammate: 'refused' },
+  'bots.groups.llwSetWorkspacePolicy': { phone: 'refused', teammate: 'refused' },
   'bots.groups.newThread': { phone: 'execution-host', teammate: 'refused' },
   'bots.groups.read': { phone: 'execution-host', teammate: 'refused' },
   'bots.groups.renameThread': { phone: 'execution-host', teammate: 'refused' },
@@ -585,6 +599,8 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'bots.groups.stop': { phone: 'execution-host', teammate: 'refused' },
   'bots.groups.turnRows': { phone: 'execution-host', teammate: 'refused' },
   'bots.groups.update': { phone: 'execution-host', teammate: 'refused' },
+  'bots.groups.workspaceRead': { phone: 'refused', teammate: 'refused' },
+  'bots.groups.workspaceSend': { phone: 'refused', teammate: 'refused' },
   'bots.imessage.setup': { phone: 'execution-host', teammate: 'accountWide' },
   'bots.import.done': { phone: 'refused', teammate: 'refused' },
   'bots.import.plan': { phone: 'refused', teammate: 'refused' },
@@ -668,6 +684,9 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'bots.links.list': { phone: 'refused', teammate: 'refused' },
   'bots.links.unlink': { phone: 'refused', teammate: 'refused' },
   'bots.list': { phone: 'execution-host', teammate: { class: 'filtered', hostWindow: 'none' } },
+  'bots.llwOfferAcceptBot': { phone: 'refused', teammate: 'refused' },
+  'bots.llwOfferDismiss': { phone: 'refused', teammate: 'refused' },
+  'bots.llwOfferGetStates': { phone: 'refused', teammate: 'refused' },
   'bots.lookAround.lookNow': { phone: 'execution-host', teammate: 'refused' },
   'bots.lookAround.set': { phone: 'execution-host', teammate: 'refused' },
   'bots.memory.edit': { phone: 'execution-host', teammate: 'refused' },

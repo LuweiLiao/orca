@@ -7,11 +7,11 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { resolveNativeChatAnnotationRange } from './native-chat-annotation-anchor'
+import { resolveNativeChatAnnotationRange } from '@/lib/agent-session/annotations/native-chat-annotation-anchor'
 import type {
   NativeChatAnnotation,
   NativeChatAnnotationEditor
-} from './native-chat-annotations-store'
+} from '@/lib/agent-session/annotations/native-chat-annotations-store'
 import { nativeChatAnnotationCopy } from './native-chat-annotation-copy'
 
 export function NativeChatAnnotationOverlay({

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import {
   readNativeChatAnnotationAnchor,
   resolveNativeChatAnnotationRange
-} from './native-chat-annotation-anchor'
+} from '@/lib/agent-session/annotations/native-chat-annotation-anchor'
 
 afterEach(() => {
   document.body.replaceChildren()

@@ -19,7 +19,7 @@ export function registerConversationReferenceHandlers(
   ipc: IpcHandleRegistrar,
   ensureHost?: () => Promise<void>
 ): void {
-  ipc.handle('conversation:createReference', async (_event, input: unknown) => {
+  ipc.handle('aiVault:createConversationReference', async (_event, input: unknown) => {
     const request = ConversationReferenceCreateParams.parse(input)
     const host = parseExecutionHostId(request.executionHostId)
     if (host?.kind === 'runtime') {
@@ -33,7 +33,7 @@ export function registerConversationReferenceHandlers(
     }
     return createLocalConversationReference(request, () => listAiVaultSessions({ unlimited: true }))
   })
-  ipc.handle('conversation:retargetReference', async (_event, input: unknown) => {
+  ipc.handle('aiVault:retargetConversationReference', async (_event, input: unknown) => {
     const request = ConversationReferenceRetargetParams.parse(input)
     const host = parseExecutionHostId(parseConversationReferenceUri(request.reference)?.hostId)
     if (host?.kind === 'runtime') {
@@ -47,7 +47,7 @@ export function registerConversationReferenceHandlers(
     }
     return reference
   })
-  ipc.handle('conversation:read', async (_event, input: unknown) => {
+  ipc.handle('aiVault:readConversationReference', async (_event, input: unknown) => {
     const request = ConversationReferenceReadParams.parse(input)
     return (
       (await readLocalConversationReference(request, undefined, ensureHost)) ??
