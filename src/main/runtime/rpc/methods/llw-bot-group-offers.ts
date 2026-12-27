@@ -140,6 +140,7 @@ export const LLW_BOT_GROUP_OFFER_RPC_METHODS = [
     name: 'bots.groups.llwCreateOffer',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LlwBotGroupCreateOfferParams,
     handler: async (params, context): Promise<LlwBotGroupCreateOfferResult> => {
       const { runtime } = context
@@ -211,6 +212,7 @@ export const LLW_BOT_GROUP_OFFER_RPC_METHODS = [
     name: 'bots.groups.llwAcceptOffer',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LlwBotGroupAcceptOfferParams,
     handler: async (params, context): Promise<LlwBotGroupAcceptOfferResult> => {
       assertStrictUiOwnerCaller(

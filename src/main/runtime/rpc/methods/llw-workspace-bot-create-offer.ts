@@ -45,8 +45,8 @@ import {
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../core'
-import { hostBotAgentChoices } from './bots-agent-choices'
-import { botShareCreateDeps } from './bots-share-create-deps'
+import { hostBotAgentChoices } from './bots/roster/agent-choices'
+import { botShareCreateDeps } from './bots/sharing/share-create-deps'
 
 export type CheckRemoteDestinationFn = (
   runtime: OrcaRuntimeService,
@@ -175,6 +175,7 @@ export const LLW_CHAT_OFFER_RPC_METHODS = [
     name: 'bots.llwOfferGetStates',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LlwChatOfferGetStatesParams,
     handler: (params, context): LlwChatOfferGetStatesResult => {
       assertStrictUiOwnerCaller(context, 'Offer states can only be read in Orca.')
@@ -186,6 +187,7 @@ export const LLW_CHAT_OFFER_RPC_METHODS = [
     name: 'bots.llwOfferAcceptBot',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LlwChatOfferAcceptBotParams,
     handler: async (params, context): Promise<LlwChatOfferAcceptBotResult> => {
       assertStrictUiOwnerCaller(context, 'Only the human owner in Orca can approve a bot card.')
@@ -235,7 +237,7 @@ export const LLW_CHAT_OFFER_RPC_METHODS = [
           : await runtime.bots.create(rest)
         const state = store.markCreated(params.offerId, bot.id, bot.name)
         if (bot.projectId) {
-          runtime.notifyMcpServersChanged?.()
+          runtime.parts.events.notifyMcpServersChanged()
         }
         if (!takingOver) {
           const kickoff = handOff ? botMadeForWorkspacesKickoff(handOff) : botFirstKickoff(bot)
@@ -252,6 +254,7 @@ export const LLW_CHAT_OFFER_RPC_METHODS = [
     name: 'bots.llwOfferDismiss',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LlwChatOfferDismissParams,
     handler: async (params, context): Promise<LlwChatOfferDismissResult> => {
       assertStrictUiOwnerCaller(context, 'Only the human owner in Orca can dismiss an offer card.')

@@ -1,12 +1,12 @@
 import { useEffect, useId, useMemo, useSyncExternalStore, type RefObject } from 'react'
 import { createDomTextSearchHighlights } from '@/lib/text-search/dom-text-search-highlights'
-import { resolveNativeChatAnnotationRange } from './native-chat-annotation-anchor'
+import { resolveNativeChatAnnotationRange } from '@/lib/agent-session/annotations/native-chat-annotation-anchor'
 import {
   getNativeChatAnnotationsStore,
   type NativeChatAnnotation
-} from './native-chat-annotations-store'
+} from '@/lib/agent-session/annotations/native-chat-annotations-store'
 
-export type { NativeChatAnnotation } from './native-chat-annotations-store'
+export type { NativeChatAnnotation } from '@/lib/agent-session/annotations/native-chat-annotations-store'
 
 export function useNativeChatAnnotations(scopeKey: string | undefined) {
   const store = getNativeChatAnnotationsStore(scopeKey)

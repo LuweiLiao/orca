@@ -11,7 +11,7 @@ import {
   promptLeafString,
   promptTextContent
 } from '@/store/native-chat/drafts/native-chat-prompt-document-text'
-import { REVIEW_NOTES_NODE } from '../composer/editor/native-chat-prompt-review-notes'
+import { REVIEW_NOTES_NODE } from '@/store/native-chat/drafts/native-chat-prompt-review-notes'
 
 /** Tracks a single review note's owning workspace and revision while it waits in a chat draft. */
 export type ReviewNoteDraftRef = {

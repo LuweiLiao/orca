@@ -9,7 +9,7 @@ import {
   nativeChatOrchestrationAttributes,
   nativeChatOrchestrationAssignment,
   nativeChatOrchestrationSelection
-} from './native-chat-orchestration-instruction'
+} from '@/store/native-chat/drafts/native-chat-orchestration-instruction'
 import { OrchestrationPickerContent, pickerHost } from './NativeChatOrchestrationPicker'
 import { NativeChatPromptPillRemoveButton } from '../NativeChatPromptPillRemoveButton'
 
