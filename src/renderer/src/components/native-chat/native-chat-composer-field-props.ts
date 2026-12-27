@@ -20,7 +20,7 @@ import type { NativeChatComposerImageAttachment } from '@/store/native-chat/atta
 import type { NativeChatOptionPickerRequest } from './session/options/controls/native-chat-option-picker-request'
 import type { NativeChatHarnessSwitchControl } from './session/options/structured/use-native-chat-harness-switch'
 import type { NativeChatStructuredComposerTransport } from './composer/submit/native-chat-structured-composer-transport'
-import type { OrchestrationAgentSelection } from './orchestration-cards/native-chat-orchestration-instruction'
+import type { OrchestrationAgentSelection } from '@/store/native-chat/drafts/native-chat-orchestration-instruction'
 
 export type NativeChatComposerFieldProps = {
   editSession?: { cancel: () => void; saveBlockedReason?: string }

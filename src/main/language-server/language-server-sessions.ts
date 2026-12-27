@@ -14,10 +14,7 @@ import type {
 } from '#shared/language-server-types'
 import { resolveCommandOnLocalPath } from '../command-path/command-path-resolver'
 import { addFanoutListeners } from '../runtime/events/event-listener-fanout'
-import {
-  hydrateShellPath,
-  mergePathSegments
-} from '../startup/shell-environment/hydrate-shell-path'
+import { hydrateShellPath, mergePathSegments } from '../shell-environment/hydrate-shell-path'
 import { languageServerLaunch } from './language-server-catalog'
 import {
   createLanguageServerMessageReader,

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   formatNativeChatAnnotations,
   getNativeChatAnnotationsStore
-} from './native-chat-annotations-store'
+} from '@/lib/agent-session/annotations/native-chat-annotations-store'
 
 const anchor = { quote: 'selected words', messageId: 'assistant-1', startOffset: 12 }
 
@@ -26,12 +26,12 @@ describe('native chat annotation storage', () => {
     expect(updated?.revision).not.toBe(first.revision)
     expect(store.remove(second.id)).toBe(true)
     vi.resetModules()
-    const fresh = await import('./native-chat-annotations-store')
+    const fresh = await import('@/lib/agent-session/annotations/native-chat-annotations-store')
     const restored = fresh.getNativeChatAnnotationsStore('persistent')
     expect(restored.getSnapshot().notes).toEqual([updated])
     expect(restored.clear()).toBe(true)
     vi.resetModules()
-    const reloaded = await import('./native-chat-annotations-store')
+    const reloaded = await import('@/lib/agent-session/annotations/native-chat-annotations-store')
     expect(reloaded.getNativeChatAnnotationsStore('persistent').getSnapshot().notes).toEqual([])
   })
 
@@ -116,7 +116,7 @@ describe('native chat annotation storage', () => {
     expect(store.getSnapshot().editor).toEqual(savedDraft)
     const updatedNote = store.getSnapshot().notes[0]
     vi.resetModules()
-    const fresh = await import('./native-chat-annotations-store')
+    const fresh = await import('@/lib/agent-session/annotations/native-chat-annotations-store')
     const restored = fresh.getNativeChatAnnotationsStore('editor-persistence')
     expect(restored.getSnapshot()).toEqual({
       notes: [updatedNote],
@@ -126,7 +126,7 @@ describe('native chat annotation storage', () => {
     expect(restored.getSnapshot()).toEqual({ notes: [], editor: savedDraft })
     restored.setEditor({ ...draft, id: note.id, comment: '' })
     vi.resetModules()
-    const reloaded = await import('./native-chat-annotations-store')
+    const reloaded = await import('@/lib/agent-session/annotations/native-chat-annotations-store')
     expect(
       reloaded.getNativeChatAnnotationsStore('editor-persistence').getSnapshot()
     ).toMatchObject({
@@ -141,13 +141,13 @@ describe('native chat annotation storage', () => {
     store.setEditor({ anchor, comment: 'unfinished' })
     expect(store.setEditor(undefined)).toBe(true)
     vi.resetModules()
-    const fresh = await import('./native-chat-annotations-store')
+    const fresh = await import('@/lib/agent-session/annotations/native-chat-annotations-store')
     const restored = fresh.getNativeChatAnnotationsStore('editor-clear')
     expect(restored.getSnapshot()).toEqual({ notes: [note] })
     restored.setEditor({ anchor, comment: 'next draft' })
     expect(restored.clear()).toBe(true)
     vi.resetModules()
-    const reloaded = await import('./native-chat-annotations-store')
+    const reloaded = await import('@/lib/agent-session/annotations/native-chat-annotations-store')
     expect(reloaded.getNativeChatAnnotationsStore('editor-clear').getSnapshot()).toEqual({
       notes: []
     })
@@ -165,7 +165,7 @@ describe('native chat annotation storage', () => {
       })
     )
     vi.resetModules()
-    const fresh = await import('./native-chat-annotations-store')
+    const fresh = await import('@/lib/agent-session/annotations/native-chat-annotations-store')
     expect(fresh.getNativeChatAnnotationsStore('editor-legacy').getSnapshot()).toEqual({
       notes: [note]
     })
@@ -194,7 +194,7 @@ describe('native chat annotation storage', () => {
       const unreadable = kind.endsWith('shape') || kind === 'editor' ? '{}' : '{invalid'
       localStorage.setItem(key, unreadable)
       vi.resetModules()
-      const fresh = await import('./native-chat-annotations-store')
+      const fresh = await import('@/lib/agent-session/annotations/native-chat-annotations-store')
       const restored = fresh.getNativeChatAnnotationsStore(scope)
       expect(restored.getSnapshot()).toEqual({
         notes: [saved],
@@ -213,7 +213,7 @@ describe('native chat annotation storage', () => {
       expect(restored.remove(saved.id)).toBe(true)
       expect(restored.consume(restored.getSnapshot().notes)).toBe(true)
       vi.resetModules()
-      const reloaded = await import('./native-chat-annotations-store')
+      const reloaded = await import('@/lib/agent-session/annotations/native-chat-annotations-store')
       expect(reloaded.getNativeChatAnnotationsStore(scope).getSnapshot()).toEqual({ notes: [] })
     }
   )

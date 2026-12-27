@@ -1,6 +1,14 @@
 import type { AgentSessionCompactionTokens } from '../agent-session/conversation-context/agent-session-compaction'
-import type { LongContextPricing } from '../agent-usage/pricing/long-context-pricing-threshold'
 import type { StructuredAgentContextUsage } from '../agent-session/conversation-context/structured-agent-session-context-usage'
+
+export type LongContextPricingStage = 'approaching' | 'over'
+
+/** A chat's position against its model's long-context price tier. */
+export type LongContextPricing = {
+  thresholdTokens: number
+  usedTokens: number
+  stage: LongContextPricingStage | null
+}
 
 /** Reduce provider context breakdowns to the rows shown by the composer ring. */
 export type NativeChatContextUsageSummary = {
