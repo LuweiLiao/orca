@@ -22,6 +22,16 @@ export function renderLlwReferenceAnchor(
     )
   }
   if (parseConversationReferenceUri(href)) {
+    const citation = new URL(href).searchParams.get('cite')
+    if (citation) {
+      return (
+        <NativeChatConversationReference
+          uri={href.slice(0, href.lastIndexOf('&cite='))}
+          citation={citation}
+          title={Children.toArray(children).join('')}
+        />
+      )
+    }
     return (
       <NativeChatConversationReference uri={href} title={Children.toArray(children).join('')} />
     )
