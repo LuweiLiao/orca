@@ -36,6 +36,7 @@ test('drags a finished chat without live metadata from the sidebar into a differ
   electronApp,
   registerPostElectronShutdownCleanup
 }, testInfo) => {
+  // Starts two fixture chats, invokes the built CLI, disconnects history and reloads the renderer.
   test.setTimeout(210000)
   mkdirSync(roots, { recursive: true })
   await waitForSessionReady(page)
