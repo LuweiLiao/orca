@@ -105,7 +105,9 @@ describe('LLW workspace bot create offer RPCs', () => {
     bots = [makeTestBot({ id: 'bot-alpha', name: 'Alpha', agent: 'claude', hostId: 'local' })]
     runtime = new OrcaRuntimeService(null)
     vi.spyOn(runtime, 'getOrchestrationDb').mockReturnValue(db)
-    vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
+    vi.spyOn(runtime.parts.chatHost, 'ensureStructuredAgentSessionHost').mockResolvedValue(
+      undefined
+    )
     vi.spyOn(runtime, 'notifyBotsChanged').mockImplementation(() => undefined)
     vi.spyOn(runtime.bots, 'enabled').mockReturnValue(true)
     vi.spyOn(runtime.bots, 'assertEnabled').mockImplementation(() => undefined)

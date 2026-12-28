@@ -30,7 +30,13 @@ import type { GoogleSetupRun } from '../google/google-setup-run'
 import type { SkillCloudOperation } from '../skills/sharing/skill-cloud-contract'
 import type { MayLack } from './older-host-reply'
 import type {
+  LlwBotGroupWorkspacePolicy,
+  LlwBotGroupWorkspaceReadResult,
+  LlwBotGroupWorkspaceSendResult
+} from './llw-bot-group-params'
+import type {
   LlwBotGroupAcceptOfferResult,
+  LlwBotGroupCreateOfferResult,
   LlwChatOfferAcceptBotResult,
   LlwChatOfferDismissResult,
   LlwChatOfferGetStatesResult
@@ -113,6 +119,11 @@ export type BotRpcResults = {
     | { routed: 'offer' | 'on' | 'server'; message: string }
   'bots.groups.list': { groups: BotGroup[] }
   'bots.groups.llwAcceptOffer': LlwBotGroupAcceptOfferResult
+  'bots.groups.llwCreateOffer': LlwBotGroupCreateOfferResult
+  'bots.groups.llwGetWorkspacePolicy': LlwBotGroupWorkspacePolicy
+  'bots.groups.llwSetWorkspacePolicy': LlwBotGroupWorkspacePolicy
+  'bots.groups.workspaceRead': LlwBotGroupWorkspaceReadResult
+  'bots.groups.workspaceSend': LlwBotGroupWorkspaceSendResult
   'bots.import.done': { message: string }
   'bots.import.plan': { message: string }
   'bots.import.sources': { sources: BotImportSource[] }
