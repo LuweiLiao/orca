@@ -242,7 +242,8 @@ it('serves image, PDF, and video grants over backend control calls and refuses f
   const first = await reader.read()
   expect(first.done).toBe(false)
   expect(first.value!.byteLength).toBe(256 * 1024)
-  await rename(mp4NextPath, mp4Path)
+  // Windows denies replacement while the stream's next prefetched chunk holds the file open.
+  await vi.waitFor(() => rename(mp4NextPath, mp4Path))
   const newerRes = await f.serveMedia(mp4Url)
   expect(newerRes.status).toBe(200)
   await expect(
@@ -265,7 +266,11 @@ it('serves image, PDF, and video grants over backend control calls and refuses f
     writeFile(join(outsideDir, 'inner.mp4'), Buffer.alloc(64, 0x99))
   ])
   const subUrl = await f.mediaUrl(21, { filePath: subVideo })
-  expect((await f.serveMedia(subUrl)).status).toBe(200)
+  const originalSubVideo = await f.serveMedia(subUrl)
+  expect(originalSubVideo.status).toBe(200)
+  expect(Buffer.from(await originalSubVideo.arrayBuffer()).equals(Buffer.alloc(64, 0x44))).toBe(
+    true
+  )
   await rm(subDir, { recursive: true, force: true })
   await symlink(outsideDir, subDir, LINK_TYPE)
   expect((await f.serveMedia(subUrl)).status).toBe(404)
