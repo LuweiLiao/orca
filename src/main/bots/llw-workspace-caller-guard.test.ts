@@ -75,7 +75,7 @@ function createHarness(options: {
   setStructuredAgentSessionHost(host as unknown as StructuredAgentSessionHost)
 
   const runtime = {
-    ensureStructuredAgentSessionHost: async () => undefined,
+    parts: { chatHost: { ensureStructuredAgentSessionHost: async () => undefined } },
     getOrchestrationDb: () => db,
     bots: { list: () => options.bots ?? [] },
     getExternalConversationSeam: () => ({

@@ -86,7 +86,7 @@ export async function assertOwnerWorkspaceChatCaller(
     )
   }
 
-  await runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
+  await runtime.parts.chatHost.ensureStructuredAgentSessionHost().catch(() => undefined)
   const record = getStructuredAgentSessionHost()?.deps.store.getConversation(caller.sessionId)
   if (!record || !structuredWorkerHostScope(record.location)) {
     throw forbidden(
@@ -174,7 +174,7 @@ export async function assertLocalBotOrWorkspaceOfferCaller(
     )
   }
 
-  await runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
+  await runtime.parts.chatHost.ensureStructuredAgentSessionHost().catch(() => undefined)
   const record = getStructuredAgentSessionHost()?.deps.store.getConversation(caller.sessionId)
   if (!record || !structuredWorkerHostScope(record.location)) {
     throw forbidden(
