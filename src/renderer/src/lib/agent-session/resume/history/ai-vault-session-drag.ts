@@ -1,4 +1,4 @@
-import { writeConversationReferenceDrag } from '../../../conversation-reference-drag'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import {
   isAiVaultAgent,
   type AiVaultAgent,
@@ -11,6 +11,7 @@ import {
   normalizeExecutionHostId,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
+import { writeConversationReferenceDrag } from '../../../conversation-reference-drag'
 
 export const AI_VAULT_SESSION_DRAG_TYPE = 'application/x-orca-ai-vault-session'
 export const AI_VAULT_SESSION_DRAG_START_EVENT = 'orca-ai-vault-session-drag-start'
@@ -150,10 +151,13 @@ export function writeAiVaultSessionDragData(
   dataTransfer: DataTransfer,
   payload: AiVaultSessionDragPayload
 ): void {
-  // The same drag dropped on a chat composer references the conversation instead of resuming it.
   writeConversationReferenceDrag(dataTransfer, {
     source: payload.structuredSession
-      ? { kind: 'structured', ...payload.structuredSession }
+      ? {
+          kind: 'structured',
+          sessionId: payload.structuredSession.sessionId,
+          workspaceId: payload.structuredSession.workspaceId
+        }
       : {
           kind: 'transcript',
           agent: payload.agent,
@@ -161,7 +165,7 @@ export function writeAiVaultSessionDragData(
           ...(payload.sessionFilePath ? { filePath: payload.sessionFilePath } : {}),
           codexHome: payload.codexHome
         },
-    title: payload.title.slice(0, 1024),
+    title: sliceAtCodeUnitLimit(payload.title, 1024),
     executionHostId: payload.sessionExecutionHostId ?? 'local'
   })
   let effectivePayload = payload

@@ -6,6 +6,15 @@ import type {
 import type { TranscriptMessage } from './transcripts/session-transcript-consumers'
 import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 
+/** Only a folder name from the verified source may leave the reader. */
+export function conversationProject(cwd: string | null | undefined): { project?: string } {
+  if (!cwd || /^(?:[a-z]:)?[\\/](?:users|home)[\\/][^\\/]+[\\/]*$/i.test(cwd)) {
+    return {}
+  }
+  const project = cwd.split(/[\\/]/).findLast(Boolean)
+  return project && project.length <= 255 && !/[:\r\n]|^\.{1,2}$/.test(project) ? { project } : {}
+}
+
 const PAGE_CHARACTERS = 24 * 1024
 const CURSOR_KEYS = new Set(['id', 'version', 'query', 'message', 'offset'])
 
@@ -58,7 +67,9 @@ function parseConversationCursor(raw: string): ConversationCursor {
 export function collectConversationReferencePage(
   id: string,
   version: string,
-  request: ConversationReferenceRead
+  request: ConversationReferenceRead,
+  first = 0,
+  baseOffset = 0
 ): {
   push: (message: TranscriptMessage) => void
   reset: () => void
@@ -71,7 +82,7 @@ export function collectConversationReferencePage(
   const query = request.query?.toLocaleLowerCase() ?? ''
   const queryId = createHash('sha256').update(query).digest('hex')
   let start = request.fromMessage ?? 0
-  let startOffset = 0
+  let startOffset = request.textOffset ?? 0
   if (request.cursor) {
     let cursor: ConversationCursor
     try {
@@ -87,13 +98,13 @@ export function collectConversationReferencePage(
   }
   const messages: ConversationReferenceMessage[] = []
   const warnings = new Set<string>()
-  let index = 0
+  let index = first
   let remaining = PAGE_CHARACTERS
   let next: { message: number; offset: number } | null = null
   const reset = (): void => {
     messages.length = 0
     warnings.clear()
-    index = 0
+    index = first
     remaining = PAGE_CHARACTERS
     next = null
   }
@@ -111,23 +122,30 @@ export function collectConversationReferencePage(
         next = { message: current, offset: 0 }
         return
       }
-      const offset = current === start ? startOffset : 0
-      if (offset > message.text.length) {
+      const offset = current === start ? Math.max(0, startOffset - baseOffset) : 0
+      if (
+        offset > message.text.length ||
+        (offset > 0 && /[\uDC00-\uDFFF]/.test(message.text.charAt(offset)))
+      ) {
         throw new Error('The conversation cursor is outside its source message.')
       }
       const text = sliceAtCodeUnitLimit(message.text.slice(offset), remaining)
+      if (!text && message.text.length > offset) {
+        next = { message: current, offset: baseOffset + offset }
+        return
+      }
       const continued = offset + text.length < message.text.length
       messages.push({
         role: message.role,
         text,
         timestamp: message.timestamp,
         messageIndex: current,
-        textOffset: offset,
+        textOffset: offset + baseOffset,
         continued
       })
       remaining -= text.length
       if (continued) {
-        next = { message: current, offset: offset + text.length }
+        next = { message: current, offset: baseOffset + offset + text.length }
       }
     },
     finish: () => ({
