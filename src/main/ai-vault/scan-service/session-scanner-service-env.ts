@@ -29,7 +29,7 @@ export const RUNTIME_ENV_ALLOWLIST = [
 ] as const
 
 // Preserve relocated agent homes for desktop discovery, also through folders every program shares.
-const AGENT_ROOT_ENV_ALLOWLIST = [
+export const AGENT_ROOT_ENV_ALLOWLIST = [
   ...AGENT_OWN_FOLDER_ENV,
   // Managed Windows profiles can relocate Devin’s data through APPDATA.
   'APPDATA',
