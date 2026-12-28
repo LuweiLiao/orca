@@ -1,12 +1,14 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import { setAppEnvironment } from '#shared/app-lifecycle/app-environment'
-import { conversationReferenceToken } from '#shared/conversation-reference'
+import {
+  conversationReferenceToken,
+  conversationReferenceUri
+} from '#shared/conversation-reference'
 import { listConversationReferenceLinks } from '../ai-vault/conversation-reference-link-store'
-import { saveConversationReference } from '../ai-vault/conversation-reference-store'
 import {
   agentSessionReferenceView,
   conversationReferenceLinks,
@@ -60,17 +62,23 @@ afterEach(() => rmSync(userData, { recursive: true, force: true }))
 
 describe('conversation reference links', () => {
   it('records each reference a sent message carried, at its place in the chat', async () => {
-    const stored = await saveConversationReference(
-      {
-        source: { kind: 'structured', sessionId: 'claude_source', workspaceId: 'repo::/main' },
-        title: 'Plan the map'
-      },
-      'claude',
-      { journalItemId: 'i', journalEpoch: 'e', journalSequence: 9, messageCount: 9 }
+    const id = '12345678-1234-4234-8234-123456789abc'
+    const dir = join(userData, 'conversation-references')
+    mkdirSync(dir)
+    const stored = {
+      source: { kind: 'structured', sessionId: 'claude_source', workspaceId: 'repo::/main' },
+      title: 'Plan the map',
+      agent: 'claude'
+    }
+    writeFileSync(join(dir, `${id}.json`), JSON.stringify(stored))
+    writeFileSync(
+      join(dir, `${id}.cut.json`),
+      JSON.stringify({ journalItemId: 'i', journalEpoch: 'e', journalSequence: 9, messageCount: 9 })
     )
+    const saved = { ...stored, uri: conversationReferenceUri(id) }
     const elsewhere =
       'orca-conversation://reference/00000000-0000-4000-8000-000000000000?host=runtime%3Apaired'
-    const text = `Compare ${conversationReferenceToken(stored)} with [Remote](${elsewhere})`
+    const text = `Compare ${conversationReferenceToken(saved)} with [Remote](${elsewhere})`
     const host = hostWith([
       said('m1', 'user', 'hi', 1),
       said('m2', 'assistant', 'yo', 2),
@@ -86,7 +94,7 @@ describe('conversation reference links', () => {
         targetSessionId: 'claude_target',
         messageId: 'm3',
         messageIndex: 2,
-        referenceUri: stored.uri,
+        referenceUri: saved.uri,
         title: 'Plan the map',
         source: { sessionId: 'claude_source', workspaceId: 'repo::/main' },
         sourceMessageCount: 9,
