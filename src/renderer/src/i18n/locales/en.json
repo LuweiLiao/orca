@@ -18842,7 +18842,6 @@
           "AiVaultSessionRow": {
             "noPreviewAvailable": "No conversation preview available",
 
-
             "resumeInNewTab": "Resume in New Tab",
             "toggleSessionDetails": "{{value0}} session details",
             "copyResumeCommand": "Copy Resume Command",
@@ -26336,6 +26335,33 @@
         "retry": "Retry saving annotations"
       },
       "conversationReference": {
+        "noProject": "Unknown project",
+        "history": "Conversations",
+        "reading": "Reading…",
+        "missing": "Source unavailable",
+        "failed": "Read failed",
+        "count": "{{count}} read",
+        "added": "Added",
+        "fixed": "Fixed version",
+        "live": "Follow source",
+        "number": "Message number",
+        "go": "Go to message",
+        "changed": "Source unavailable or changed. Retry or attach it again.",
+        "accounting": "Counts show distinct messages returned to this chat’s agent. Previews and retries here do not count or resend your message.",
+        "scope": "Reference scope",
+        "all": "Entire conversation",
+        "recent": "Latest turns",
+        "range": "Message range",
+        "excerpt": "Selected text",
+        "turns": "Turns",
+        "first": "First message",
+        "last": "Last message",
+        "version": "Version",
+        "apply": "Apply",
+        "selection": "Message #{{number}} · {{length}} characters",
+        "selectHelp": "Select text within one message below.",
+        "anchorHelp": "The selected positions stay fixed. If the source changes there, attach it again.",
+        "historyFailed": "Conversation history unavailable",
         "source": "Referenced conversation",
         "remove": "Remove conversation reference",
         "differentHost": "This agent cannot reach the conversation on its source host. Open the chat on that host to reference it.",
@@ -26355,11 +26381,8 @@
         "assistant": "Assistant",
         "tool": "Tool",
         "empty": "This conversation has no readable text.",
-        "snapshot": "Snapshot through message {{count}}",
         "liveShort": "live",
-        "liveNote": "Follows the chat: the agent reads it as it is when it reads it.",
-        "pinNow": "Pin it where it is now",
-        "followLive": "Follow the chat as it goes on"
+        "dragToResume": "Drag to resume in a new tab"
       },
       "llwOffer": {
         "created": "Created",
