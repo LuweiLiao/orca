@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from '../../desktop/electron-fixtures/orca-app'
 import { expect } from '@stablyai/playwright-test'
@@ -17,19 +16,14 @@ import {
 import { waitForActiveTerminalManager } from '../../terminal/layout/terminal-pane-operations'
 import { claudeTranscriptLines } from '../session-fixtures/native-chat-transcript-fixture'
 
-const roots = join(tmpdir(), `orca-reference-menus-${randomUUID()}`)
-test.use({ orcaAppExtraEnv: { APPDATA: roots, LOCALAPPDATA: roots } })
+test.use({ orcaAppExtraEnv: { ORCA_E2E_ISOLATE_SESSION_HISTORY: '1' } })
 
 test('real sidebar and history menus insert readable references without sending or resuming', async ({
   orcaPage,
-  electronApp,
-  registerPostElectronShutdownCleanup
+  electronApp
 }, testInfo) => {
   // Why: the history panel scans saved sessions before a reference can be made.
   test.setTimeout(180_000)
-  registerPostElectronShutdownCleanup(async () => {
-    rmSync(roots, { recursive: true, force: true })
-  })
   await waitForSessionReady(orcaPage)
   await waitForStartupWorktreeRefresh(orcaPage)
   await electronApp.evaluate(({ BrowserWindow }) => {
@@ -54,7 +48,18 @@ test('real sidebar and history menus insert readable references without sending 
     transcriptPath,
     claudeTranscriptLines({ sessionId, userText: sourceTitle, assistantText: sourceAnswer })
   )
-  await orcaPage.evaluate(
+  // Browse includes preview text. An @ mention must match the title and read only that session.
+  for (const [userText, assistantText] of [
+    ['RefScopeAlpha', 'Selected answer'],
+    ['RefScopeBeta', 'RefScopeAlpha appears only in this preview']
+  ] as const) {
+    const id = randomUUID()
+    writeFileSync(
+      join(directory, `${id}.jsonl`),
+      claudeTranscriptLines({ sessionId: id, userText, assistantText })
+    )
+  }
+  const loaded = await orcaPage.evaluate(
     async ({ paneKey, worktreeId, sessionId, transcriptPath, tabId, sourceTitle }) => {
       const store = window.__store
       if (!store) {
@@ -89,10 +94,15 @@ test('real sidebar and history menus insert readable references without sending 
         throw new Error('Terminal unavailable')
       }
       state.toggleTabViewMode(tab.id)
-      await window.api.aiVault.listSessions({ executionHostScope: 'local', force: true })
+      const result = await window.api.aiVault.listSessions({
+        executionHostScope: 'local',
+        force: true
+      })
+      return result.sessions.length
     },
     { ...descriptor, sessionId, transcriptPath, tabId, sourceTitle }
   )
+  expect(loaded).toBe(3)
   await expect(orcaPage.getByRole('button', { name: 'Toggle sidebar' })).toBeVisible()
   const root = orcaPage.locator('[data-native-chat-root="true"]')
   await expect(root.getByText(sourceAnswer, { exact: true })).toBeVisible()
@@ -143,7 +153,12 @@ test('real sidebar and history menus insert readable references without sending 
 
   await orcaPage.evaluate(() => window.__store?.getState().showAiVaultSearch())
   await orcaPage.getByRole('radio', { name: 'All', exact: true }).click()
-  await orcaPage.getByRole('textbox', { name: 'Search sessions', exact: true }).fill(sourceTitle)
+  const search = orcaPage.getByRole('textbox', { name: 'Search sessions', exact: true })
+  const count = orcaPage.getByRole('button', { name: /^All sessions,/ })
+  await search.fill('RefScopeAlpha')
+  await expect(count).toContainText('2/3')
+  await search.fill(sourceTitle)
+  await expect(count).toContainText('1/3')
   const historyRow = orcaPage
     .locator('[class~="group/session-row"]')
     .filter({ hasText: sourceTitle })
@@ -172,6 +187,23 @@ test('real sidebar and history menus insert readable references without sending 
     )
   ).toBe(initialTabs)
   await capture('07-right-drag-reference-inserted')
+  await input.press('End')
+  await orcaPage.keyboard.insertText(' @RefScopeAlpha')
+  const options = orcaPage.getByRole('option').filter({ hasText: /RefScope(Alpha|Beta)/ })
+  await expect(options).toHaveCount(1)
+  await expect(options).toContainText('RefScopeAlpha')
+  await options.click()
+  const selected = pills.filter({ hasText: 'RefScopeAlpha' })
+  await expect(selected).toHaveCount(1)
+  const reference = await selected.getAttribute('data-native-chat-conversation-reference')
+  if (!reference) {
+    throw new Error('Missing history reference')
+  }
+  const messages = await orcaPage.evaluate(async (reference) => {
+    const page = await window.api.aiVault.readConversationReference({ reference })
+    return page.messages.map((message) => message.text)
+  }, reference)
+  expect(messages).toEqual(['RefScopeAlpha', 'Selected answer'])
   expect(
     await electronApp.evaluate(({ BrowserWindow }) =>
       BrowserWindow.getAllWindows().every((window) => !window.isVisible() && !window.isFocused())
