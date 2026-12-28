@@ -14023,7 +14023,6 @@
             "425f138269": "Abortar rebase",
             "d7a5942e41": "{{value0}}: {{value1}} não resolvido(s)",
             "c56ba7fa06": "Diff",
-            "94c42b252e": "MD",
             "834cb3f23d": "Corrigir com IA",
             "60bd988f0b": "Correção por IA",
             "461575b9bc": "Gerar mensagem de commit com IA",
@@ -15003,7 +15002,6 @@
           },
           "AiVaultSessionRow": {
             "noPreviewAvailable": "Nenhuma pré-visualização de conversa disponível",
-
 
             "resumeInNewTab": "Retomar em Nova Aba",
             "toggleSessionDetails": "Detalhes da sessão {{value0}}",

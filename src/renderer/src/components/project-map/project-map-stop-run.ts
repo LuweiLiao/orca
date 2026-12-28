@@ -20,8 +20,6 @@ const LOCAL: RuntimeClientTarget = { kind: 'local' }
 /** A Stop that did not happen, worded for the person. */
 export class ProjectMapStopError extends Error {}
 
-type WorkerStopReceipt = { state?: string; lastError?: string | null }
-
 function chatTarget(route: Extract<ProjectMapStopRoute, { kind: 'chat' }>): RuntimeClientTarget {
   const target = structuredAgentSessionTargetForHost(route.executionHostId)
   if (!target) {
@@ -49,9 +47,9 @@ async function chatStopSupported(target: RuntimeClientTarget): Promise<boolean> 
  */
 export async function stopProjectMapRoute(route: ProjectMapStopRoute): Promise<void> {
   if (route.kind === 'worker') {
-    let receipt: WorkerStopReceipt
+    let receipt
     try {
-      receipt = await callRuntimeRpc<WorkerStopReceipt>(LOCAL, 'orchestration.workerStop', {
+      receipt = await callRuntimeRpc(LOCAL, 'orchestration.workerStop', {
         dispatch: route.dispatchId
       })
     } catch (error) {

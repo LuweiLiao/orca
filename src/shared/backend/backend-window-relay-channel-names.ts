@@ -14,7 +14,8 @@ export const BACKEND_WINDOW_RELAY_BROADCAST_CHANNELS = [
   'claudeAccounts:selectedElsewhere',
   'antigravityAccounts:selectedElsewhere',
   'linear:linkedIssueUpdated',
-  'runtime:sidebarInputsChanged'
+  'runtime:sidebarInputsChanged',
+  'runtime:projectFlow'
 ] as const
 
 export const BACKEND_WINDOW_RELAY_WINDOW_SEND_CHANNELS = [

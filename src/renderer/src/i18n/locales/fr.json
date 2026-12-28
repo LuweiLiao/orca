@@ -17478,7 +17478,6 @@
             "425f138269": "Abandonner le rebase",
             "d7a5942e41": "{{value0}} : {{value1}} non résolus",
             "c56ba7fa06": "Diff",
-            "94c42b252e": "MD",
             "834cb3f23d": "Corriger avec l'IA",
             "60bd988f0b": "Correction IA",
             "461575b9bc": "Générer le message de commit avec l'IA",
@@ -18527,7 +18526,6 @@
           },
           "AiVaultSessionRow": {
             "noPreviewAvailable": "Aucun aperçu de conversation disponible",
-
 
             "resumeInNewTab": "Reprendre dans un nouvel onglet",
             "toggleSessionDetails": "Détails de la session {{value0}}",

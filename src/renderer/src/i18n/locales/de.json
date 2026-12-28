@@ -17774,7 +17774,6 @@
             "425f138269": "Rebase abbrechen",
             "d7a5942e41": "{{value0}}: {{value1}} ungelöst",
             "c56ba7fa06": "Diff",
-            "94c42b252e": "MD",
             "834cb3f23d": "Mit KI beheben",
             "60bd988f0b": "Mit KI beheben",
             "461575b9bc": "Commit-Nachricht mit KI generieren",
@@ -18785,7 +18784,6 @@
           },
           "AiVaultSessionRow": {
             "noPreviewAvailable": "Keine Unterhaltungsvorschau verfügbar",
-
 
             "resumeInNewTab": "In neuem Tab fortsetzen",
             "toggleSessionDetails": "Sitzungsdetails {{value0}}",

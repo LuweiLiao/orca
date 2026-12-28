@@ -17774,7 +17774,6 @@
             "425f138269": "Rebase'i iptal et",
             "d7a5942e41": "{{value0}}: {{value1}} çözülmedi",
             "c56ba7fa06": "Diff",
-            "94c42b252e": "MD",
             "834cb3f23d": "AI ile düzelt",
             "60bd988f0b": "AI Düzeltmesi",
             "461575b9bc": "Commit mesajını AI ile oluştur",
@@ -18785,7 +18784,6 @@
           },
           "AiVaultSessionRow": {
             "noPreviewAvailable": "Konuşma önizlemesi yok",
-
 
             "resumeInNewTab": "Yeni Sekmede Devam Ettir",
             "toggleSessionDetails": "{{value0}} oturum ayrıntıları",
