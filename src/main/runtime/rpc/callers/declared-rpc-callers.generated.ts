@@ -1334,7 +1334,6 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'connector.wakeReplyPlace': { phone: 'refused', teammate: 'refused' },
   'conversation.createReference': { phone: 'execution-host', teammate: 'refused' },
   'conversation.read': { phone: 'execution-host', teammate: 'refused' },
-  'conversation.retargetReference': { phone: 'refused', teammate: 'refused' },
   'desktop.openMobilePairing': { phone: 'refused', teammate: 'refused' },
   'desktop.openWindowInBackground': { phone: 'refused', teammate: 'refused' },
   'desktopBrowserBridge.attach': { phone: 'refused', teammate: 'refused' },

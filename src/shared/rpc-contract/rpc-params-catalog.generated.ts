@@ -57,8 +57,7 @@ import {
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
 import {
   ConversationReferenceCreateParams,
-  ConversationReferenceReadParams,
-  ConversationReferenceRetargetParams
+  ConversationReferenceReadParams
 } from '../conversation-reference'
 import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
 import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
@@ -1936,7 +1935,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'connector.wakeReplyPlace': ConnectorWakeReplyPlace,
   'conversation.createReference': ConversationReferenceCreateParams,
   'conversation.read': ConversationReferenceReadParams,
-  'conversation.retargetReference': ConversationReferenceRetargetParams,
   'desktop.openMobilePairing': DesktopOpenMobilePairingParamsSchema,
   'desktop.openWindowInBackground': null,
   'desktopBrowserBridge.attach': DesktopBrowserBridgeAttachParams,
