@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import { RpcDispatcher } from '../../dispatcher'
+import { noClientBrowserPages } from '../../testing/no-client-browser-pages.test-fixtures'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { CONVERSATION_METHODS } from './conversation'
 import {
@@ -122,7 +123,7 @@ describe('conversation reference RPC', () => {
     })
     setStructuredAgentSessionHost(host)
     const dispatcher = structuredDispatcher(
-      { ensureStructuredAgentSessionHost: async () => {} },
+      { parts: { chatHost: { ensureStructuredAgentSessionHost: async () => {} } } },
       CONVERSATION_METHODS
     )
     const created = await dispatcher.dispatch({
@@ -188,7 +189,10 @@ describe('conversation reference RPC', () => {
         issues: [],
         scannedAt: '2026-01-01T00:00:00.000Z'
       }),
-      ensureStructuredAgentSessionHost: async () => {}
+      parts: {
+        browser: noClientBrowserPages,
+        chatHost: { ensureStructuredAgentSessionHost: async () => {} }
+      }
     } as unknown as OrcaRuntimeService
     const dispatcher = new RpcDispatcher({ runtime, methods: CONVERSATION_METHODS })
     const registered = await dispatcher.dispatch({

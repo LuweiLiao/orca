@@ -4,7 +4,6 @@ import type {
   LlwBotGroupWorkspaceReadResult,
   LlwBotGroupWorkspaceSendResult
 } from '#shared/rpc-contract/llw-bot-group-params'
-import type { LlwBotGroupCreateOfferResult } from '#shared/rpc-contract/llw-chat-offer-params'
 import { readTextOrFileFlag } from '../arguments/command-body-input'
 import {
   getOptionalPositiveIntegerFlag,
@@ -15,7 +14,7 @@ import {
 import type { CommandHandler } from '../dispatch/dispatch'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { callBots, type BotsListResult } from './bot'
+import { callBots } from './bot'
 
 function formatReplyMode(group: BotGroup, botNames: ReadonlyMap<string, string>): string {
   if (group.replyMode.kind === 'all') {
@@ -129,8 +128,8 @@ async function readSendText(flags: Map<string, string | boolean>, cwd: string): 
 export const LLW_BOT_GROUP_HANDLERS: Record<string, CommandHandler> = {
   'bot group list': async ({ client, json }) => {
     const [groupsResult, botsResult] = await Promise.all([
-      callBots<{ groups: BotGroup[] }>(client, 'bots.groups.list'),
-      callBots<BotsListResult>(client, 'bots.list').catch(() => null)
+      callBots(client, 'bots.groups.list'),
+      callBots(client, 'bots.list').catch(() => null)
     ])
     const botNames = new Map(
       (botsResult?.result.bots ?? []).map((bot) => [bot.id, bot.name] as const)
@@ -145,15 +144,11 @@ export const LLW_BOT_GROUP_HANDLERS: Record<string, CommandHandler> = {
     }
     const threadId = getOptionalStringFlag(flags, 'thread')?.trim() || undefined
     const text = await readSendText(flags, cwd)
-    const result = await callBots<LlwBotGroupWorkspaceSendResult>(
-      client,
-      'bots.groups.workspaceSend',
-      {
-        group,
-        ...(threadId ? { threadId } : {}),
-        text
-      }
-    )
+    const result = await callBots(client, 'bots.groups.workspaceSend', {
+      group,
+      ...(threadId ? { threadId } : {}),
+      text
+    })
     printResult(result, json, formatSendResult)
   },
 
@@ -168,16 +163,12 @@ export const LLW_BOT_GROUP_HANDLERS: Record<string, CommandHandler> = {
       throw new RuntimeClientError('invalid_argument', '--limit must be between 1 and 100')
     }
     const beforeSequence = getOptionalPositiveIntegerFlag(flags, 'before-sequence')
-    const result = await callBots<LlwBotGroupWorkspaceReadResult>(
-      client,
-      'bots.groups.workspaceRead',
-      {
-        group,
-        ...(threadId ? { threadId } : {}),
-        ...(limit !== undefined ? { limit } : {}),
-        ...(beforeSequence !== undefined ? { beforeSequence } : {})
-      }
-    )
+    const result = await callBots(client, 'bots.groups.workspaceRead', {
+      group,
+      ...(threadId ? { threadId } : {}),
+      ...(limit !== undefined ? { limit } : {}),
+      ...(beforeSequence !== undefined ? { beforeSequence } : {})
+    })
     printResult(result, json, formatReadResult)
   },
 
@@ -202,26 +193,18 @@ export const LLW_BOT_GROUP_HANDLERS: Record<string, CommandHandler> = {
 
     const isWrite = allow || deny || clearWorkspaces || allowedWorkspaceIds.length > 0
     if (!isWrite) {
-      const result = await callBots<LlwBotGroupWorkspacePolicy>(
-        client,
-        'bots.groups.llwGetWorkspacePolicy',
-        { group }
-      )
+      const result = await callBots(client, 'bots.groups.llwGetWorkspacePolicy', { group })
       printResult(result, json, formatPolicy)
       return
     }
 
-    const result = await callBots<LlwBotGroupWorkspacePolicy>(
-      client,
-      'bots.groups.llwSetWorkspacePolicy',
-      {
-        group,
-        ...(allow ? { allowWorkspacePosts: true } : {}),
-        ...(deny ? { allowWorkspacePosts: false } : {}),
-        ...(clearWorkspaces ? { allowedWorkspaceIds: null } : {}),
-        ...(allowedWorkspaceIds.length > 0 ? { allowedWorkspaceIds } : {})
-      }
-    )
+    const result = await callBots(client, 'bots.groups.llwSetWorkspacePolicy', {
+      group,
+      ...(allow ? { allowWorkspacePosts: true } : {}),
+      ...(deny ? { allowWorkspacePosts: false } : {}),
+      ...(clearWorkspaces ? { allowedWorkspaceIds: null } : {}),
+      ...(allowedWorkspaceIds.length > 0 ? { allowedWorkspaceIds } : {})
+    })
     printResult(result, json, formatPolicy)
   },
 
@@ -252,15 +235,11 @@ export const LLW_BOT_GROUP_HANDLERS: Record<string, CommandHandler> = {
       )
     }
     const replyMode = getOptionalStringFlag(flags, 'reply-mode')?.trim() || undefined
-    const result = await callBots<LlwBotGroupCreateOfferResult>(
-      client,
-      'bots.groups.llwCreateOffer',
-      {
-        name,
-        members,
-        ...(replyMode ? { replyMode } : {})
-      }
-    )
+    const result = await callBots(client, 'bots.groups.llwCreateOffer', {
+      name,
+      members,
+      ...(replyMode ? { replyMode } : {})
+    })
     printResult(result, json, (value) => value.message)
   }
 }

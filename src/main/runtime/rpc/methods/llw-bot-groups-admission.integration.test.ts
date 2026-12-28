@@ -21,6 +21,7 @@ import type { OrcaRuntimeService } from '../../orca-runtime'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import type { RpcAnyMethodDeclaration, RpcRequest, RpcResponse } from '../core'
 import { RpcDispatcher } from '../dispatcher'
+import { noClientBrowserPages } from '../testing/no-client-browser-pages.test-fixtures'
 import { errorResponse } from '../responses/rpc-response'
 import { ClientAdmission } from '../server/client-admission'
 import { LocalRpcRequests } from '../server/local-rpc-requests'
@@ -217,7 +218,10 @@ function createAdmissionFixture() {
 
   const runtime = {
     getRuntimeId: () => 'rt_test',
-    ensureStructuredAgentSessionHost: async () => undefined,
+    parts: {
+      browser: noClientBrowserPages,
+      chatHost: { ensureStructuredAgentSessionHost: async () => undefined }
+    },
     getOrchestrationDb: () => db,
     getConnectorCloud: () => null,
     configureNotificationDismissalStore: () => undefined,
