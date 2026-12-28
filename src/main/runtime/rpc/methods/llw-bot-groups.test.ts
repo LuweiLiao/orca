@@ -104,7 +104,7 @@ function createFixture(groups: BotGroup[] = [makeGroup()]) {
   setStructuredAgentSessionHost(host as unknown as StructuredAgentSessionHost)
 
   const runtime = {
-    ensureStructuredAgentSessionHost: async () => undefined,
+    parts: { chatHost: { ensureStructuredAgentSessionHost: async () => undefined } },
     getOrchestrationDb: () => db,
     bots: {
       assertEnabled: () => undefined,

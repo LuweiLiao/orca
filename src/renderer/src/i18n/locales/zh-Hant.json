@@ -17737,7 +17737,6 @@
             "425f138269": "中止重定基底",
             "d7a5942e41": "{{value0}}：{{value1}} 未解決",
             "c56ba7fa06": "差異",
-            "94c42b252e": "MD",
             "834cb3f23d": "用 AI 修復",
             "60bd988f0b": "AI 修復",
             "461575b9bc": "使用 AI 產生提交訊息",
@@ -18748,7 +18747,6 @@
           },
           "AiVaultSessionRow": {
             "noPreviewAvailable": "沒有可用的對話預覽",
-
 
             "resumeInNewTab": "在新分頁中恢復",
             "toggleSessionDetails": "{{value0}} 工作階段詳情",

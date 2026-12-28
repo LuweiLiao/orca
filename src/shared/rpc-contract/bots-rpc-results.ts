@@ -67,7 +67,13 @@ import type { BotOfferSourceState, BotRemoteOfferReceipt } from './bot-remote-of
 import type { BotItemChatOpenTargetResult } from './bots-items-params'
 import type { GoogleSetupKeyCandidate } from './google-setup-params'
 import type {
+  LlwBotGroupWorkspacePolicy,
+  LlwBotGroupWorkspaceReadResult,
+  LlwBotGroupWorkspaceSendResult
+} from './llw-bot-group-params'
+import type {
   LlwBotGroupAcceptOfferResult,
+  LlwBotGroupCreateOfferResult,
   LlwChatOfferAcceptBotResult,
   LlwChatOfferDismissResult,
   LlwChatOfferGetStatesResult
@@ -206,6 +212,9 @@ export type BotRpcResults = {
   'bots.groups.delete': { deleted: boolean }
   'bots.groups.list': { groups: BotGroup[] }
   'bots.groups.llwAcceptOffer': LlwBotGroupAcceptOfferResult
+  'bots.groups.llwCreateOffer': LlwBotGroupCreateOfferResult
+  'bots.groups.llwGetWorkspacePolicy': LlwBotGroupWorkspacePolicy
+  'bots.groups.llwSetWorkspacePolicy': LlwBotGroupWorkspacePolicy
   'bots.groups.newThread': { group: BotGroup; threadId: string }
   'bots.groups.read': BotGroupTranscript
   'bots.groups.renameThread': { group: BotGroup }
@@ -214,6 +223,8 @@ export type BotRpcResults = {
   'bots.groups.stop': { results: AgentSessionMutationResult<AgentSessionCancelResult>[] }
   'bots.groups.turnRows': { items: AgentJournalRenderItem[] }
   'bots.groups.update': { group: BotGroup }
+  'bots.groups.workspaceRead': LlwBotGroupWorkspaceReadResult
+  'bots.groups.workspaceSend': LlwBotGroupWorkspaceSendResult
   'bots.import.done': { message: string }
   'bots.import.plan': { message: string }
   'bots.import.sources': { sources: BotImportSource[] }

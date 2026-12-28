@@ -19,7 +19,7 @@ describe('projectFlow.history after real orchestration calls', () => {
 
   function setup(): void {
     ;({ db, runtime, ctx, activeRunId } = h.setup())
-    vi.spyOn(runtime, 'deliverPendingMessagesForHandle').mockImplementation(() => {})
+    vi.spyOn(runtime.parts.mail, 'deliverPendingMessagesForHandle').mockImplementation(() => {})
     vi.mocked(runtime.getTerminalPaneKey).mockImplementation((handle) =>
       handle === 'term_worker'
         ? 'tab_worker:leaf_worker'
