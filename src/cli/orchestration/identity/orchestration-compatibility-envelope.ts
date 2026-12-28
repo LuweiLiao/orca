@@ -41,6 +41,7 @@ export function createChatCallerEvidence(
  *  chat (older hosts ignore the evidence), and automation, item and connector post writes, which act
  *  for that session. */
 const SESSION_EVIDENCE_METHODS: ReadonlySet<string> = new Set([
+  'conversation.read',
   'agent.launch',
   'agent.launchReplay',
   'automation.create',

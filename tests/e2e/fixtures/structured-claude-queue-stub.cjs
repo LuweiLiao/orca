@@ -13,6 +13,9 @@ const sessionId =
 const write = (frame) => process.stdout.write(`${JSON.stringify(frame)}\n`)
 let timer
 function finish() {
+  const reply = fs.existsSync(`${log}.reply`)
+    ? fs.readFileSync(`${log}.reply`, 'utf8')
+    : 'Stub reply.'
   write({
     type: 'assistant',
     uuid: randomUUID(),
@@ -22,7 +25,7 @@ function finish() {
       id: randomUUID(),
       role: 'assistant',
       model: 'stub',
-      content: [{ type: 'text', text: 'Stub reply.' }]
+      content: [{ type: 'text', text: reply }]
     }
   })
   write({
@@ -31,7 +34,7 @@ function finish() {
     uuid: randomUUID(),
     session_id: sessionId,
     is_error: false,
-    result: 'Stub reply.'
+    result: reply
   })
 }
 require('node:readline')
@@ -42,6 +45,20 @@ require('node:readline')
       fs.appendFileSync(log, `${JSON.stringify({ prompt: frame.message })}\n`)
       write({ ...frame, isReplay: true })
       clearTimeout(timer)
+      if (
+        JSON.stringify(frame.message).includes('Check attached source') &&
+        log.includes('orca-reference-drag-')
+      ) {
+        const ready = () => {
+          if (fs.existsSync(`${log}.reply`)) {
+            finish()
+          } else {
+            timer = setTimeout(ready, 100)
+          }
+        }
+        ready()
+        return
+      }
       timer = setTimeout(finish, JSON.stringify(frame.message).includes('slow') ? 60000 : 500)
     } else if (frame.type === 'control_request') {
       if (frame.request.subtype === 'interrupt') {
