@@ -11,7 +11,6 @@ import type { AiVaultSessionResumePreparation } from '../../../shared/ai-vault/r
 
 const CONVERSATION_REFERENCE_IPC_CHANNELS = [
   'aiVault:createConversationReference',
-  'aiVault:retargetConversationReference',
   'aiVault:readConversationReference'
 ] as const
 
