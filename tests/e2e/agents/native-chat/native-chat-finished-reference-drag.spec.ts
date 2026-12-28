@@ -20,14 +20,12 @@ import { claudeTranscriptLines } from '../session-fixtures/native-chat-transcrip
 import { runProcess, runProcessSync } from '@orca/process-host'
 import { resolvePinnedBunExecutable } from '../../../../config/scripts/tool-invocation/pinned-bun-executable.mjs'
 
-const roots = path.join(tmpdir(), ['orca-reference-roots', randomUUID()].join('-'))
 const providerLog = path.join(tmpdir(), `orca-reference-drag-${randomUUID()}.jsonl`)
 test.use({
   orcaAppExtraEnv: {
     ORCA_BACKGROUND_LAUNCH: '1',
     ORCA_E2E_QUEUE_LOG: providerLog,
-    APPDATA: roots,
-    LOCALAPPDATA: roots
+    ORCA_E2E_ISOLATE_SESSION_HISTORY: '1'
   }
 })
 
@@ -38,7 +36,6 @@ test('drags a finished chat without live metadata from the sidebar into a differ
 }, testInfo) => {
   // Starts two fixture chats, invokes the built CLI, disconnects history and reloads the renderer.
   test.setTimeout(210000)
-  mkdirSync(roots, { recursive: true })
   await waitForSessionReady(page)
   const userDataDir = await electronApp.evaluate(({ app, BrowserWindow }) => {
     for (const w of BrowserWindow.getAllWindows()) {
@@ -70,7 +67,6 @@ test('drags a finished chat without live metadata from the sidebar into a differ
     chmodSync(command, 0o755)
   }
   registerPostElectronShutdownCleanup(async () => {
-    rmSync(roots, { recursive: true, force: true })
     rmSync(scratch, { recursive: true, force: true })
     rmSync(`${providerLog}.reply`, { force: true })
     rmSync(providerLog, { force: true })
