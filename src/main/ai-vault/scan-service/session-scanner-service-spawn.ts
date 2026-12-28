@@ -16,7 +16,6 @@ import {
   registerBunAotStartupChild,
   startBunAotHelperHealthProbe
 } from '../../bun-runtime/bun-aot-runtime-health'
-import { existsSync } from 'node:fs'
 import { totalmem } from 'node:os'
 import { dirname } from 'node:path'
 import type {
@@ -149,9 +148,7 @@ export function spawnAiVaultServiceProcess(
       })()
     : (() => {
         const entryPath = getAiVaultServiceEntryPath()
-        if (!existsSync(entryPath)) {
-          throw new Error(`AI Vault service entry not found: ${entryPath}`)
-        }
+        // The ready handshake reports a missing entry without a blocking filesystem probe.
         return fork(entryPath, [], {
           cwd: dirname(process.execPath),
           stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
