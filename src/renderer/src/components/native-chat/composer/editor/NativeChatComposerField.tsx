@@ -21,11 +21,7 @@ import { nativeChatComposerPlaceholder } from '../controls/native-chat-composer-
 import { useTranslate } from '@/i18n/use-translate'
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import type { NativeChatComposerFieldProps } from '../../native-chat-composer-field-props'
-<<<<<<< HEAD
-import { imeComposedSegment } from '@/lib/text-input/ime/ime-composed-segment'
 import { useMacHangulSendChord } from '@/lib/text-input/ime/mac-hangul-send-chord'
-=======
->>>>>>> d18d4de350c (修复 LLW 对接新上游后的兼容性和回归检查)
 import {
   acceptNativeChatPromptSuggestion,
   insertNativeChatPromptSuggestion
@@ -368,7 +364,8 @@ export function NativeChatComposerField({
               ))}
             </ComposerAttachmentRow>
             <NativeChatOrchestrationContext.Provider value={orchestrationContext}>
-              <div className={cn('group/suggestion relative', oneRow && 'min-w-0 flex-1')}>
+              {/* A zero-width launch editor can fit beside the full-width attachment row and disappear. */}
+              <div className={cn('group/suggestion relative', oneRow && 'min-w-16 flex-1')}>
                 <NativeChatPromptEditor
                   scopeKey={draftScopeKey}
                   positionTarget={positionTarget}
