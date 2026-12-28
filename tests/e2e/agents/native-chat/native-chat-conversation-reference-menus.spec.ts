@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from '../../desktop/electron-fixtures/orca-app'
 import { expect } from '@stablyai/playwright-test'
@@ -16,12 +17,19 @@ import {
 import { waitForActiveTerminalManager } from '../../terminal/layout/terminal-pane-operations'
 import { claudeTranscriptLines } from '../session-fixtures/native-chat-transcript-fixture'
 
+const roots = join(tmpdir(), `orca-reference-menus-${randomUUID()}`)
+test.use({ orcaAppExtraEnv: { APPDATA: roots, LOCALAPPDATA: roots } })
+
 test('real sidebar and history menus insert readable references without sending or resuming', async ({
   orcaPage,
-  electronApp
+  electronApp,
+  registerPostElectronShutdownCleanup
 }, testInfo) => {
   // Why: the history panel scans saved sessions before a reference can be made.
   test.setTimeout(180_000)
+  registerPostElectronShutdownCleanup(async () => {
+    rmSync(roots, { recursive: true, force: true })
+  })
   await waitForSessionReady(orcaPage)
   await waitForStartupWorktreeRefresh(orcaPage)
   await electronApp.evaluate(({ BrowserWindow }) => {
@@ -55,6 +63,7 @@ test('real sidebar and history menus insert readable references without sending 
       await store.getState().updateSettingsOrThrow({
         uiLanguage: 'en',
         theme: 'dark',
+        claudeCodeThemeSyncOffer: 'settled',
         compactWorktreeCards: false
       })
       store.setState((state) => ({
