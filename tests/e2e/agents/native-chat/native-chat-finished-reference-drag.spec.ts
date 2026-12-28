@@ -210,6 +210,8 @@ test('drags a finished chat without live metadata from the sidebar into a differ
     expect(read.reference.title).toBe(title)
     expect(read.reference.agent).toBe('claude')
     expect(read.messages.some((message) => message.text.includes('Stub reply.'))).toBe(true)
+    expect(read).toMatchObject({ follow: 'live', selection: { kind: 'all' } })
+    expect(uri).not.toMatch(/&(at|from)=/)
     const cdp = await page.context().newCDPSession(page)
     const capture = async (name: string) => {
       const modal = page.getByRole('dialog')
@@ -239,10 +241,17 @@ test('drags a finished chat without live metadata from the sidebar into a differ
     await reference.click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toContainText('Stub reply.')
-    await dialog.getByRole('combobox', { name: 'Reference scope' }).click()
-    await page.getByRole('option', { name: 'Selected text' }).click()
+    const expectSimplePreview = async () => {
+      await expect(
+        dialog.locator('input, select, [role="combobox"], [role="spinbutton"]')
+      ).toHaveCount(0)
+      await expect(
+        dialog.getByRole('button', { name: /^(Apply|Go to message|应用|跳转)$/ })
+      ).toHaveCount(0)
+    }
+    await expectSimplePreview()
     const answer = dialog.getByText('Stub reply.', { exact: true })
-    await answer.evaluate((el) => {
+    const selected = await answer.evaluate((el) => {
       const text = el.firstChild!
       const range = document.createRange()
       range.setStart(text, 5)
@@ -251,15 +260,35 @@ test('drags a finished chat without live metadata from the sidebar into a differ
       sel.removeAllRanges()
       sel.addRange(range)
       el.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }))
+      return sel.toString()
     })
-    await expect(dialog).toContainText('5 characters')
-    await capture('02-excerpt')
-    await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
+    expect(selected).toBe('reply')
+    await expectSimplePreview()
+    await capture('02-preview')
+    await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
-    const clipped = await reference.getAttribute('data-native-chat-conversation-reference')
-    if (!clipped || clipped === uri) {
-      throw new Error('Missing excerpt')
-    }
+    await expect(reference).toHaveAttribute('data-native-chat-conversation-reference', uri)
+
+    // A saved excerpt from the previous release uses the same prefix digest as this completed turn.
+    const records = path.join(userDataDir, 'conversation-references')
+    const oldId = randomUUID()
+    const saved = JSON.parse(
+      readFileSync(path.join(records, `${new URL(uri).pathname.slice(1)}.json`), 'utf8')
+    )
+    const clipped = `orca-conversation://reference/${oldId}?host=local&at=2&from=1`
+    expect(saved.guard.through).toBe(2)
+    writeFileSync(
+      path.join(records, `${oldId}.json`),
+      JSON.stringify({
+        ...saved,
+        uri: clipped,
+        guard: {
+          ...saved.guard,
+          follow: 'snapshot',
+          selection: { kind: 'excerpt', message: 1, start: 5, end: 10 }
+        }
+      })
+    )
     const cli = async (args: string[], caller?: string) => {
       const env = Object.fromEntries(
         Object.entries(process.env).filter(([k]) => !k.startsWith('ORCA_'))
@@ -290,13 +319,20 @@ test('drags a finished chat without live metadata from the sidebar into a differ
       '[data-native-chat-message-author="user"] [data-native-chat-conversation-reference]:visible'
     )
     await expect(sent).toContainText('Added')
-    const result = await cli(['read', clipped], targetId)
+    const actualSend = readFileSync(providerLog, 'utf8')
+      .split('\n')
+      .find((line) => line.includes('Check attached source'))!
+    expect(actualSend).toContain(uri)
+    expect(actualSend).not.toContain('Stub reply.')
+    expect(actualSend.match(/<orca-conversation-references>/g)).toHaveLength(1)
+    const result = await cli(['read', uri, '--from', '1', '--limit', '1'], targetId)
+    expect(result.messages.map((m: { text: string }) => m.text)).toEqual(['Stub reply.'])
     const citation = result.messages[0].citation
     expect(citation).toContain('&cite=')
-    expect((await cli(['search', clipped, '--query', 'reply'], targetId)).messages[0].text).toBe(
-      'reply'
+    expect((await cli(['search', uri, '--query', 'reply'], targetId)).messages[0].text).toBe(
+      'Stub reply.'
     )
-    writeFileSync(`${providerLog}.reply`, `Verified excerpt. ${citation}`)
+    writeFileSync(`${providerLog}.reply`, `Verified source. ${citation}`)
     await expect(sent).toContainText('1 read', { timeout: 15000 })
     const link = page
       .locator('button[data-native-chat-conversation-reference]:visible')
@@ -304,15 +340,19 @@ test('drags a finished chat without live metadata from the sidebar into a differ
     await expect(link).toBeVisible({ timeout: 30000 })
     await capture('03-read')
     await link.click()
-    await expect(dialog.getByText('reply', { exact: true })).toBeVisible()
-    await expect(dialog).not.toContainText('Stub reply.')
+    await expect(dialog.getByText('Stub reply.', { exact: true })).toBeVisible()
+    await expect(dialog.locator('[data-source-message="0"]')).toHaveCount(0)
+    await expect(dialog.locator('[data-source-message="1"]')).toHaveClass(/ring-1/)
+    await expectSimplePreview()
     await capture('04-citation')
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
     const directory = path.join(userDataDir, 'home', '.claude', 'projects', '-fixture')
     mkdirSync(directory, { recursive: true })
+    const ids: string[] = []
     for (let i = 0; i < 2; i++) {
       const id = randomUUID()
+      ids.push(id)
       writeFileSync(
         path.join(directory, `${id}.jsonl`),
         claudeTranscriptLines({
@@ -344,16 +384,37 @@ test('drags a finished chat without live metadata from the sidebar into a differ
     await capture('06-multiple')
     await reference.first().click()
     await expect(dialog).toContainText('Saved reply')
-    await dialog.getByRole('combobox', { name: 'Reference scope' }).click()
-    await page.getByRole('option', { name: 'Message range' }).click()
-    await dialog.getByRole('spinbutton', { name: 'First message' }).fill('2')
-    await dialog.getByRole('combobox', { name: 'Version' }).click()
-    await page.getByRole('option', { name: 'Fixed version' }).click()
-    await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
-    await expect(dialog).toHaveCount(0)
-    await reference.first().click()
-    await expect(dialog).toContainText('Saved reply')
-    await expect(dialog.locator('[data-source-message="0"]')).toHaveCount(0)
+    await expectSimplePreview()
+    await expect(dialog.locator('[data-source-message="0"]')).toContainText('RefFixture history')
+    const chosen = await reference.first().getAttribute('data-native-chat-conversation-reference')
+    if (!chosen) {
+      throw new Error('No history link')
+    }
+    const history = await cli(['read', chosen])
+    expect(history).toMatchObject({ follow: 'live', selection: { kind: 'all' } })
+    const index = history.messages[1].text === 'Saved reply 0' ? 0 : 1
+    expect(history.messages[1].text).toBe(`Saved reply ${index}`)
+    const file = path.join(directory, `${ids[index]}.jsonl`)
+    const original = readFileSync(file, 'utf8')
+    const next = Array.from({ length: 21 }, (_, n) =>
+      JSON.stringify({
+        sessionId: ids[index],
+        uuid: `later-${n}`,
+        type: 'user',
+        message: { role: 'user', content: [{ type: 'text', text: `Appended turn ${n}` }] }
+      })
+    )
+    writeFileSync(file, [original, ...next, ''].join('\n'))
+    await expect(dialog).toContainText('Appended turn 0', { timeout: 20000 })
+    await dialog.getByRole('button', { name: 'Load more', exact: true }).click()
+    await expect(dialog).toContainText('Appended turn 20')
+    await expect(dialog.locator('[data-source-message]')).toHaveCount(23)
+    expect(
+      (await cli(['search', chosen, '--query', 'Appended turn 20'])).messages.map(
+        (m: { text: string }) => m.text
+      )
+    ).toEqual(['Appended turn 20'])
+    await capture('06-live-pages')
     const absent = path.join(userDataDir, 'temporarily-disconnected')
     renameSync(directory, absent)
     try {
@@ -369,10 +430,9 @@ test('drags a finished chat without live metadata from the sidebar into a differ
     await expect(dialog).toHaveCount(0)
     await reference.last().click()
     await expect(dialog).toContainText('Saved reply')
-    await dialog.getByRole('combobox', { name: 'Reference scope' }).click()
-    await page.getByRole('option', { name: 'Latest turns' }).click()
-    await dialog.getByRole('spinbutton', { name: 'Turns' }).fill('1')
-    await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
+    await expectSimplePreview()
+    await expect(dialog).not.toContainText('Appended turn 0')
+    await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
     expect(readFileSync(providerLog, 'utf8').split('Check attached source')).toHaveLength(2)
     await page
@@ -381,13 +441,24 @@ test('drags a finished chat without live metadata from the sidebar into a differ
       .last()
       .click()
     await expect(reference).toHaveCount(1)
+    await input.fill(`Old draft [Legacy](${clipped})`)
+    await expect(input).toContainText('Old draft')
     await page.reload()
     await waitForSessionReady(page)
     await revealChat(targetId)
     await page.locator(`[data-tab-id="${tabs.target.id}"]`).first().click()
     await expect(sent).toContainText('1 read', { timeout: 30000 })
-    await link.click()
+    await expect(reference).toHaveAttribute('data-native-chat-conversation-reference', clipped)
+    await reference.click()
+    await expect(dialog).toContainText('Fixed version')
     await expect(dialog.getByText('reply', { exact: true })).toBeVisible()
+    await expect(dialog).not.toContainText('Stub reply.')
+    await expectSimplePreview()
+    await capture('08-old-draft')
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await link.click()
+    await expect(dialog.getByText('Stub reply.', { exact: true })).toBeVisible()
     await capture('08-restored')
     await page.evaluate(async () => {
       await window.__store!.getState().updateSettingsOrThrow({ uiLanguage: 'zh', theme: 'dark' })
@@ -398,8 +469,10 @@ test('drags a finished chat without live metadata from the sidebar into a differ
       deviceScaleFactor: 1,
       mobile: false
     })
-    await expect(dialog).toContainText('固定版本')
-    await expect(dialog.getByText('reply', { exact: true })).toBeVisible()
+    await expectSimplePreview()
+    await expect(dialog).toContainText('助手')
+    await expect(dialog).not.toContainText('固定版本')
+    await expect(dialog.getByText('Stub reply.', { exact: true })).toBeVisible()
     expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
     await capture('09-narrow-zh')
     const windows = await electronApp.evaluate(({ BrowserWindow }) =>

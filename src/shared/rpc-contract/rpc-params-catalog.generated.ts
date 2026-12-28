@@ -57,8 +57,7 @@ import {
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
 import {
   ConversationReferenceCreateParams,
-  ConversationReferenceReadParams,
-  ConversationReferenceRetargetParams
+  ConversationReferenceReadParams
 } from '../conversation-reference'
 import {
   MobileWebBundleChunkParamsSchema,
@@ -1997,7 +1996,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'connector.wakeReplyPlace': ConnectorWakeReplyPlace,
   'conversation.createReference': ConversationReferenceCreateParams,
   'conversation.read': ConversationReferenceReadParams,
-  'conversation.retargetReference': ConversationReferenceRetargetParams,
   'customCliAgent.launch': CustomCliAgentLaunch,
   'desktop.openMobilePairing': DesktopOpenMobilePairingParamsSchema,
   'desktop.openWindowInBackground': null,

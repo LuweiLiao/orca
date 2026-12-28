@@ -87,10 +87,13 @@ function restorePromptBotMentions(document: JSONContent): JSONContent {
       if (node?.type !== 'text' || typeof node.text !== 'string' || !node.text) {
         return [node]
       }
-      const parts = mentionNodesContent(node.text)
+      const parts = conversationContent(node.text, mentionNodesContent)
       if (
         !parts.some(
-          (part) => part.type === BOT_MENTION_NODE || part.type === BOT_GROUP_MENTION_NODE
+          (part) =>
+            part.type === BOT_MENTION_NODE ||
+            part.type === BOT_GROUP_MENTION_NODE ||
+            part.type === CONVERSATION_REFERENCE_NODE
         )
       ) {
         return [node]
@@ -106,8 +109,7 @@ function restorePromptBotMentions(document: JSONContent): JSONContent {
   return changed ? { ...document, content } : document
 }
 
-/** All text-to-document paths must reconstruct image chips, bot mentions and pending-paste pills. */
-/** The editor's opening content: an adopted draft's document with bot pills restored, else its text. */
+/** Adopted drafts can still contain plain text links and mentions alongside stored pills. */
 export function openingPromptContent(document: JSONContent | undefined, text: string): JSONContent {
   return document
     ? restorePromptBotMentions(promptParagraphLines(document))
@@ -150,10 +152,10 @@ function promptLinesContent(text: string): JSONContent {
   )
 }
 
-function conversationContent(line: string): JSONContent[] {
+function conversationContent(line: string, plain = promptLineContent): JSONContent[] {
   return splitConversationReferences(line).flatMap((reference) =>
     typeof reference === 'string'
-      ? promptLineContent(reference)
+      ? plain(reference)
       : [
           {
             type: CONVERSATION_REFERENCE_NODE,

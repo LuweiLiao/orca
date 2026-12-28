@@ -152,8 +152,6 @@ export const aiVaultApi = {
     ipcRenderer.invoke('aiVault:createConversationReference', request),
   readConversationReference: (request) =>
     ipcRenderer.invoke('aiVault:readConversationReference', request),
-  retargetConversationReference: (request) =>
-    ipcRenderer.invoke('aiVault:retargetConversationReference', request),
   searchSessions: (request: AiVaultSearchRequest, executionHostScope?: ExecutionHostScope) =>
     searchSessionsViaIpc(request, executionHostScope),
   searchStatus: (executionHostScope?: ExecutionHostId) => searchStatusViaIpc(executionHostScope),
