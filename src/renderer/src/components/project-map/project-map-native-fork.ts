@@ -8,7 +8,6 @@ import {
   type NativeChatForkOutcome
 } from '@/components/native-chat/messages/actions/native-chat-fork-launch'
 import { AGENT_SESSION_CREATE_FORK_RUNTIME_CAPABILITY } from '#shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
-import type { AgentSessionHistoryResult } from '#shared/agent-session/agent-session-wire'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import type { ProjectMapAgent } from './project-map-graph'
 import { projectMapLatestForkItemId, projectMapReachableChat } from './project-map-fork-sources'
@@ -41,11 +40,11 @@ export async function forkProjectMapChat(input: {
   if (!chat || !target || !isTuiAgent(chat.agent)) {
     return { kind: 'unavailable' }
   }
-  const history = await callStructuredAgentSession<AgentSessionHistoryResult>(
-    target,
-    'agentSession.history',
-    { sessionId: chat.sessionId, direction: 'tail', limit: 200 }
-  )
+  const history = await callStructuredAgentSession(target, 'agentSession.history', {
+    sessionId: chat.sessionId,
+    direction: 'tail',
+    limit: 200
+  })
   const throughItemId = history.ok ? projectMapLatestForkItemId(history.page.items) : undefined
   if (!throughItemId) {
     return { kind: 'no-response' }

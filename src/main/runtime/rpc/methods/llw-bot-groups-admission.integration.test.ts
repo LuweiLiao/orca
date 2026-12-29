@@ -44,13 +44,13 @@ class LocalSocketAdmissionHarness {
     this.localRequests = new LocalRpcRequests({
       authToken: this.authToken,
       admission: new ClientAdmission(false, {
-        runtimeId: () => options.runtime.getRuntimeId(),
+        runtimeId: () => options.runtime.parts.host.getRuntimeId(),
         isStreamingMethod: () => false
       }),
       longPolls: new LongPollAdmission(),
       dispatcher: this.dispatcher,
       buildError: (id, code, message) =>
-        errorResponse(id, { runtimeId: options.runtime.getRuntimeId() }, code, message),
+        errorResponse(id, { runtimeId: options.runtime.parts.host.getRuntimeId() }, code, message),
       ownerPairingAdmin: () => {
         throw new Error('Unexpected pairing admin call in test harness')
       }
@@ -217,25 +217,37 @@ function createAdmissionFixture() {
   ]
 
   const runtime = {
-    getRuntimeId: () => 'rt_test',
     parts: {
       browser: noClientBrowserPages,
-      chatHost: { ensureStructuredAgentSessionHost: async () => undefined }
+      chatHost: { ensureStructuredAgentSessionHost: async () => undefined },
+      host: {
+        getRuntimeId: () => 'rt_test',
+        requireStore: () => {
+          throw new Error('No store in test harness')
+        }
+      },
+      orchestration: { getOrchestrationDb: () => db },
+      events: {
+        subscriptions: {
+          cleanupForConnection: () => undefined,
+          getRegistrationVersion: () => 1
+        }
+      },
+      bots: {
+        records: {
+          assertEnabled: () => undefined,
+          enabled: () => true,
+          list: () => bots,
+          shareRoles: { teamOf: () => undefined }
+        },
+        lookAround: { botOfLook: () => null, botOfTidyUp: () => null },
+        getConnectorCloud: () => null,
+        getExternalConversationSeam: () => ({ linkForSession: () => null }),
+        notifyBotsChanged: () => undefined,
+        notifyBotGroupsChanged: () => undefined
+      }
     },
-    getOrchestrationDb: () => db,
-    getConnectorCloud: () => null,
-    configureNotificationDismissalStore: () => undefined,
-    cleanupSubscriptionsForConnection: () => undefined,
-    getSubscriptionRegistrationVersion: () => 1,
-    notifyBotsChanged: () => undefined,
-    notifyBotGroupsChanged: () => undefined,
-    bots: {
-      assertEnabled: () => undefined,
-      enabled: () => true,
-      list: () => bots
-    },
-    getExternalConversationSeam: () => ({ linkForSession: () => null }),
-    lookAround: { botOfLook: () => null, botOfTidyUp: () => null }
+    configureNotificationDismissalStore: () => undefined
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test runtime implements all members invoked by admission, dispatcher, and LLW bot group/offer methods.
   const typedRuntime = runtime as unknown as OrcaRuntimeService

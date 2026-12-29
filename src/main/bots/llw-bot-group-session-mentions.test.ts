@@ -150,15 +150,24 @@ function createMentionFixture() {
     makeBot('bot_human', '论文人话去防官', 'bot_home_human')
   ]
   const runtime = {
-    getOrchestrationDb: () => db,
-    bots: {
-      enabled: () => true,
-      list: () => bots
-    },
-    getExternalConversationSeam: () => ({
-      linkForSession: (id: string) => (id === 'external_chat_1' ? { id } : null)
-    }),
-    lookAround: { botOfLook: () => null }
+    parts: {
+      host: {
+        requireStore: () => {
+          throw new Error('No store in test fixture')
+        }
+      },
+      orchestration: { getOrchestrationDb: () => db },
+      bots: {
+        records: {
+          enabled: () => true,
+          list: () => bots
+        },
+        getExternalConversationSeam: () => ({
+          linkForSession: (id: string) => (id === 'external_chat_1' ? { id } : null)
+        }),
+        lookAround: { botOfLook: () => null }
+      }
+    }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test runtime supplies every member consumed by createLlwBotGroupSessionMentions.
   const typedRuntime = runtime as unknown as OrcaRuntimeService

@@ -2,10 +2,7 @@ import type { AgentDetectionTarget } from '@/lib/agent-session/launch/inventory/
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
-import type {
-  AgentSessionModelCatalogResult,
-  AgentSessionOptionChoice
-} from '#shared/agent-session/agent-session-wire'
+import type { AgentSessionOptionChoice } from '#shared/agent-session/agent-session-wire'
 import type { CatalogModel } from '#shared/agent-session/options/catalog-providers/agent-session-option-catalog-types'
 import {
   startNativeChatCatalogModelDiscovery,
@@ -43,17 +40,16 @@ export async function discoverOrchestrationModels(
       ...(host.worktreeId ? { worktree: toRuntimeWorktreeSelector(host.worktreeId) } : {})
     }
     try {
-      let catalog = await callStructuredAgentSession<AgentSessionModelCatalogResult>(
+      let catalog = await callStructuredAgentSession(
         host.target,
         'agentSession.modelCatalog',
         params
       )
       if (catalog.listingInProgress) {
-        catalog = await callStructuredAgentSession<AgentSessionModelCatalogResult>(
-          host.target,
-          'agentSession.modelCatalog',
-          { ...params, waitForListing: true }
-        )
+        catalog = await callStructuredAgentSession(host.target, 'agentSession.modelCatalog', {
+          ...params,
+          waitForListing: true
+        })
       }
       if (catalog.origin !== 'unknown' && catalog.models.length > 0) {
         return catalog.models.map(({ id, label, efforts, effortsKnown }) => ({

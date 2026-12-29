@@ -11,7 +11,7 @@ export const PROJECT_FLOW_HISTORY_METHODS = [
     // Why: a host that never opened its orchestration database has nothing to read, and a read
     // must not be the thing that creates it.
     handler: (params, { runtime }) =>
-      runtime.getExistingOrchestrationDb()?.readProjectFlowHistory(params) ?? {
+      runtime.parts.orchestration.getExistingOrchestrationDb()?.readProjectFlowHistory(params) ?? {
         entries: [],
         nextCursor: null
       }

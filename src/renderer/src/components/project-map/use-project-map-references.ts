@@ -55,11 +55,9 @@ async function readHostReferences(
   const sessions: AgentSessionReferenceSession[] = []
   for (let start = 0; start < sessionIds.length; start += SESSION_PAGE) {
     try {
-      const reply = await callStructuredAgentSession<{ links?: unknown; sessions?: unknown }>(
-        target,
-        'agentSession.references',
-        { sessionIds: sessionIds.slice(start, start + SESSION_PAGE) }
-      )
+      const reply = await callStructuredAgentSession(target, 'agentSession.references', {
+        sessionIds: sessionIds.slice(start, start + SESSION_PAGE)
+      })
       if (Array.isArray(reply.links)) {
         links.push(...reply.links.filter(isAgentSessionReferenceLink))
       }

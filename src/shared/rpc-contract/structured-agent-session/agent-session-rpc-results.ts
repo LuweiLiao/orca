@@ -15,6 +15,11 @@ import type {
   AgentSessionAttachmentUploadCommitResult,
   AgentSessionAttachmentUploadStartResult
 } from '../../agent-session/agent-session-attachments'
+import type { AgentImageDisplayReceipt } from '../../agent-session/image-display/agent-image-display'
+import type {
+  AgentSessionReferenceLink,
+  AgentSessionReferenceSession
+} from '../../agent-session/agent-session-reference-link'
 import type { AgentSessionWorkflowAgentTranscript } from '../../agent-session/background-tasks/agent-session-workflow-agent-transcript'
 import type { OrcaChatDeleteResult } from '../../agent-session/chat-deletion/orca-chat-delete'
 import type { AgentSessionConversationCommandResult } from '../../agent-session/conversation-context/agent-session-conversation-command'
@@ -111,6 +116,8 @@ export type AgentSessionRpcResults = {
   'agentSession.find': NativeChatFindResult
   'agentSession.history': AgentSessionHistoryResult
   'agentSession.hold': { held: true }
+  'agentSession.imageRendered': AgentImageDisplayReceipt
+  'agentSession.imageStatus': AgentImageDisplayReceipt
   'agentSession.item': AgentSessionItemResult
   'agentSession.liveTextShown': { ok: true }
   'agentSession.mcp': AgentSessionMcpResult
@@ -129,6 +136,10 @@ export type AgentSessionRpcResults = {
   'agentSession.queuedMessageUpdate': AgentSessionMutationResult<AgentSessionQueuedMessageUpdateResult>
   'agentSession.readVisual': AgentSessionReadVisualResult
   'agentSession.readVisualImage': AgentSessionReadVisualImageResult
+  'agentSession.references': {
+    links: AgentSessionReferenceLink[]
+    sessions: AgentSessionReferenceSession[]
+  }
   'agentSession.regenerateName': { accepted: boolean }
   'agentSession.release': { released: true }
   'agentSession.rename': { name: string | null; applied: boolean }
@@ -158,6 +169,7 @@ export type AgentSessionRpcResults = {
   'agentSession.sendRecorded': SendRecordedResult
   'agentSession.setOption': AgentSessionMutationResult<AgentSessionOptionResult>
   'agentSession.setTargetSelection': AgentSessionMutationResult<AgentSessionTargetSelectionResult>
+  'agentSession.showImage': AgentImageDisplayReceipt
   'agentSession.signInEnv': AgentSessionSignInEnv
   'agentSession.skipAsyncQuestions': { ok: true }
   'agentSession.threadGoal': AgentSessionMutationResult<AgentSessionThreadGoalResult>

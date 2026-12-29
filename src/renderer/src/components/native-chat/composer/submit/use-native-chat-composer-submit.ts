@@ -29,8 +29,7 @@ import {
 } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
 import {
   isBareStructuredAgentSessionGoalCommand,
-  isStructuredAgentSessionGoalSetCommand,
-  isStructuredAgentSessionHostCommand
+  isStructuredAgentSessionGoalSetCommand
 } from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
 import { isNativeChatComposerMessageDelivery } from './native-chat-composer-send-state'
 import {

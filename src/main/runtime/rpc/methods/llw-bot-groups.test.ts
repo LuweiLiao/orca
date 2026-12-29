@@ -104,15 +104,24 @@ function createFixture(groups: BotGroup[] = [makeGroup()]) {
   setStructuredAgentSessionHost(host as unknown as StructuredAgentSessionHost)
 
   const runtime = {
-    parts: { chatHost: { ensureStructuredAgentSessionHost: async () => undefined } },
-    getOrchestrationDb: () => db,
-    bots: {
-      assertEnabled: () => undefined,
-      enabled: () => true,
-      list: () => []
-    },
-    getExternalConversationSeam: () => ({ linkForSession: () => null }),
-    lookAround: { botOfLook: () => null }
+    parts: {
+      chatHost: { ensureStructuredAgentSessionHost: async () => undefined },
+      host: {
+        requireStore: () => {
+          throw new Error('No store in test fixture')
+        }
+      },
+      orchestration: { getOrchestrationDb: () => db },
+      bots: {
+        records: {
+          assertEnabled: () => undefined,
+          enabled: () => true,
+          list: () => []
+        },
+        getExternalConversationSeam: () => ({ linkForSession: () => null }),
+        lookAround: { botOfLook: () => null }
+      }
+    }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: fixture provides all runtime members used by llw-bot-groups RPC handlers.
   const typedRuntime = runtime as unknown as OrcaRuntimeService

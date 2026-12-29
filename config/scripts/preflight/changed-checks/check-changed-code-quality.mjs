@@ -471,7 +471,13 @@ function runOxlintScan(root, scan, files, cwd = root, env = process.env) {
   const diagnostics = []
   for (let start = 0; start < files.length; start += OXLINT_SCAN_BATCH_SIZE) {
     diagnostics.push(
-      ...runOxlintScanBatch(root, scan, files.slice(start, start + OXLINT_SCAN_BATCH_SIZE), cwd, env)
+      ...runOxlintScanBatch(
+        root,
+        scan,
+        files.slice(start, start + OXLINT_SCAN_BATCH_SIZE),
+        cwd,
+        env
+      )
     )
   }
   return diagnostics

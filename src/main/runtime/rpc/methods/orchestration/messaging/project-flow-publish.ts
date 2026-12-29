@@ -25,7 +25,7 @@ export function publishMessageFlow(args: {
             const run = db.runs.getRun(runId)
             return run ? runCoordinatorKey(run) : null
           },
-          paneKeyOfHandle: (handle) => runtime.getTerminalPaneKey(handle)
+          paneKeyOfHandle: (handle) => runtime.parts.records.getTerminalPaneKey(handle)
         })
   if (event) {
     publishProjectFlow(runtime, event, message.run_id ? { runId: message.run_id } : {})

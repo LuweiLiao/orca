@@ -110,15 +110,15 @@ describe('LLW bot group create offer RPCs', () => {
       remoteBot
     ]
     runtime = new OrcaRuntimeService(null)
-    vi.spyOn(runtime, 'getOrchestrationDb').mockReturnValue(db)
+    vi.spyOn(runtime.parts.orchestration, 'getOrchestrationDb').mockReturnValue(db)
     vi.spyOn(runtime.parts.chatHost, 'ensureStructuredAgentSessionHost').mockResolvedValue(
       undefined
     )
-    vi.spyOn(runtime, 'notifyBotGroupsChanged').mockImplementation(() => undefined)
-    vi.spyOn(runtime.bots, 'enabled').mockReturnValue(true)
-    vi.spyOn(runtime.bots, 'assertEnabled').mockImplementation(() => undefined)
-    vi.spyOn(runtime.bots, 'list').mockImplementation(() => bots)
-    vi.spyOn(runtime.bots, 'createGroupHome').mockImplementation(async () => ({
+    vi.spyOn(runtime.parts.bots, 'notifyBotGroupsChanged').mockImplementation(() => undefined)
+    vi.spyOn(runtime.parts.bots.records, 'enabled').mockReturnValue(true)
+    vi.spyOn(runtime.parts.bots.records, 'assertEnabled').mockImplementation(() => undefined)
+    vi.spyOn(runtime.parts.bots.records, 'list').mockImplementation(() => bots)
+    vi.spyOn(runtime.parts.bots.records, 'createGroupHome').mockImplementation(async () => ({
       folderWorkspaceId: `folder-group-${nextGroupSeq}`,
       folder: join(tempDir, `group-${nextGroupSeq++}`)
     }))
@@ -236,7 +236,7 @@ describe('LLW bot group create offer RPCs', () => {
       invoke('bots.groups.llwAcceptOffer', { offerId }, { caller: { kind: 'desktop' } }),
       invoke('bots.groups.llwAcceptOffer', { offerId }, { caller: { kind: 'desktop' } })
     ])
-    expect(runtime.bots.createGroupHome).toHaveBeenCalledTimes(1)
+    expect(runtime.parts.bots.records.createGroupHome).toHaveBeenCalledTimes(1)
     expect(accept1).toMatchObject({
       alreadyCreated: false,
       group: { name: 'Release Squad', replyMode: { kind: 'mentions' } }

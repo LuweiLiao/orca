@@ -99,7 +99,7 @@ export async function assertOwnerWorkspaceChatCaller(
     throw forbidden('Only git-worktree and folder Workspace Chats can access bot groups.')
   }
 
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   if (
     creatorSession(db, caller).dispatchId !== null ||
     db.dispatchLookup.getActiveDispatchForIdentity(caller.address, caller.paneKey ?? undefined) !==
@@ -112,7 +112,7 @@ export async function assertOwnerWorkspaceChatCaller(
 
   if (
     isBotGroupMemberSession(caller.sessionId) ||
-    botOfSession(runtime.bots, caller.sessionId) !== null
+    botOfSession(runtime.parts.bots.records, caller.sessionId) !== null
   ) {
     throw forbidden(
       'Bot chats and group member sessions cannot use workspace bot group commands. Use group peer requests instead.'
@@ -130,7 +130,7 @@ export async function assertOwnerWorkspaceChatCaller(
     throw forbidden('Externally linked conversations cannot post to or read bot groups directly.')
   }
 
-  if (runtime.lookAround.botOfLook(caller.sessionId)) {
+  if (runtime.parts.bots.lookAround.botOfLook(caller.sessionId)) {
     throw forbidden('Automated look-around runs cannot access bot groups via workspace commands.')
   }
 
@@ -182,7 +182,7 @@ export async function assertLocalBotOrWorkspaceOfferCaller(
     )
   }
 
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   if (
     creatorSession(db, caller).dispatchId !== null ||
     db.dispatchLookup.getActiveDispatchForIdentity(caller.address, caller.paneKey ?? undefined) !==
@@ -201,11 +201,11 @@ export async function assertLocalBotOrWorkspaceOfferCaller(
     throw forbidden('Externally linked conversations cannot propose creating a bot group.')
   }
 
-  if (runtime.lookAround.botOfLook(caller.sessionId)) {
+  if (runtime.parts.bots.lookAround.botOfLook(caller.sessionId)) {
     throw forbidden('Automated look-around runs cannot propose creating a bot group.')
   }
 
-  const bot = botOfSession(runtime.bots, caller.sessionId)
+  const bot = botOfSession(runtime.parts.bots.records, caller.sessionId)
   if (bot) {
     return {
       sourceKind: 'bot',
@@ -247,7 +247,11 @@ export function assertStrictUiOwnerCaller(
 
 /** Only the human owner (desktop UI, non-agent paired device, or a non-agent local terminal) may change group policies. */
 export function assertHumanOwnerPolicyCaller(
-  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
+  runtime: {
+    parts: {
+      orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'>
+    }
+  },
   context: Pick<
     RpcContext,
     | 'caller'
@@ -295,7 +299,7 @@ export function assertHumanOwnerPolicyCaller(
   }
 
   if (evidence?.terminalHandle || evidence?.paneKey) {
-    const activeDispatch = runtime
+    const activeDispatch = runtime.parts.orchestration
       .getOrchestrationDb()
       .dispatchLookup.getActiveDispatchForIdentity(evidence.terminalHandle ?? '', evidence.paneKey)
     if (activeDispatch) {
