@@ -318,7 +318,7 @@ export function UpdateCard(): React.JSX.Element | null {
         aria-live="polite"
         tabIndex={-1}
         onKeyDown={handleKeyDown}
-        className={`relative ${animationClass}`}
+        className={`relative min-h-0 min-w-0 h-[min(max-content,calc(100dvh-5rem))] max-h-[calc(100dvh-5rem)] max-w-full overflow-hidden ${animationClass}`}
       >
         {cardContent}
       </Card>

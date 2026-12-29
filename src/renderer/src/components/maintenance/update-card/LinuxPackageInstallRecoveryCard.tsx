@@ -167,9 +167,9 @@ export function LinuxPackageInstallRecoveryCard({
   const primaryLabel = commandUnavailable ? SHOW_PACKAGE_LABEL : COPY_COMMAND_LABEL
 
   return (
-    <div className="flex flex-col p-4">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-sm font-semibold">
+    <div className="min-h-0 min-w-0 max-w-full overflow-y-auto scrollbar-sleek flex flex-col p-4">
+      <div className="flex min-w-0 items-start justify-between gap-3">
+        <h3 className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
           {t('auto.components.LinuxPackageInstallRecoveryCard.title', 'Install update manually')}
         </h3>
         <Button
