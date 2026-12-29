@@ -193,6 +193,7 @@ terminal-worker-restart-resume.ts RESTART_RESUME_REOPEN_WAIT_MS
 testing-host.ts MockHostError
 testing-panel.ts StoredValue
 testing-plugin-data.ts MockPluginData
+use-first-load-scroll-hold.ts useFirstLoadScrollHold
 use-mcp-host-workspaces.ts useMcpHostWorkspacesLoading
 use-phone-bot-item-question-steps.ts useBotItemHeldAnswers
 well-formed-uri-component.ts encodeWellFormedURI

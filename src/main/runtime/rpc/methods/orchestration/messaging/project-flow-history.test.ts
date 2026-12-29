@@ -20,7 +20,7 @@ describe('projectFlow.history after real orchestration calls', () => {
   function setup(): void {
     ;({ db, runtime, ctx, activeRunId } = h.setup())
     vi.spyOn(runtime.parts.mail, 'deliverPendingMessagesForHandle').mockImplementation(() => {})
-    vi.mocked(runtime.getTerminalPaneKey).mockImplementation((handle) =>
+    vi.mocked(runtime.parts.records.getTerminalPaneKey).mockImplementation((handle) =>
       handle === 'term_worker'
         ? 'tab_worker:leaf_worker'
         : handle === 'term_coord'
@@ -95,7 +95,9 @@ describe('projectFlow.history after real orchestration calls', () => {
       undefined,
       'runtime_test:term_worker:1'
     )
-    vi.mocked(runtime.getTerminalProcessIncarnation).mockReturnValue('runtime_test:term_worker:2')
+    vi.mocked(runtime.parts.records.getTerminalProcessIncarnation).mockReturnValue(
+      'runtime_test:term_worker:2'
+    )
 
     expect(await workerDone(task.id, dispatch.id)).toMatchObject({
       lifecycle: { action: 'rejected' }
@@ -138,7 +140,7 @@ describe('projectFlow.history after real orchestration calls', () => {
       maxDepth: Number.MAX_SAFE_INTEGER,
       taskId: task.id,
       startOptions: {},
-      runtimeEpoch: runtime.getRuntimeId()
+      runtimeEpoch: runtime.parts.host.getRuntimeId()
     })
     const stage = started.worker.stage
 
@@ -159,7 +161,7 @@ describe('projectFlow.history after real orchestration calls', () => {
 
   it('is empty, not an error, on a host that has no orchestration database yet', async () => {
     setup()
-    vi.spyOn(runtime, 'getExistingOrchestrationDb').mockReturnValue(null)
+    vi.spyOn(runtime.parts.orchestration, 'getExistingOrchestrationDb').mockReturnValue(null)
     expect(await history()).toEqual({ entries: [], nextCursor: null })
   })
 })

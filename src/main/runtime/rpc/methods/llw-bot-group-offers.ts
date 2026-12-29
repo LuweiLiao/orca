@@ -144,9 +144,9 @@ export const LLW_BOT_GROUP_OFFER_RPC_METHODS = [
     params: LlwBotGroupCreateOfferParams,
     handler: async (params, context): Promise<LlwBotGroupCreateOfferResult> => {
       const { runtime } = context
-      runtime.bots.assertEnabled()
+      runtime.parts.bots.records.assertEnabled()
       const verified = await assertLocalBotOrWorkspaceOfferCaller(runtime, context)
-      const members = resolveMemberBots(runtime.bots.list(), params.members)
+      const members = resolveMemberBots(runtime.parts.bots.records.list(), params.members)
       const replyMode = parseReplyMode(params.replyMode, members)
 
       const existingNameConflict = runtimeBotGroups(runtime)
@@ -186,7 +186,7 @@ export const LLW_BOT_GROUP_OFFER_RPC_METHODS = [
         throw new InvalidArgumentError('Your asking chat changed before the offer could be shown.')
       }
 
-      const store = new LlwChatOfferStore(runtime.getOrchestrationDb())
+      const store = new LlwChatOfferStore(runtime.parts.orchestration.getOrchestrationDb())
       store.createOpen({
         offerId,
         kind: 'bot-group-create',
@@ -220,9 +220,9 @@ export const LLW_BOT_GROUP_OFFER_RPC_METHODS = [
         'Only the human owner in Orca can approve a bot group creation card.'
       )
       const { runtime } = context
-      runtime.bots.assertEnabled()
+      runtime.parts.bots.records.assertEnabled()
       return runLlwOfferSerialized(params.offerId, async () => {
-        const store = new LlwChatOfferStore(runtime.getOrchestrationDb())
+        const store = new LlwChatOfferStore(runtime.parts.orchestration.getOrchestrationDb())
         const record = store.get(params.offerId)
         if (!record || record.kind !== 'bot-group-create') {
           throw new InvalidArgumentError('Bot group creation offer was not found.')
@@ -248,7 +248,7 @@ export const LLW_BOT_GROUP_OFFER_RPC_METHODS = [
           throw new InvalidArgumentError('Stored bot group offer payload is invalid.')
         }
         const offer = parsed.data
-        const localBots = runtime.bots.list().filter((bot) => bot.hostId === 'local')
+        const localBots = runtime.parts.bots.records.list().filter((bot) => bot.hostId === 'local')
         const missing = offer.members.filter(
           (member) => !localBots.some((bot) => bot.id === member.botId)
         )

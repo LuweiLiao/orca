@@ -245,6 +245,15 @@ const SEVERITIES = [
   MarkerSeverity.Hint
 ]
 
+function rangeBounds(range: Range) {
+  return {
+    startLineNumber: range.startLineNumber,
+    startColumn: range.startColumn,
+    endLineNumber: range.endLineNumber,
+    endColumn: range.endColumn
+  }
+}
+
 export function toMonacoMarker(diagnostic: LspDiagnostic): editor.IMarkerData {
   const range = toMonacoRange(diagnostic.range)
   const tags = [
@@ -252,7 +261,7 @@ export function toMonacoMarker(diagnostic: LspDiagnostic): editor.IMarkerData {
     ...(diagnostic.tags?.includes(2) ? [MarkerTag.Deprecated] : [])
   ]
   return {
-    ...range,
+    ...rangeBounds(range),
     severity: SEVERITIES[(diagnostic.severity ?? 1) - 1] ?? MarkerSeverity.Error,
     message: diagnostic.message,
     source: diagnostic.source,
@@ -266,7 +275,7 @@ export function toMonacoMarker(diagnostic: LspDiagnostic): editor.IMarkerData {
     relatedInformation: diagnostic.relatedInformation?.map((related) => ({
       resource: Uri.parse(related.location.uri),
       message: related.message,
-      ...toMonacoRange(related.location.range)
+      ...rangeBounds(toMonacoRange(related.location.range))
     }))
   }
 }

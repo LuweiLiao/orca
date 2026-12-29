@@ -12,7 +12,7 @@ export const STRUCTURED_AGENT_SESSION_IMAGE_METHODS = [
     name: 'agentSession.showImage',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     params: ShowImageParams,
     handler: async (params, ctx) =>
       hostImages(await requireInstalledStructuredHost(ctx, params.sessionId)).show(params)
@@ -21,7 +21,10 @@ export const STRUCTURED_AGENT_SESSION_IMAGE_METHODS = [
     name: 'agentSession.imageStatus',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: {
+      phone: 'execution-host',
+      teammate: { class: 'scoped', hostWindow: 'none', member: false }
+    },
     params: ImageDisplayTarget,
     handler: async (params, ctx) =>
       hostImages(await requireInstalledStructuredHost(ctx, params.sessionId)).status(
@@ -33,7 +36,10 @@ export const STRUCTURED_AGENT_SESSION_IMAGE_METHODS = [
     name: 'agentSession.imageRendered',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: {
+      phone: 'execution-host',
+      teammate: { class: 'scoped', hostWindow: 'none', member: false }
+    },
     params: ReportImageDisplayParams,
     handler: async (params, ctx) =>
       hostImages(await requireInstalledStructuredHost(ctx, params.sessionId)).report(params)

@@ -1,5 +1,4 @@
 import { useCallback } from 'react'
-import type { AgentSessionOptionResult } from '#shared/agent-session/agent-session-wire'
 import {
   CHAT_CAPABILITIES_OPTION,
   type AgentSessionChatSelection
@@ -13,11 +12,10 @@ export function useStructuredChatCapabilitySelection(
 ): (selection: AgentSessionChatSelection) => Promise<boolean> {
   return useCallback(
     async (selection) => {
-      const result = await mutate<AgentSessionOptionResult>(
-        'agentSession.setOption',
-        'agentSession.setOption',
-        { key: CHAT_CAPABILITIES_OPTION, value: JSON.stringify(selection) }
-      )
+      const result = await mutate('agentSession.setOption', 'agentSession.setOption', {
+        key: CHAT_CAPABILITIES_OPTION,
+        value: JSON.stringify(selection)
+      })
       rereadOptions()
       return result !== null
     },

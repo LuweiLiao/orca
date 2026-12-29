@@ -107,7 +107,7 @@ export async function handleLlwWorkspaceBotCreateOffer(
   const wanted = proposal.name.toLowerCase()
   if (
     on === undefined &&
-    runtime.bots.list().some((entry) => entry.name.toLowerCase() === wanted)
+    runtime.parts.bots.records.list().some((entry) => entry.name.toLowerCase() === wanted)
   ) {
     return {
       offered: false,
@@ -156,7 +156,7 @@ export async function handleLlwWorkspaceBotCreateOffer(
   if (!appended) {
     throw new InvalidArgumentError('Your asking chat changed before the offer could be shown.')
   }
-  new LlwChatOfferStore(runtime.getOrchestrationDb()).createOpen({
+  new LlwChatOfferStore(runtime.parts.orchestration.getOrchestrationDb()).createOpen({
     offerId,
     kind: 'workspace-bot-create',
     payloadJson: JSON.stringify(offer),
@@ -179,7 +179,7 @@ export const LLW_CHAT_OFFER_RPC_METHODS = [
     params: LlwChatOfferGetStatesParams,
     handler: (params, context): LlwChatOfferGetStatesResult => {
       assertStrictUiOwnerCaller(context, 'Offer states can only be read in Orca.')
-      const store = new LlwChatOfferStore(context.runtime.getOrchestrationDb())
+      const store = new LlwChatOfferStore(context.runtime.parts.orchestration.getOrchestrationDb())
       return { states: store.getStates(params.offerIds) }
     }
   }),
@@ -192,9 +192,9 @@ export const LLW_CHAT_OFFER_RPC_METHODS = [
     handler: async (params, context): Promise<LlwChatOfferAcceptBotResult> => {
       assertStrictUiOwnerCaller(context, 'Only the human owner in Orca can approve a bot card.')
       const { runtime } = context
-      runtime.bots.assertEnabled()
+      runtime.parts.bots.records.assertEnabled()
       return runLlwOfferSerialized(params.offerId, async () => {
-        const store = new LlwChatOfferStore(runtime.getOrchestrationDb())
+        const store = new LlwChatOfferStore(runtime.parts.orchestration.getOrchestrationDb())
         const record = store.get(params.offerId)
         if (!record || record.kind !== 'workspace-bot-create') {
           throw new InvalidArgumentError('Bot creation offer was not found.')
@@ -207,7 +207,9 @@ export const LLW_CHAT_OFFER_RPC_METHODS = [
           if (storedOffer?.proposal.destination) {
             return { bot: null, state: toPublicOfferState(record), alreadyCreated: true }
           }
-          const existing = runtime.bots.list().find((entry) => entry.id === record.targetId)
+          const existing = runtime.parts.bots.records
+            .list()
+            .find((entry) => entry.id === record.targetId)
           if (!existing) {
             throw new InvalidArgumentError(
               'A bot was already created from that card, then deleted.'
@@ -224,7 +226,7 @@ export const LLW_CHAT_OFFER_RPC_METHODS = [
           }
           const { id, name } = params.recordedRemoteBot
           const state = store.markCreated(params.offerId, id, name)
-          runtime.notifyBotsChanged({ kinds: ['bot'] })
+          runtime.parts.bots.notifyBotsChanged({ kinds: ['bot'] })
           return { bot: null, state, alreadyCreated: false }
         }
         const fallbackAgent = storedOffer.proposal.agent ?? BOT_AGENTS[0]
@@ -234,7 +236,7 @@ export const LLW_CHAT_OFFER_RPC_METHODS = [
         const { handOff, takingOver, fromOffer: _o, fromShare: _s, fromTemplate, ...rest } = raw
         const bot = fromTemplate
           ? await createBotFromTemplate(botShareCreateDeps(runtime), { ...rest, fromTemplate })
-          : await runtime.bots.create(rest)
+          : await runtime.parts.bots.records.create(rest)
         const state = store.markCreated(params.offerId, bot.id, bot.name)
         if (bot.projectId) {
           runtime.parts.events.notifyMcpServersChanged()
@@ -245,7 +247,7 @@ export const LLW_CHAT_OFFER_RPC_METHODS = [
             .sendToChat(bot.id, 'owner', kickoff, 'bot-created')
             .catch((error: unknown) => console.warn('[bots] first-run kickoff failed:', error))
         }
-        runtime.notifyBotsChanged({ kinds: ['bot'] })
+        runtime.parts.bots.notifyBotsChanged({ kinds: ['bot'] })
         return { bot, state, alreadyCreated: false }
       })
     }
@@ -260,7 +262,7 @@ export const LLW_CHAT_OFFER_RPC_METHODS = [
       assertStrictUiOwnerCaller(context, 'Only the human owner in Orca can dismiss an offer card.')
       const { runtime } = context
       return runLlwOfferSerialized(params.offerId, async () => {
-        const store = new LlwChatOfferStore(runtime.getOrchestrationDb())
+        const store = new LlwChatOfferStore(runtime.parts.orchestration.getOrchestrationDb())
         const record = store.get(params.offerId)
         if (!record) {
           throw new InvalidArgumentError('Approval offer was not found.')
@@ -272,7 +274,7 @@ export const LLW_CHAT_OFFER_RPC_METHODS = [
           return { state: toPublicOfferState(record) }
         }
         const state = store.markDismissed(params.offerId)
-        runtime.notifyBotsChanged({ kinds: ['bot', 'groups'] })
+        runtime.parts.bots.notifyBotsChanged({ kinds: ['bot', 'groups'] })
         return { state }
       })
     }
