@@ -18,7 +18,7 @@ import { botOfSession } from './chats/bot-session-tabs'
 import { LlwBotGroupPolicyStore } from './llw-bot-group-policy-store'
 
 function eligibleLocalWorkspaceId(runtime: OrcaRuntimeService, sessionId: string): string | null {
-  if (!runtime.bots.enabled()) {
+  if (!runtime.parts.bots.records.enabled()) {
     return null
   }
   const record = getStructuredAgentSessionHost()?.deps.store.getConversation(sessionId)
@@ -29,20 +29,26 @@ function eligibleLocalWorkspaceId(runtime: OrcaRuntimeService, sessionId: string
   if (workspaceKind !== 'git-worktree' && workspaceKind !== 'folder') {
     return null
   }
-  if (isBotGroupMemberSession(sessionId) || botOfSession(runtime.bots, sessionId) !== null) {
+  if (
+    isBotGroupMemberSession(sessionId) ||
+    botOfSession(runtime.parts.bots.records, sessionId) !== null
+  ) {
     return null
   }
   const groups = runtimeBotGroups(runtime).store.list()
   if (groups.some((group) => folderWorkspaceKey(group.folderWorkspaceId) === workspaceId)) {
     return null
   }
-  if (isBotSessionThreadLinked(runtime, sessionId) || runtime.lookAround.botOfLook(sessionId)) {
+  if (
+    isBotSessionThreadLinked(runtime, sessionId) ||
+    runtime.parts.bots.lookAround.botOfLook(sessionId)
+  ) {
     return null
   }
   if (!isOrcaSessionId(sessionId)) {
     return null
   }
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const party = resolveOrcaSessionParty(sessionId, db)
   if (
     creatorSession(db, party).dispatchId !== null ||
@@ -69,8 +75,10 @@ export function createLlwBotGroupSessionMentions(
     }
     const groups = runtimeBotGroups(runtime).store.list()
     const byId = new Map(groups.map((group) => [group.id, group] as const))
-    const botNames = new Map(runtime.bots.list().map((bot) => [bot.id, bot.name] as const))
-    const policyStore = new LlwBotGroupPolicyStore(runtime.getOrchestrationDb())
+    const botNames = new Map(
+      runtime.parts.bots.records.list().map((bot) => [bot.id, bot.name] as const)
+    )
+    const policyStore = new LlwBotGroupPolicyStore(runtime.parts.orchestration.getOrchestrationDb())
 
     const entries: BotGroupMentionContextEntry[] = mentions.map((mention) => {
       const group = byId.get(mention.id)

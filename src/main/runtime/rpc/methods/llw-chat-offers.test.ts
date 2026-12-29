@@ -104,15 +104,15 @@ describe('LLW workspace bot create offer RPCs', () => {
     nextBotSeq = 1
     bots = [makeTestBot({ id: 'bot-alpha', name: 'Alpha', agent: 'claude', hostId: 'local' })]
     runtime = new OrcaRuntimeService(null)
-    vi.spyOn(runtime, 'getOrchestrationDb').mockReturnValue(db)
+    vi.spyOn(runtime.parts.orchestration, 'getOrchestrationDb').mockReturnValue(db)
     vi.spyOn(runtime.parts.chatHost, 'ensureStructuredAgentSessionHost').mockResolvedValue(
       undefined
     )
-    vi.spyOn(runtime, 'notifyBotsChanged').mockImplementation(() => undefined)
-    vi.spyOn(runtime.bots, 'enabled').mockReturnValue(true)
-    vi.spyOn(runtime.bots, 'assertEnabled').mockImplementation(() => undefined)
-    vi.spyOn(runtime.bots, 'list').mockImplementation(() => bots)
-    vi.spyOn(runtime.bots, 'create').mockImplementation(async (params) => {
+    vi.spyOn(runtime.parts.bots, 'notifyBotsChanged').mockImplementation(() => undefined)
+    vi.spyOn(runtime.parts.bots.records, 'enabled').mockReturnValue(true)
+    vi.spyOn(runtime.parts.bots.records, 'assertEnabled').mockImplementation(() => undefined)
+    vi.spyOn(runtime.parts.bots.records, 'list').mockImplementation(() => bots)
+    vi.spyOn(runtime.parts.bots.records, 'create').mockImplementation(async (params) => {
       const created = makeTestBot({
         id: `bot-created-${nextBotSeq++}`,
         name: params.name,
@@ -198,7 +198,7 @@ describe('LLW workspace bot create offer RPCs', () => {
       invoke('bots.llwOfferAcceptBot', { offerId }, { caller: { kind: 'desktop' } }),
       invoke('bots.llwOfferAcceptBot', { offerId }, { caller: { kind: 'desktop' } })
     ])
-    expect(runtime.bots.create).toHaveBeenCalledTimes(1)
+    expect(runtime.parts.bots.records.create).toHaveBeenCalledTimes(1)
     expect(hoisted.sendToChat).toHaveBeenCalledTimes(1)
     expect(first).toMatchObject({ alreadyCreated: false })
     expect(second).toMatchObject({ alreadyCreated: true })

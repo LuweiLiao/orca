@@ -6,7 +6,7 @@ void publisherName
 module.exports = {
   ...base,
   electronDist: resolve(__dirname, '../node_modules/electron/dist'),
-  files: [...base.files, '!.bench-fixtures{,/**/*}'],
+  files: [...(Array.isArray(base.files) ? base.files : [base.files]), '!.bench-fixtures{,/**/*}'],
   directories: {
     ...base.directories,
     output: process.env.ORCA_LLW_RELEASE_DIR ?? 'dist/llw'

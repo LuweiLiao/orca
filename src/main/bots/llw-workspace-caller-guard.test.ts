@@ -75,14 +75,23 @@ function createHarness(options: {
   setStructuredAgentSessionHost(host as unknown as StructuredAgentSessionHost)
 
   const runtime = {
-    parts: { chatHost: { ensureStructuredAgentSessionHost: async () => undefined } },
-    getOrchestrationDb: () => db,
-    bots: { list: () => options.bots ?? [] },
-    getExternalConversationSeam: () => ({
-      linkForSession: (id: string) => (options.linkedSessions?.includes(id) ? { id } : null)
-    }),
-    lookAround: {
-      botOfLook: (id: string) => (options.lookAroundSessions?.includes(id) ? 'bot_look' : null)
+    parts: {
+      chatHost: { ensureStructuredAgentSessionHost: async () => undefined },
+      host: {
+        requireStore: () => {
+          throw new Error('No store in test fixture')
+        }
+      },
+      orchestration: { getOrchestrationDb: () => db },
+      bots: {
+        records: { list: () => options.bots ?? [] },
+        getExternalConversationSeam: () => ({
+          linkForSession: (id: string) => (options.linkedSessions?.includes(id) ? { id } : null)
+        }),
+        lookAround: {
+          botOfLook: (id: string) => (options.lookAroundSessions?.includes(id) ? 'bot_look' : null)
+        }
+      }
     }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: fixture supplies every runtime member exercised by the guard.
