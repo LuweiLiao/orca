@@ -43,14 +43,14 @@ export function UpdateDownloadingContent({
     release?.mediaUrl && !mediaFailed && !(prefersReducedMotion && isAnimatedGif(release.mediaUrl))
   )
   return (
-    <div className="flex flex-col p-4">
-      <div className="flex items-start justify-between gap-2">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-4">
+      <div className="flex min-w-0 shrink-0 items-start justify-between gap-2">
         {release ? (
-          <h3 className="text-sm font-semibold">
+          <h3 className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
             {t('auto.components.UpdateCard.f58b5c57a6', 'New:')} {release.title}
           </h3>
         ) : (
-          <h3 className="text-sm font-semibold">
+          <h3 className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
             {t('auto.components.UpdateCard.558842597d', 'Downloading Update')}
           </h3>
         )}
@@ -64,39 +64,41 @@ export function UpdateDownloadingContent({
           <Minus className="size-3.5" />
         </Button>
       </div>
-      <Collapse open={showMedia}>
-        {release?.mediaUrl ? (
-          <div className="pt-3">
-            <div className="relative overflow-hidden rounded-md">
-              {!mediaLoaded && (
-                <div
-                  className="w-full animate-pulse rounded-md bg-muted/50"
-                  style={{ aspectRatio: '16/9' }}
+      <div className="min-h-0 min-w-0 flex-1 overflow-y-auto pr-1 scrollbar-sleek">
+        <Collapse open={showMedia}>
+          {release?.mediaUrl ? (
+            <div className="pt-3">
+              <div className="relative overflow-hidden rounded-md">
+                {!mediaLoaded && (
+                  <div
+                    className="w-full animate-pulse rounded-md bg-muted/50"
+                    style={{ aspectRatio: '16/9' }}
+                  />
+                )}
+                <img
+                  src={release.mediaUrl}
+                  alt=""
+                  className={`max-w-full rounded-md ${mediaLoaded ? 'w-full' : 'absolute inset-0'}`}
+                  style={!mediaLoaded ? { visibility: 'hidden' } : undefined}
+                  onError={onMediaError}
+                  onLoad={onMediaLoad}
                 />
-              )}
-              <img
-                src={release.mediaUrl}
-                alt=""
-                className={`w-full rounded-md ${mediaLoaded ? '' : 'absolute inset-0'}`}
-                style={!mediaLoaded ? { visibility: 'hidden' } : undefined}
-                onError={onMediaError}
-                onLoad={onMediaLoad}
-              />
+              </div>
             </div>
-          </div>
-        ) : null}
-      </Collapse>
-      <p className="mt-3 text-sm text-muted-foreground">
-        {release
-          ? release.description
-          : t('auto.components.UpdateCard.93794ea932', 'Orca v{{value0}} is downloading.', {
-              value0: version
-            })}
-      </p>
+          ) : null}
+        </Collapse>
+        <p className="mt-3 min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+          {release
+            ? release.description
+            : t('auto.components.UpdateCard.93794ea932', 'Orca v{{value0}} is downloading.', {
+                value0: version
+              })}
+        </p>
+      </div>
       {showReleaseNotes && releaseNotesUrl && (
         <button
           type="button"
-          className="mt-3 self-start text-xs text-muted-foreground underline hover:text-foreground"
+          className="mt-3 max-w-full shrink-0 self-start text-xs text-muted-foreground [overflow-wrap:anywhere] underline hover:text-foreground"
           onClick={(event) => openAppHttpLink(releaseNotesUrl, { event })}
         >
           {release
@@ -104,9 +106,9 @@ export function UpdateDownloadingContent({
             : t('auto.components.UpdateCard.44324ef542', 'Release notes')}
         </button>
       )}
-      <div className="mt-4 flex flex-col gap-2">
+      <div className="mt-4 flex min-w-0 shrink-0 flex-col gap-2">
         <Progress value={percent} className="h-1.5" />
-        <p className="text-xs text-muted-foreground">
+        <p className="min-w-0 text-xs text-muted-foreground [overflow-wrap:anywhere]">
           {t('auto.components.UpdateCard.downloadingPercent', 'Downloading... {{percent}}%', {
             percent
           })}
@@ -139,9 +141,9 @@ export function UpdateReadyToInstallContent({
     ? t('updates.ready.cliBusy', 'Waiting for local agent CLI update to finish')
     : undefined
   return (
-    <div className="flex flex-col gap-3 p-4">
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="text-sm font-semibold">
+    <div className="min-h-0 min-w-0 max-w-full overflow-y-auto scrollbar-sleek flex flex-col gap-3 p-4">
+      <div className="flex min-w-0 items-start justify-between gap-2">
+        <h3 className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
           {t('auto.components.UpdateCard.17412483da', 'Ready to Install')}
         </h3>
         {!requiredByTeam && (
@@ -156,7 +158,7 @@ export function UpdateReadyToInstallContent({
           </Button>
         )}
       </div>
-      <p className="text-sm text-muted-foreground">
+      <p className="min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere]">
         {requiredByOrca
           ? t(
               'updates.emergencyRequired.summary',
