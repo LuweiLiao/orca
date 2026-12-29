@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
-import type { AgentImageDisplayReceipt } from '#shared/agent-session/image-display/agent-image-display'
 import { parseOrcaSessionAddress } from '#shared/agent-session/identity/orca-session-address'
 import { readInjectedAgentSessionId } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import type { HandlerContext, CommandHandler } from '../dispatch/dispatch'
@@ -29,7 +28,7 @@ function sessionId(ctx: HandlerContext): string {
 const show: CommandHandler = async (ctx) => {
   const source = getRequiredStringFlag(ctx.flags, 'path')
   const path = ctx.client.isRemote ? source : resolve(ctx.cwd, source)
-  const result = await ctx.client.call<AgentImageDisplayReceipt>('agentSession.showImage', {
+  const result = await ctx.client.call('agentSession.showImage', {
     sessionId: sessionId(ctx),
     id: getOptionalStringFlag(ctx.flags, 'id') ?? randomUUID(),
     path,
@@ -39,7 +38,7 @@ const show: CommandHandler = async (ctx) => {
 }
 
 const status: CommandHandler = async (ctx) => {
-  const result = await ctx.client.call<AgentImageDisplayReceipt>('agentSession.imageStatus', {
+  const result = await ctx.client.call('agentSession.imageStatus', {
     sessionId: sessionId(ctx),
     id: getRequiredStringFlag(ctx.flags, 'id')
   })

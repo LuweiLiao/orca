@@ -425,30 +425,30 @@ export function NativeChatMessageList({
               ref={measureContent}
               botFindUnfolded={transcript.botChat ? transcript.unfoldedForFind : undefined}
             >
-                {scope.lead}
-                <NativeChatTranscriptItems
-                  transcriptKey={transcriptKey}
-                  navigationRequest={navigationRequest}
-                  slots={slots}
-                  timedRows={timedRows}
-                  loadedMessageIds={loadedMessageIds}
+              {scope.lead}
+              <NativeChatTranscriptItems
+                transcriptKey={transcriptKey}
+                navigationRequest={navigationRequest}
+                slots={slots}
+                timedRows={timedRows}
+                loadedMessageIds={loadedMessageIds}
+                context={rowContext}
+                window={transcriptWindow}
+                isFollowingEnd={transcriptScroll.isFollowingEnd}
+                newRowsMarker={newRows.marker}
+              />
+              {barLine ? null : transcript.liveLine ? (
+                <NativeChatTurnActivityLine
+                  line={transcript.liveLine}
                   context={rowContext}
-                  window={transcriptWindow}
-                  isFollowingEnd={transcriptScroll.isFollowingEnd}
-                  newRowsMarker={newRows.marker}
+                  above={slots.at(-1)}
                 />
-                {barLine ? null : transcript.liveLine ? (
-                  <NativeChatTurnActivityLine
-                    line={transcript.liveLine}
-                    context={rowContext}
-                    above={slots.at(-1)}
-                  />
-                ) : tail.tailRow === 'awaiting-input' ? (
-                  <NativeChatAwaitingInputRow subject={null} pending />
-                ) : subagentId === null ? (
-                  <NativeChatSwitchingAccountsLine agent={session.agent} />
-                ) : null}
-                <NativeChatWaitingTranscriptItems slots={waitingSlots} context={rowContext} />
+              ) : tail.tailRow === 'awaiting-input' ? (
+                <NativeChatAwaitingInputRow subject={null} pending />
+              ) : subagentId === null ? (
+                <NativeChatSwitchingAccountsLine agent={session.agent} />
+              ) : null}
+              <NativeChatWaitingTranscriptItems slots={waitingSlots} context={rowContext} />
             </NativeChatTranscriptColumn>
           </NativeChatConversationViewport>
           {workerChip}

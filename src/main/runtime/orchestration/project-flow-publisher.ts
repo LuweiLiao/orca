@@ -36,7 +36,12 @@ export function createProjectFlowPublisher(
 export type ProjectFlowSink = (
   | { notifyProjectFlow: (event: ProjectFlowEvent) => void }
   | { workspaceChanges: { notifyProjectFlow: (event: ProjectFlowEvent) => void } }
-  | { parts: { events: { notifyProjectFlow: (event: ProjectFlowEvent) => void } } }
+  | {
+      parts: {
+        events: { notifyProjectFlow: (event: ProjectFlowEvent) => void }
+        orchestration?: { getExistingOrchestrationDb?: () => OrchestrationDb | null }
+      }
+    }
 ) & {
   /** The flow log's database when one is open; a host with none records nothing. */
   getExistingOrchestrationDb?: () => OrchestrationDb | null
@@ -74,7 +79,9 @@ function recordInFlowLog(
   runId?: string
 ): ProjectFlowEvent {
   try {
-    const db = sink.getExistingOrchestrationDb?.()
+    const db =
+      sink.getExistingOrchestrationDb?.() ??
+      ('parts' in sink ? sink.parts.orchestration?.getExistingOrchestrationDb?.() : null)
     if (!db) {
       return event
     }

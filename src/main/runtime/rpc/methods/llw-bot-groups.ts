@@ -26,7 +26,7 @@ import type { OrcaRuntimeService } from '../../orca-runtime'
 import { defineMethod, InvalidArgumentError } from '../core'
 
 function resolveBotGroupSelector(runtime: OrcaRuntimeService, selector: string): BotGroup {
-  runtime.bots.assertEnabled()
+  runtime.parts.bots.records.assertEnabled()
   const groups = runtimeBotGroups(runtime).store.list()
   const trimmed = selector.trim()
   const byId = groups.find((entry) => entry.id === trimmed)
@@ -120,7 +120,9 @@ export const LLW_BOT_GROUP_RPC_METHODS = [
       const verified = await assertOwnerWorkspaceChatCaller(runtime, context)
       const group = resolveBotGroupSelector(runtime, params.group)
       assertThreadExists(group, params.threadId)
-      const policyStore = new LlwBotGroupPolicyStore(runtime.getOrchestrationDb())
+      const policyStore = new LlwBotGroupPolicyStore(
+        runtime.parts.orchestration.getOrchestrationDb()
+      )
       policyStore.assertWorkspaceAllowed(group, verified.workspaceId)
 
       const groups = runtimeBotGroups(runtime)
@@ -179,7 +181,9 @@ export const LLW_BOT_GROUP_RPC_METHODS = [
       const verified = await assertOwnerWorkspaceChatCaller(runtime, context)
       const group = resolveBotGroupSelector(runtime, params.group)
       assertThreadExists(group, params.threadId)
-      const policyStore = new LlwBotGroupPolicyStore(runtime.getOrchestrationDb())
+      const policyStore = new LlwBotGroupPolicyStore(
+        runtime.parts.orchestration.getOrchestrationDb()
+      )
       policyStore.assertWorkspaceAllowed(group, verified.workspaceId)
 
       const page = runtimeBotGroups(runtime).read({
@@ -211,7 +215,9 @@ export const LLW_BOT_GROUP_RPC_METHODS = [
         throw new InvalidArgumentError('Workspace policy can only be queried on this host.')
       }
       const group = resolveBotGroupSelector(runtime, params.group)
-      const policyStore = new LlwBotGroupPolicyStore(runtime.getOrchestrationDb())
+      const policyStore = new LlwBotGroupPolicyStore(
+        runtime.parts.orchestration.getOrchestrationDb()
+      )
       return formatPolicy(group, policyStore)
     }
   }),
@@ -225,7 +231,9 @@ export const LLW_BOT_GROUP_RPC_METHODS = [
       const { runtime } = context
       assertHumanOwnerPolicyCaller(runtime, context)
       const group = resolveBotGroupSelector(runtime, params.group)
-      const policyStore = new LlwBotGroupPolicyStore(runtime.getOrchestrationDb())
+      const policyStore = new LlwBotGroupPolicyStore(
+        runtime.parts.orchestration.getOrchestrationDb()
+      )
       policyStore.set(group.id, {
         ...(params.allowWorkspacePosts !== undefined
           ? { allowWorkspacePosts: params.allowWorkspacePosts }

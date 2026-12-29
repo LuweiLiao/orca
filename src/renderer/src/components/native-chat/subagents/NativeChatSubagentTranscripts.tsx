@@ -214,13 +214,13 @@ export function NativeChatSubagentTranscripts({
                 composerRef={composerRef}
                 available={composerRef !== null}
               >
-              <NativeChatMessageList
-                {...props}
-                session={mainSession}
-                journalItems={mainItems}
-                isVisible={isVisible && shown === null}
-                subagentView={main}
-              />
+                <NativeChatMessageList
+                  {...props}
+                  session={mainSession}
+                  journalItems={mainItems}
+                  isVisible={isVisible && shown === null}
+                  subagentView={main}
+                />
               </NativeChatOrchestrationProposalProvider>
             </NativeChatHostClockOffsetContext>
           </NativeChatGalleryCoveredFocusContext>

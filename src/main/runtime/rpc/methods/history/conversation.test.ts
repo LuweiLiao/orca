@@ -191,7 +191,8 @@ describe('conversation reference RPC', () => {
       }),
       parts: {
         browser: noClientBrowserPages,
-        chatHost: { ensureStructuredAgentSessionHost: async () => {} }
+        chatHost: { ensureStructuredAgentSessionHost: async () => {} },
+        host: { getRuntimeId: () => 'fixture-runtime' }
       }
     } as unknown as OrcaRuntimeService
     const dispatcher = new RpcDispatcher({ runtime, methods: CONVERSATION_METHODS })
