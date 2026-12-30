@@ -1,7 +1,6 @@
+import { compareCodeUnits as cmp } from '#shared/text/compare-code-units'
 import { GROWTH_LAYOUT, type GrowthLayoutPin } from './growth-tree-layout-types'
 import type { GrowthTree } from './growth-tree-types'
-
-const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 
 /** A workspace line, straight down its column from the newest row to where it began. */
 export function growthLanePath(x: number, top: number, bottom: number): string {

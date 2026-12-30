@@ -1,7 +1,6 @@
+import { compareCodeUnits as cmp } from '#shared/text/compare-code-units'
 import type { ProjectMapForkInput } from './project-map-graph'
 import type { GrowthTreeBar, GrowthTreeReference } from './growth-tree-types'
-
-const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 
 /** One pointer per carrier and referenced chat; the newest decides whether it reads live. */
 export function buildGrowthReferences(

@@ -27,6 +27,7 @@ import type { TeamUpdateRules } from './team-update-rules'
 import type { UpdateStatusPublisher } from './update-status-publisher'
 import type { UpdaterSettings } from './updater-settings'
 import {
+  canDownloadReleaseInBackground,
   classifyDownloadError,
   createActiveDownload,
   evaluateDownloadingProgress,
@@ -103,7 +104,7 @@ export class UpdateDownloads {
       this.download()
     } else if (autoDownload) {
       this.downloadOfferAutomatically()
-    } else if (eligible && backgroundCheck && this.canDownloadInBackground()) {
+    } else if (eligible && backgroundCheck && canDownloadReleaseInBackground(this.updater)) {
       this.download()
     }
   }
@@ -248,19 +249,6 @@ export class UpdateDownloads {
   private hasExhaustedAutomaticDownloads(version: string): boolean {
     const prev = this.failedAutomaticAttempt
     return prev?.version === version && prev.count >= MAX_AUTO_DOWNLOAD_ATTEMPTS
-  }
-
-  // LLW: every interactive build downloads a found release in the background, then waits for Restart.
-  private canDownloadInBackground(): boolean {
-    const { settings, feed, status } = this.updater
-    return (
-      settings.installMode === 'interactive' &&
-      status.current.state === 'available' &&
-      feed.source === 'release' &&
-      !feed.isPinnedBuild &&
-      // The offer already carries the package-manager verdict; no second probe on this path.
-      !status.current.externallyManaged
-    )
   }
 
   private canDownloadAutomatically(version: string): boolean {

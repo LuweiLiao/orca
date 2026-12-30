@@ -1,7 +1,7 @@
 import * as z from 'zod'
 import type { AgentJournalPlainStatusItem } from '../agent-session/journal/agent-session-journal-types'
 import type { NativeChatTextBlock } from '../native-chat/native-chat-types'
-import { BOT_AGENTS, BotNameSchema } from '../bot-types'
+import { BotAgentSchema, BotNameSchema } from '../bot-types'
 import { BotGroupReplyMode } from './groups/bot-group-schema'
 import { BotProposalSchema, botCreateOfferRunText } from './create/bot-proposal'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
@@ -42,7 +42,7 @@ export const LlwBotGroupCreateOfferMemberSchema = lazyZodSchema(() =>
   z.object({
     botId: z.string().min(1),
     name: z.string().min(1),
-    agent: z.enum(BOT_AGENTS)
+    agent: BotAgentSchema
   })
 )
 export type LlwBotGroupCreateOfferMember = z.infer<typeof LlwBotGroupCreateOfferMemberSchema>
