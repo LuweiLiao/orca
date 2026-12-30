@@ -1,3 +1,4 @@
+import { compareCodeUnits as cmp } from '#shared/text/compare-code-units'
 import type { GrowthTree, GrowthTreeEdge, GrowthTreeProject } from './growth-tree-types'
 
 export type GrowthRowEntry = { id: string; kind: 'chat' | 'lane'; laneId: string; at: number }
@@ -11,7 +12,6 @@ type Fork = {
   childRow: number
 }
 
-const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 const widen = (span: Span | undefined, row: number): Span =>
   span
     ? { top: Math.min(span.top, row), bottom: Math.max(span.bottom, row) }

@@ -1,3 +1,4 @@
+import { compareCodeUnits as cmp } from '#shared/text/compare-code-units'
 import { buildGrowthPins, growthForkPath, growthRelationPath } from './growth-tree-wires'
 import type { GrowthTree } from './growth-tree-types'
 import { planGrowthProject } from './growth-tree-rows'
@@ -26,8 +27,6 @@ export type GrowthLayoutInput = {
    */
   shown?: GrowthTree
 }
-
-const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 
 export function layoutGrowthTree({
   tree,

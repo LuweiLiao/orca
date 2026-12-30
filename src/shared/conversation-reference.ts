@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { AI_VAULT_AGENTS } from './ai-vault/contracts/ai-vault-types'
+import { isAiVaultAgent } from './ai-vault/contracts/ai-vault-types'
 import { parseExecutionHostId } from './execution-host/execution-host'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 
@@ -12,7 +12,7 @@ export const ConversationSourceSchema = lazyZodSchema(() =>
     z
       .object({
         kind: z.literal('transcript'),
-        agent: z.enum(AI_VAULT_AGENTS),
+        agent: z.string().refine(isAiVaultAgent, 'Invalid agent'),
         sessionId: z.string().min(1).max(512),
         filePath: z.string().min(1).max(32_768).optional(),
         codexHome: z.string().max(32_768).nullable().optional()

@@ -43,6 +43,8 @@ it('starts exactly the efforts the host lists for a model', () => {
   expect(xhigh.command).toContain("'--model' 'gemini-4-neon' '--effort' 'xhigh'")
 
   expect(launch('max', efforts).refused).toBe(true)
-  expect(launch('xhigh', undefined).refused).toBe(true)
+  // LLW derives fallback Antigravity effort choices from ANTIGRAVITY_EFFORT_LEVELS so xhigh works without a listing.
+  expect(launch('xhigh', undefined).refused).toBe(false)
+  expect(launch('ultra', undefined).refused).toBe(true)
   expect(launch('high', undefined).refused).toBe(false)
 })

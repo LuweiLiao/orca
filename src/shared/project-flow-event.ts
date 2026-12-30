@@ -1,3 +1,5 @@
+import { isRecord } from './validation/record'
+
 export const PROJECT_FLOW_RUNTIME_CAPABILITY = 'orchestration.project-flow.v1' as const
 
 export const PROJECT_FLOW_KINDS = ['delegate', 'report', 'handoff', 'merge-ready', 'merge'] as const
@@ -27,10 +29,6 @@ export type ProjectFlowEvent = {
   outcome?: 'succeeded' | 'failed'
   from: ProjectFlowEndpoint
   to: ProjectFlowEndpoint
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 export function parseProjectFlowEndpoint(value: unknown): ProjectFlowEndpoint | null {

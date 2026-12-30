@@ -67,6 +67,7 @@
 1 src/renderer/src/components/browser-pane/import/BrowserDataImportSourceSelect.tsx # browser import redesign; PR #94304 uses it
 1 src/renderer/src/components/browser-pane/import/BrowserDataImportSteps.tsx # browser import redesign; PR #94304 uses it
 1 src/renderer/src/components/browser-pane/import/use-browser-import-folder.ts # browser import redesign; PR #94304 uses it
+1 src/renderer/src/components/native-chat/media/images/use-first-load-scroll-hold.ts # LLW NativeChatMarkdownImage uses fixed-size thumbnails; kept to avoid upstream rebase conflicts
 1 src/renderer/src/components/right-sidebar/checks-panel/presentation/check-order.ts # pull request sidebar Checks tab list, pending wiring in PR #69606
 1 src/renderer/src/components/right-sidebar/checks-panel/presentation/checks-pane-details.tsx # pull request sidebar Checks tab list, pending wiring in PR #69606
 1 src/renderer/src/components/right-sidebar/checks-panel/presentation/checks-pane-row.tsx # pull request sidebar Checks tab list, pending wiring in PR #69606

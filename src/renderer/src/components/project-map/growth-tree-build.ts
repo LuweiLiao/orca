@@ -1,3 +1,4 @@
+import { compareCodeUnits as cmp } from '#shared/text/compare-code-units'
 import type { OrchestrationChatSession } from '#shared/agent-status/contracts/agent-status-types'
 import {
   dashboardCardDisplayState,
@@ -37,8 +38,6 @@ type Relation = {
   to: string
   entryAt: number | null
 }
-
-const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 
 /**
  * Every project's blueprint graph on one time axis. A chat the sidebar lists under a coordinator's

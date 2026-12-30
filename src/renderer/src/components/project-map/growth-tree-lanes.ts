@@ -1,3 +1,4 @@
+import { compareCodeUnits as cmp } from '#shared/text/compare-code-units'
 import type { ProjectMapGraph } from './project-map-graph'
 import type {
   GrowthTreeBar,
@@ -5,8 +6,6 @@ import type {
   GrowthTreeLane,
   GrowthTreeProject
 } from './growth-tree-types'
-
-const cmp = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
 
 type Lanes = {
   lanes: Map<string, GrowthTreeLane>

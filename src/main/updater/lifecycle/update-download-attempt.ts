@@ -93,3 +93,19 @@ export function evaluateDownloadingProgress(
   }
   return advanced ? 'arm-timer' : 'keep'
 }
+
+// LLW: interactive builds in notify mode download a found release in the background, then wait for Restart.
+export function canDownloadReleaseInBackground(updater: {
+  settings: { installMode: string; isAutomaticDownloadAndInstallEnabled: () => boolean }
+  status: { current: UpdateStatus }
+  feed: { source: string; isPinnedBuild: boolean }
+}): boolean {
+  return (
+    updater.settings.installMode === 'interactive' &&
+    !updater.settings.isAutomaticDownloadAndInstallEnabled() &&
+    updater.status.current.state === 'available' &&
+    updater.feed.source === 'release' &&
+    !updater.feed.isPinnedBuild &&
+    !updater.status.current.externallyManaged
+  )
+}

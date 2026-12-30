@@ -1,5 +1,12 @@
 import { useState } from 'react'
-import { Bell, BellOff, Check, Folder, MessageSquareQuote, SquareArrowOutUpRight } from 'lucide-react'
+import {
+  Bell,
+  BellOff,
+  Check,
+  Folder,
+  MessageSquareQuote,
+  SquareArrowOutUpRight
+} from 'lucide-react'
 import {
   DropdownMenuContent,
   DropdownMenuItem,

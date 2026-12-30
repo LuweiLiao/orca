@@ -2,6 +2,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { JSONContent } from '@tiptap/react'
 import type { DiffCommentDeliverySnapshot } from '#shared/file-review/diff-comment-mutation'
 import type { DiffComment } from '#shared/file-review/diff-comment-types'
+import { isPlainRecord as isRecord } from '#shared/validation/plain-record'
 import { reviewNotesBlockEntries } from '#shared/file-review/review-notes-block'
 import {
   diffCommentOwnerKey,
@@ -17,10 +18,6 @@ import { REVIEW_NOTES_NODE } from '@/store/native-chat/drafts/native-chat-prompt
 export type ReviewNoteDraftRef = {
   owner: DiffCommentOwner
   snapshot: DiffCommentDeliverySnapshot
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isDiffCommentOwner(value: unknown): value is DiffCommentOwner {

@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import type * as PrereleaseFeed from '../releases/updater-prerelease-feed'
+import type * as MeteredNetwork from './metered-network'
 import { UpdaterSetup } from './updater-setup'
 
 const { autoUpdater, nativeUpdater, hasAutomaticInstallBlockingWork } = await vi.hoisted(
@@ -26,12 +27,16 @@ vi.mock('electron', () => ({
   powerMonitor: new EventEmitter()
 }))
 vi.mock('./electron-updater-proxy-session')
+vi.mock('./metered-network', async (original) => ({
+  ...(await original<typeof MeteredNetwork>()),
+  isMeteredNetwork: async () => false
+}))
 vi.mock('../electron-updater-loader', () => ({ loadElectronAutoUpdater: () => autoUpdater }))
 vi.mock('../mac-install/macos-shipit-scheduling', () => ({ configureMacShipItScheduling: vi.fn() }))
 vi.mock('../linux-package/linux-update-package-type', () => ({
   getLinuxPackageType: () => 'non-root',
   getLinuxRootPackageType: () => null,
-  isExternallyManagedLinuxInstall: () => false
+  isExternallyManagedLinuxInstall: async () => false
 }))
 vi.mock('../nudges/nudge-campaign', () => ({ fetchNudge: async () => null }))
 vi.mock('../releases/updater-prerelease-feed', async (original) => ({
@@ -81,6 +86,8 @@ describe('automatic install held for live sessions', () => {
     })
 
     await downloadAutomatically(updater)
+    updater.quitAndInstall('automatic')
+    await vi.advanceTimersByTimeAsync(1000)
     expect(autoUpdater.quitAndInstall).not.toHaveBeenCalled()
     expect(autoUpdater.autoInstallOnAppQuit).toBe(false)
     updater.applyTeamPolicyBeforeQuit()
@@ -95,7 +102,8 @@ describe('automatic install held for live sessions', () => {
     expect(held).not.toHaveProperty('installOnQuit')
 
     hasAutomaticInstallBlockingWork.mockReturnValue(false)
-    await downloadAutomatically(updater)
+    updater.quitAndInstall('automatic')
+    await vi.advanceTimersByTimeAsync(1000)
     expect(autoUpdater.quitAndInstall).toHaveBeenCalledTimes(1)
     expect(autoUpdater.quitAndInstall).toHaveBeenCalledWith(false, true)
   })
