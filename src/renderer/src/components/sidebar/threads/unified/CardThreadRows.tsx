@@ -4,6 +4,10 @@ import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { ForkMarkedName } from '@/components/native-chat/fork/ForkMarkedName'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import {
+  canReferenceSidebarThread,
+  startSidebarThreadReferenceDrag
+} from '@/lib/sidebar-thread-conversation-reference'
 import { appStoreActions } from '@/store/actions'
 import { getWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
 import type { WorktreeCardController } from '../../workspace-card/controller/use-worktree-card-controller'
@@ -166,6 +170,7 @@ function CardThreadRow({
     : thread.paneTitle.trim() || t('threads.untitled', 'New thread')
   const [menuOpen, setMenuOpen] = useState(false)
   const closing = !!thread.saved?.pendingClose
+  const referenceable = canReferenceSidebarThread(thread)
   const time = <ThreadRowTime at={thread.latestTimestamp} layout={layout} highlighted={selected} />
   const row = (
     <CardRowFrame
@@ -181,6 +186,10 @@ function CardThreadRow({
       shownTitle={facts.forked ? <ForkMarkedName name={title} /> : title}
       selected={selected}
       unread={thread.unread}
+      draggable={referenceable}
+      onDragStart={
+        referenceable ? (event) => startSidebarThreadReferenceDrag(event, thread, title) : undefined
+      }
       onOpen={() => actions.open(thread)}
       end={
         closing ? (

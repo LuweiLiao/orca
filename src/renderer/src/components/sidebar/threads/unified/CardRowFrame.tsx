@@ -1,4 +1,4 @@
-import type { MouseEventHandler, ReactNode } from 'react'
+import type { DragEventHandler, MouseEventHandler, ReactNode } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 
@@ -14,6 +14,8 @@ export function CardRowFrame({
   selected,
   unread = false,
   expanded,
+  draggable,
+  onDragStart,
   onOpen,
   end
 }: {
@@ -25,6 +27,8 @@ export function CardRowFrame({
   selected?: boolean
   unread?: boolean
   expanded?: boolean
+  draggable?: boolean
+  onDragStart?: DragEventHandler<HTMLDivElement>
   onOpen: MouseEventHandler<HTMLButtonElement>
   end?: ReactNode
 }): React.JSX.Element {
@@ -34,6 +38,8 @@ export function CardRowFrame({
   return (
     <div className={compact ? 'ms-2 min-w-0' : undefined}>
       <div
+        draggable={draggable || undefined}
+        onDragStart={onDragStart}
         // Its card is already filled; a second fill inside it would outweigh the whole list.
         data-focused-agent-pane={selected && !isTab ? 'true' : undefined}
         className={cn(
@@ -47,7 +53,7 @@ export function CardRowFrame({
       >
         <button
           type="button"
-          draggable={false}
+          draggable={draggable ? undefined : false}
           aria-label={
             unread
               ? t('workspace.activity.unreadLabel', '{{status}} · Unread', { status: title })

@@ -52,29 +52,47 @@ type FocusedComposer =
   | { composer: ConversationReferenceComposer }
   | { refusal: 'none' | 'ambiguous' | 'unavailable' }
 
+function visibleStartPage(): HTMLElement | null {
+  for (const page of document.querySelectorAll<HTMLElement>('[data-start-page]:not([hidden])')) {
+    if (!page.closest('[inert], [hidden]')) {
+      return page
+    }
+  }
+  return null
+}
+
+function composersWithin(root: Element): ConversationReferenceComposer[] {
+  return [...composers].filter((composer) => {
+    const element = composer.element()
+    return element !== null && root.contains(element) && shownOnScreen(composer)
+  })
+}
+
 /** The one composer shown inside `root`, such as a project-map chat window; null for none or two. */
 export function conversationReferenceComposerWithin(
   root: Element
 ): ConversationReferenceComposer | null {
-  const shown = [...composers].filter((composer) => {
-    const element = composer.element()
-    return element !== null && root.contains(element) && shownOnScreen(composer)
-  })
+  const shown = composersWithin(root)
   return shown.length === 1 ? shown[0]! : null
 }
 
 /** The composer of the chat visible in the focused group; never a guess between two. */
 export function focusedConversationReferenceComposer(): FocusedComposer {
+  const startPage = visibleStartPage()
+  if (startPage) {
+    const shown = composersWithin(startPage)
+    if (shown.length === 1) {
+      return { composer: shown[0]! }
+    }
+    return { refusal: shown.length === 0 ? 'unavailable' : 'ambiguous' }
+  }
   const root = focusedNativeChatRoot()
   if (root === null || root === 'ambiguous') {
     return { refusal: root ?? 'none' }
   }
-  const shown = [...composers].filter((composer) => {
-    const element = composer.element()
-    return element !== null && root.contains(element) && shownOnScreen(composer)
-  })
+  const shown = composersWithin(root)
   if (shown.length === 1) {
-    return { composer: shown[0] }
+    return { composer: shown[0]! }
   }
   return { refusal: shown.length === 0 ? 'unavailable' : 'ambiguous' }
 }
@@ -156,9 +174,12 @@ export function addConversationReferenceToComposer(
         return
       }
       const element = composer.element()
-      const root = element?.closest('[data-native-chat-root="true"]')
-      const focusedRoot = focusedNativeChatRoot()
-      const stillFocused = root === null ? focusedRoot === null : focusedRoot === root
+      const startPage = visibleStartPage()
+      const root = element?.closest('[data-native-chat-root="true"]') ?? null
+      const inStartPage = startPage !== null && element !== null && startPage.contains(element)
+      const focusedRoot = startPage ? null : focusedNativeChatRoot()
+      const stillFocused =
+        inStartPage || (root === null ? focusedRoot === null : focusedRoot === root)
       const onScreen = sameEditor && shownOnScreen(composer)
       if (
         onScreen &&

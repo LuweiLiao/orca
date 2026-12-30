@@ -303,9 +303,10 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
       {/* Why: no role="button" — nested interactive children (buttons, tooltip triggers) would violate ARIA nesting rules. */}
       <div
         draggable={!sendTargetStatus && canReferenceAgentRow(agent)}
-        onDragStart={(event) =>
+        onDragStart={(event) => {
+          event.stopPropagation()
           startAgentRowReferenceDrag(event, agent, prompt, Boolean(sendTargetStatus))
-        }
+        }}
         onClickCapture={sendTargetRow.onClickCapture}
         onMouseDown={sendTargetRow.onMouseDown}
         onClick={handleActivate}
