@@ -1,3 +1,4 @@
+import { isRecord } from './validation/record'
 import {
   PROJECT_FLOW_KINDS,
   parseProjectFlowEndpoint,
@@ -34,10 +35,6 @@ export type ProjectFlowHistoryPage = {
   entries: ProjectFlowHistoryEntry[]
   /** Pass back as `cursor` for the rows after this page; null when there are no more. */
   nextCursor: string | null
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function text(value: unknown): string | undefined {

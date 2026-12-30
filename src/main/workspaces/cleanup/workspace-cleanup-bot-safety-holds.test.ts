@@ -49,8 +49,6 @@ import { installRealWorkerThreadChildProcesses } from '../../worker-thread-child
 import { collectWorkspaceCleanupWorkspaces } from './workspace-cleanup-run-evidence'
 import { decideWorkspaceCleanups } from './workspace-cleanup-removal-step'
 
-installRealWorkerThreadChildProcesses()
-
 const NOW = 1_800_000_000_000
 const OLD_ACTIVITY = NOW - WORKSPACE_CLEANUP_RULE_GRACE_MS - 60_000
 const tempDirs: string[] = []

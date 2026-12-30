@@ -9,7 +9,11 @@ function setup() {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: publishMessageFlow only calls these two methods.
   const runtime = {
     notifyProjectFlow,
-    getTerminalPaneKey: (handle: string) => (handle === 'term_a' ? 'pane-a' : null)
+    parts: {
+      records: {
+        getTerminalPaneKey: (handle: string) => (handle === 'term_a' ? 'pane-a' : null)
+      }
+    }
   } as unknown as OrcaRuntimeService
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: publishMessageFlow only calls getRun.
   const db = {

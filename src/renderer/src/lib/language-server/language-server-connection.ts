@@ -1,3 +1,5 @@
+import { isPlainRecord as isLanguageServerRecord } from '#shared/validation/plain-record'
+
 /** JSON-RPC 2.0 over one language server session: requests, notifications, and server calls. */
 export type LanguageServerConnection = {
   request: <T>(method: string, params: unknown, signal?: AbortSignal) => Promise<T>
@@ -25,10 +27,6 @@ const REQUEST_CANCELLED = -32800
 const METHOD_NOT_FOUND = -32601
 
 type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void }
-
-function isLanguageServerRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 export function createLanguageServerConnection(
   send: (message: unknown) => void
