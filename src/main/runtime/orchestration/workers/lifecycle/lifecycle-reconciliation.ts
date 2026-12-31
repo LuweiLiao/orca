@@ -43,7 +43,7 @@ export function isFederatedRelaySender(
   )
 }
 
-type LifecycleReconciliationResult =
+export type LifecycleReconciliationResult =
   | { action: 'ignored' }
   // Suppressed mail is already read and must not wake waiters; ignored mail still needs delivery.
   | { action: 'suppressed' }

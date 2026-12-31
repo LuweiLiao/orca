@@ -39,7 +39,14 @@ export type NativeChatComposerNotice = NativeChatComposerNoticeContent & {
   dismissLabel?: string
 } & (
     | {
-        kind: 'error' | 'attachment' | 'device' | 'hidden-characters' | 'move' | 'context' | 'delegation'
+        kind:
+          | 'error'
+          | 'attachment'
+          | 'device'
+          | 'hidden-characters'
+          | 'move'
+          | 'context'
+          | 'delegation'
       }
     | { kind: 'host'; tone: 'warning' | 'muted' }
   )

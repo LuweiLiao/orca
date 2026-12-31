@@ -23,7 +23,7 @@ type WorkspaceChatTarget = { tab: Tab; scopeKey: string; chatLeafId?: string }
  * The composer an agent target can take a quote into: a Chat UI chat, or a terminal shown as chat
  * whose chat is that agent's pane. A plain terminal agent has no composer to hold unsent text.
  */
-function workspaceChatTargetFor(
+export function workspaceChatTargetFor(
   state: WorkspaceChatState,
   worktreeId: string,
   target: AgentMessageTarget
