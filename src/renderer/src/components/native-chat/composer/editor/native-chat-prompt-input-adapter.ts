@@ -35,7 +35,8 @@ import {
 } from './native-chat-prompt-document'
 import {
   IMAGE_REFERENCE_NODE,
-  openingPromptContent
+  openingPromptContent,
+  promptTextContent
 } from '@/store/native-chat/drafts/native-chat-prompt-document-text'
 import {
   pillLeadingSideChatCommand,

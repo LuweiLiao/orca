@@ -18,8 +18,8 @@ import {
 import {
   BOT_GROUP_MENTION_NODE,
   BOT_MENTION_NODE,
-  promptTextContent,
-  restorePromptBotMentions
+  openingPromptContent,
+  promptTextContent
 } from '@/store/native-chat/drafts/native-chat-prompt-document-text'
 import { createNativeChatPromptInput } from '../native-chat/composer/editor/native-chat-prompt-input-adapter'
 import { nativeChatPromptPillKey } from '../native-chat/composer/editor/native-chat-prompt-pill-keys'
@@ -175,10 +175,13 @@ describe('bot group mention pill in composer editor and sent markdown', () => {
     ])
     expect(promptText(editor.state.doc)).toBe(raw)
 
-    const restored = restorePromptBotMentions({
-      type: 'doc',
-      content: [{ type: 'paragraph', content: [{ type: 'text', text: raw }] }]
-    })
+    const restored = openingPromptContent(
+      {
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: raw }] }]
+      },
+      raw
+    )
     const restoredNodes = restored.content?.[0]?.content ?? []
     expect(restoredNodes.some((node) => node.type === BOT_GROUP_MENTION_NODE)).toBe(true)
     expect(restoredNodes.some((node) => node.type === BOT_MENTION_NODE)).toBe(true)
@@ -192,6 +195,7 @@ describe('bot group mention pill in composer editor and sent markdown', () => {
       scopeKey: undefined,
       adopted: { current: undefined },
       applyPosition: () => {},
+      readMentionHost: () => null,
       textPositions: createPromptTextPositionTracking()
     })
     const picked = applyNativeChatMention(input, typed, typed.length, '', groupToken)

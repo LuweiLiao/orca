@@ -76,7 +76,7 @@ function useTakenOver(bot: Bot | undefined, worktrees: BotProposal['worktrees'])
 }
 
 /** A proposed bot's picture: its mascot, else its initial. Also drawn on Bot templates' suggestions. */
-function ProposalAvatar({
+export function ProposalAvatar({
   proposal,
   className = 'mt-0.5 size-8 rounded-lg'
 }: {

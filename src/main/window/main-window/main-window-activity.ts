@@ -13,7 +13,7 @@ const IS_SHOWN_CHANNEL = 'window:isShown'
 type ActivityEvent = 'focus' | 'blur' | 'minimize' | 'restore' | 'hide' | 'show' | 'closed'
 
 /** The parts of a BrowserWindow the relay uses. */
-type ActivityWindow = {
+export type ActivityWindow = {
   isDestroyed: () => boolean
   isFocused: () => boolean
   isVisible: () => boolean
