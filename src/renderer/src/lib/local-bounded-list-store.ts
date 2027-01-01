@@ -31,7 +31,9 @@ export function createLocalBoundedListStore<T>(
       cache = next.slice(-cap)
       try {
         localStorage.setItem(storageKey, JSON.stringify(cache))
-      } catch {}
+      } catch {
+        // Ignore localStorage quota or restricted-storage failures; in-memory entries stay intact.
+      }
       listeners.forEach((listener) => listener())
     },
     subscribe: (listener) => {

@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
@@ -22,8 +21,6 @@ import {
   runGit
 } from '../../git/pr-diff-base/changed-sources.mjs'
 import { dropReverts } from '../../git/pr-diff-base/revert-history.mjs'
-import { resolveOxlintInvocation } from '../../tool-invocation/oxlint-cli-invocation.mjs'
-import { threadArguments } from '../../tool-invocation/few-files-threads.mjs'
 import { typeAwareScanGroups } from '../../static-analysis/type-aware-lint/narrow-type-aware-projects.mjs'
 import { createExistingTypeAssertionMatcher } from '../../static-analysis/type-assertion-budget/existing-type-assertions.mjs'
 import { scanClassChainGrowth } from './class-chain-growth.mjs'
@@ -32,7 +29,7 @@ import { scanFunctionGrowth } from './function-growth.mjs'
 import { ENFORCED_FROM, isGrowthEnforced } from './growth-rule-scope.mjs'
 import { isMovedEmptyBlock, normalizeSourceLine } from './moved-source-lines.mjs'
 import { scanUpwardImportGrowth } from './upward-import-growth.mjs'
-import { chunkForCommandLine } from './command-line-file-batches.mjs'
+import { runBatchedOxlint } from './command-line-file-batches.mjs'
 import {
   JS_PLUGINS_CONFIG,
   JS_PLUGIN_DISABLE_PATTERN,
@@ -465,22 +462,7 @@ function isSuppressedDiagnostic(diagnostic, root) {
 }
 
 function runOxlintScan(root, scan, files, cwd = root, env = process.env) {
-  const { command, prefixArgs } = resolveOxlintInvocation(root)
-  return chunkForCommandLine(files).flatMap((batch) => {
-    const result = spawnSync(
-      command,
-      [...prefixArgs, ...scan.args, ...threadArguments(batch.length), '--format', 'json', ...batch],
-      { cwd, env, encoding: 'utf8', maxBuffer: 128 * 1024 * 1024, windowsHide: true }
-    )
-    if (result.error) {
-      throw result.error
-    }
-    if (!result.stdout.trim()) {
-      process.stderr.write(result.stderr)
-      throw new Error(`${scan.label} failed before producing diagnostics.`)
-    }
-    return parseOxlintOutput(result.stdout, scan.label).diagnostics ?? []
-  })
+  return runBatchedOxlint(root, scan, files, { cwd, env, parseOutput: parseOxlintOutput })
 }
 
 /** ast-grep matches as Oxlint-shaped diagnostics. */

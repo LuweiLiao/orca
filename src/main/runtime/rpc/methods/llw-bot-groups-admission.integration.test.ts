@@ -238,7 +238,7 @@ function createAdmissionFixture() {
           assertEnabled: () => undefined,
           enabled: () => true,
           list: () => bots,
-          shareRoles: { teamOf: () => undefined }
+          shareRoles: { teamOf: () => undefined, readable: () => true }
         },
         lookAround: { botOfLook: () => null, botOfTidyUp: () => null },
         getConnectorCloud: () => null,

@@ -170,7 +170,14 @@ describe('bot group mention pill in composer editor and sent markdown', () => {
       { type: BOT_GROUP_MENTION_NODE, attrs: { id: PAPER_GROUP.id, name: '论文协作群' } },
       {
         type: BOT_MENTION_NODE,
-        attrs: { id: BOT_A.id, name: '论文结构架构师', chatId: '', server: '', client: '' }
+        attrs: {
+          id: BOT_A.id,
+          name: '论文结构架构师',
+          chatId: '',
+          server: '',
+          client: '',
+          pickedOnHost: null
+        }
       }
     ])
     expect(promptText(editor.state.doc)).toBe(raw)

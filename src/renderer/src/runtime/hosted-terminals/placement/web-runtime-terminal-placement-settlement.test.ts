@@ -34,12 +34,16 @@ import {
 const HOST_ID = toRuntimeExecutionHostId(ENV)
 
 const leaf = (groupId: string): TabGroupLayoutNode => ({ type: 'leaf', groupId })
-const split = (first: TabGroupLayoutNode, second: TabGroupLayoutNode): TabGroupLayoutNode => ({
+const split = (
+  first: TabGroupLayoutNode,
+  second: TabGroupLayoutNode,
+  ratio = 0.5
+): TabGroupLayoutNode => ({
   type: 'split',
   direction: 'horizontal',
   first,
   second,
-  ratio: 0.5
+  ratio
 })
 const group = (id: string, ...t: string[]) => ({ id, activeTabId: t[0] ?? null, tabOrder: t })
 const surface = (id: string, isActive = false): RuntimeMobileSessionTerminalClientTab => ({
@@ -117,7 +121,7 @@ it('keeps early-snapshot placement repair and prevents post-split snap-back', ()
   expect(groupOrderOf('G2')).toEqual([webTerminalMirroredTabId('t1')])
   expect(groupOrderOf(splitId)).toEqual([tNew])
   expect(useAppStore.getState().layoutByWorktree[WT]).toEqual(
-    split(leaf('G0'), split(leaf('G2'), leaf(splitId)))
+    split(leaf('G0'), split(leaf('G2'), leaf(splitId)), 0.333333)
   )
 })
 

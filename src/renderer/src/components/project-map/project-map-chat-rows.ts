@@ -46,7 +46,9 @@ function store(next: ReadonlyMap<string, number>): void {
       STORAGE_KEY,
       JSON.stringify(entries.map(([id, value]) => ({ sessionId: id, row: value })))
     )
-  } catch {}
+  } catch {
+    // Ignore localStorage quota or restricted-storage failures; in-memory pins stay intact.
+  }
   listeners.forEach((listener) => listener())
 }
 

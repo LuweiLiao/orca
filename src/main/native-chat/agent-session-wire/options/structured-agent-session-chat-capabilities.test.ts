@@ -41,7 +41,7 @@ describe('conversation tool selection persistence', () => {
       }
     }
     const result = await recordStructuredAgentSessionOptionIntent(
-      { store, agents },
+      { deps: { store, agents }, startFlights: { get: () => undefined } },
       {
         sessionId: record.sessionId,
         fence: record.lease.runtimeFence,

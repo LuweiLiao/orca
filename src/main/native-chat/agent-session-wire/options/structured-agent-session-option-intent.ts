@@ -81,8 +81,26 @@ export function structuredAgentSessionOptionOverridesRefusal(
 
 /** Records literal picks for registered keys; the native control owns value acceptance. */
 export async function recordStructuredAgentSessionOptionIntent(
-  { deps, startFlights }: Pick<StructuredAgentSessionMutationContext, 'deps' | 'startFlights'>,
-  ctx: Pick<AgentSessionTurnContext, 'sessionId' | 'fence' | 'journal' | 'publish' | 'now'>,
+  {
+    deps,
+    startFlights
+  }: {
+    deps: {
+      store: Pick<
+        StructuredAgentSessionMutationContext['deps']['store'],
+        'getRecord' | 'replaceSessionOptions' | 'updateRecord'
+      >
+      agents: Pick<StructuredAgentRegistry, 'definition'>
+      adapter?: Pick<
+        StructuredAgentSessionMutationContext['deps']['adapter'],
+        'permissionModePickRefused' | 'projectOptions'
+      >
+    }
+    startFlights: StructuredAgentSessionMutationContext['startFlights']
+  },
+  ctx: Pick<AgentSessionTurnContext, 'sessionId' | 'fence' | 'publish' | 'now'> & {
+    journal?: { reads: Pick<AgentSessionTurnContext['journal']['reads'], 'input'> }
+  },
   input: {
     envelope?: { expectedRuntimeFence?: number | null }
     key: string
@@ -124,7 +142,7 @@ export async function recordStructuredAgentSessionOptionIntent(
   if (input.key === AGENT_CHAT_PERMISSION_MODE_OPTION_ID) {
     if (
       input.value === 'auto' &&
-      deps.adapter.permissionModePickRefused?.(sessionId, 'auto') === true
+      deps.adapter?.permissionModePickRefused?.(sessionId, 'auto') === true
     ) {
       const agentName = tuiAgentDisplayName(record.provider) ?? record.provider
       return {
@@ -169,7 +187,7 @@ export async function recordStructuredAgentSessionOptionIntent(
       record.providerHandleChain.length === 0 &&
       record.lease.claimStatus === 'released' &&
       (startFlights.get(sessionId) !== undefined ||
-        (await ctx.journal.reads.input({ kind: 'first-queued' })).submission !== undefined)
+        (await ctx.journal?.reads.input({ kind: 'first-queued' }))?.submission !== undefined)
     const picked = {
       sessionId,
       fence,
@@ -200,7 +218,7 @@ export async function recordStructuredAgentSessionOptionIntent(
       key: input.key,
       value: input.value,
       options:
-        deps.adapter.projectOptions?.(sessionId, options)?.options ??
+        deps.adapter?.projectOptions?.(sessionId, options)?.options ??
         structuredAgentSessionPickReply(options, undefined)
     }
   }

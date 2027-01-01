@@ -1,5 +1,6 @@
 import { EventEmitter } from 'node:events'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
+import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
 import type * as PrereleaseFeed from '../releases/updater-prerelease-feed'
 import type * as MeteredNetwork from './metered-network'
 import { UpdaterSetup } from './updater-setup'
@@ -39,6 +40,9 @@ vi.mock('../linux-package/linux-update-package-type', () => ({
   isExternallyManagedLinuxInstall: async () => false
 }))
 vi.mock('../nudges/nudge-campaign', () => ({ fetchNudge: async () => null }))
+vi.mock('../releases/updater-latest-stable-release', () => ({
+  fetchLatestStableReleaseTag: async () => ({ tag: null })
+}))
 vi.mock('../releases/updater-prerelease-feed', async (original) => ({
   ...(await original<typeof PrereleaseFeed>()),
   fetchNewerReleaseTagsWithReadiness: async () => ({ state: 'ready', tags: ['v1.1.0'] })
@@ -69,7 +73,10 @@ describe('automatic install held for live sessions', () => {
     hasAutomaticInstallBlockingWork.mockReset().mockReturnValue(true)
     autoUpdater.checkForUpdates.mockImplementation(async () => {
       autoUpdater.emit('checking-for-update')
-      autoUpdater.emit('update-available', { version: '1.1.0' })
+      autoUpdater.emit('update-available', {
+        version: '1.1.0',
+        vendor: { daemonProtocolVersion: PROTOCOL_VERSION }
+      })
     })
   })
 

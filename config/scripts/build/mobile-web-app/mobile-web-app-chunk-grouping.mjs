@@ -110,8 +110,8 @@ export function sharedModulesToMerge(metafile, entryOutputPath) {
 }
 
 // Small code left over because it imports a chunk too big to merge joins that chunk: every route loading it loads both anyway.
-// 10 KiB (was 8): the code the session's diff tab shares with the review outgrew 8 and became a file of its own.
-const ABSORBED_CHUNK_MAX_BYTES = 10 * 1024
+// 12 KiB (was 10): LLW PDF review-note schemas/formatting pushed the shared diff-comments chunk past 10 KiB.
+const ABSORBED_CHUNK_MAX_BYTES = 12 * 1024
 // Mean bytes per route that absorbing one chunk may add, for routes loading the host but not the chunk.
 const ABSORBED_UNUSED_MAX_BYTES = 1024
 

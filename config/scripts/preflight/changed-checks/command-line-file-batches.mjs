@@ -1,3 +1,7 @@
+import { spawnSync } from 'node:child_process'
+import { resolveOxlintInvocation } from '../../tool-invocation/oxlint-cli-invocation.mjs'
+import { threadArguments } from '../../tool-invocation/few-files-threads.mjs'
+
 // Leave room for the executable, flags, and quoting within Windows' command-line limit.
 const MAX_PATH_ARGUMENT_CHARS = 24_000
 
@@ -26,4 +30,33 @@ export function chunkForCommandLine(
     length += added
   }
   return chunks
+}
+
+export function runBatchedOxlint(root, scan, files, { cwd, env, parseOutput }) {
+  const { command, prefixArgs } = resolveOxlintInvocation(root)
+  return chunkForCommandLine(files).flatMap((batch) => {
+    const args = [
+      ...prefixArgs,
+      ...scan.args,
+      ...threadArguments(batch.length),
+      '--format',
+      'json',
+      ...batch
+    ]
+    const result = spawnSync(command, args, {
+      cwd,
+      env,
+      encoding: 'utf8',
+      maxBuffer: 128 * 1024 * 1024,
+      windowsHide: true
+    })
+    if (result.error) {
+      throw result.error
+    }
+    if (!result.stdout.trim()) {
+      process.stderr.write(result.stderr)
+      throw new Error(`${scan.label} failed before producing diagnostics.`)
+    }
+    return parseOutput(result.stdout, scan.label).diagnostics ?? []
+  })
 }
